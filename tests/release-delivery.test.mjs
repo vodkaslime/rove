@@ -30,7 +30,8 @@ async function fixture(t, { origin = 'https://updates.example.org', damagedSdk =
   const target = `${platform === 'darwin' ? 'mac' : platform === 'win32' ? 'win' : platform}-${architecture}`
   const base = `rove-${fixtureVersion}-${target}`
   const appName = platform === 'darwin' ? `${base}.zip` : platform === 'win32' ? `${base}.exe` : `rove-${fixtureVersion}-linux-${architecture === 'x64' ? 'x86_64' : architecture}.AppImage`
-  const artifactNames = platform === 'darwin' ? [`${base}.dmg`, appName, `${appName}.blockmap`] : platform === 'win32' ? [appName] : [appName, `${base}.tar.gz`]
+  const rpmName = platform === 'linux' ? `rove-${fixtureVersion}-linux-${architecture === 'x64' ? 'x86_64' : 'aarch64'}.rpm` : undefined
+  const artifactNames = platform === 'darwin' ? [`${base}.dmg`, appName, `${appName}.blockmap`] : platform === 'win32' ? [appName] : [appName, `${base}.tar.gz`, rpmName]
   const metadataName = platform === 'darwin' ? 'alpha-mac.yml' : platform === 'win32' ? 'alpha.yml' : architecture === 'x64' ? 'alpha-linux.yml' : 'alpha-linux-arm64.yml'
   const artifacts = []
   for (const name of artifactNames) {
@@ -61,7 +62,7 @@ async function fixture(t, { origin = 'https://updates.example.org', damagedSdk =
 test('delivery retains exact application and SDK bytes and verifies a versioned publication', async t => {
   const f = await fixture(t)
   const manifest = await f.stage()
-  assert.equal(manifest.files.length, 6)
+  assert.equal(manifest.files.length, 7)
   assert.deepEqual(await readFile(join(f.output, f.appName)), await readFile(join(f.packaged, f.appName)))
   assert.deepEqual(await readFile(join(f.output, `rove-create-plugin-${v}.tgz`)), await readFile(f.sdk))
   assert.equal((await verifyRelease(f.output, { tag: `v${v}`, publication: true, expectedRevision: revision, updateOrigin: 'https://updates.example.org' })).version, v)
@@ -360,7 +361,7 @@ test('qualification feeds cannot become public releases and destination changes 
 test('manual-download releases do not acquire an update feed during publication', async t => {
   const f = await fixture(t, { origin: null })
   const manifest = await f.stage()
-  assert.equal(manifest.files.length, 5)
+  assert.equal(manifest.files.length, 6)
   await verifyRelease(f.output, { tag: `v${v}`, publication: true })
   await assert.rejects(verifyRelease(f.output, { tag: `v${v}`, publication: true, updateOrigin: 'https://updates.example.org' }), /origin differs/)
 })

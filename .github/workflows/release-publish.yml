@@ -45,6 +45,7 @@ jobs:
   qualify:
     needs: identity
     uses: ./.github/workflows/desktop-release.yml
+    secrets: inherit
     with:
       previous_tag: ${{ inputs.previous_tag || vars.RELEASE_PREVIOUS_TAG || '' }}
       publication: true
@@ -72,6 +73,12 @@ jobs:
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
       EXPECTED_ARCH: ${{ matrix.arch }}
       RELEASE_VERSION: ${{ needs.identity.outputs.version }}
+      # Match the Linux build: mail OAuth application metadata is compiled
+      # into the release package from Actions secrets.
+      ROVE_GMAIL_CLIENT_ID: ${{ secrets.ROVE_GMAIL_CLIENT_ID }}
+      ROVE_GMAIL_CLIENT_SECRET: ${{ secrets.ROVE_GMAIL_CLIENT_SECRET }}
+      ROVE_MICROSOFT_CLIENT_ID: ${{ secrets.ROVE_MICROSOFT_CLIENT_ID }}
+      ROVE_MICROSOFT_CLIENT_SECRET: ${{ secrets.ROVE_MICROSOFT_CLIENT_SECRET }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -239,7 +246,7 @@ jobs:
 
           - macOS Apple Silicon: download the `mac-arm64.dmg` installer.
           - macOS Intel: download the `mac-x64.dmg` installer.
-          - Linux x64: download the `linux-x86_64.AppImage`, or the `linux-x64.tar.gz` portable archive.
+          - Linux x64: download the `linux-x86_64.AppImage`, `.rpm`, or the `linux-x64.tar.gz` portable archive.
           - Plugin authors: download the matching `rove-create-plugin-*.tgz` SDK.
 
           On macOS, open the DMG and drag Rove to Applications. The applications and DMGs are Developer ID signed and notarized. ZIP bundles are also available.

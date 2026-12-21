@@ -49,6 +49,7 @@ test('Linux delivery names agree with the installed Electron Builder architectur
     const builtName = linuxDesktopConfig({}).artifactName.replace('${version}', '0.1.0-alpha.7').replace('${os}', 'linux')
       .replace('${arch}', getArtifactArchName(Arch[arch], 'AppImage')).replace('${ext}', 'AppImage')
     assert.equal(names.updater, builtName)
+    assert.equal(names.application.at(-1), `rove-0.1.0-alpha.7-linux-${getArtifactArchName(Arch[arch], 'rpm')}.rpm`)
   }
 })
 

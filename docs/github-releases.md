@@ -6,7 +6,7 @@ Normal branch pushes and pull requests do not publish releases.
 
 | Platform | GitHub runner | Downloads |
 | --- | --- | --- |
-| Linux x64 | `ubuntu-22.04` | AppImage and portable `.tar.gz` |
+| Linux x64 | `ubuntu-22.04` | AppImage, `.rpm`, and portable `.tar.gz` |
 | macOS Apple Silicon | `macos-15` (arm64) | Signed, notarized `.dmg` and `.zip` |
 | macOS Intel | `macos-15-intel` (x64) | Signed, notarized `.dmg` and `.zip` |
 
@@ -37,6 +37,24 @@ does not configure Rove's separate generic automatic-update feed.
 | `ROVE_DESKTOP_MACOS_TEAM_ID` | Your ten-character Apple Developer Team ID |
 | `APPLE_ID` | Apple account used for notarization |
 | `APPLE_APP_SPECIFIC_PASSWORD` | App-specific password for that Apple account |
+
+5. Add the OAuth application values as repository Actions secrets in
+   **Settings → Secrets and variables → Actions → Repository secrets**. The
+   Linux reusable workflow inherits these secrets from the publication
+   workflow, and the macOS jobs read the same names:
+
+| Secret | Value |
+| --- | --- |
+| `ROVE_GMAIL_CLIENT_ID` | The public Google Desktop OAuth client ID |
+| `ROVE_GMAIL_CLIENT_SECRET` | The Google Desktop OAuth client secret, if the provider requires it |
+| `ROVE_MICROSOFT_CLIENT_ID` | The public Microsoft Entra desktop client ID, when configured |
+| `ROVE_MICROSOFT_CLIENT_SECRET` | The Microsoft client secret, when configured |
+
+The mail package replaces its build constants during `pnpm build`; the values
+are included in the resulting native package just like a native mail client,
+while remaining absent from the repository and Git history. If these secrets
+are unset, the release still builds, but the corresponding OAuth provider asks
+for a client ID in its account dialog.
 
 Export the certificate **with its private key** from Keychain Access on your Mac.
 For example, copy the encoded export directly to the clipboard with
@@ -88,7 +106,7 @@ runner availability and Actions usage limits apply.
 ## What the workflow verifies
 
 - Version/tag agreement is checked before native builds begin.
-- Linux retains its full source, installed, portable, AppImage and SDK
+- Linux retains its full source, installed, portable, AppImage, RPM and SDK
   qualification workflow. An explicitly selected predecessor uses the existing
   upgrade checks.
 - Both macOS jobs build and typecheck on the matching CPU architecture, check

@@ -4,7 +4,7 @@ on:
   pull_request:
     paths-ignore: ['specs/**', 'README.md', 'CONTRIBUTING.md']
   push:
-    branches: [main, master]
+    branches: [main]
     paths-ignore: ['specs/**', 'README.md', 'CONTRIBUTING.md']
   workflow_dispatch:
     inputs:
@@ -58,6 +58,13 @@ jobs:
       prerelease: ${{ steps.release.outputs.prerelease }}
     env:
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      # Release OAuth application metadata is injected into the mail bundle at
+      # build time. The values are GitHub Actions secrets, never repository
+      # source, and are not printed by the build.
+      ROVE_GMAIL_CLIENT_ID: ${{ secrets.ROVE_GMAIL_CLIENT_ID }}
+      ROVE_GMAIL_CLIENT_SECRET: ${{ secrets.ROVE_GMAIL_CLIENT_SECRET }}
+      ROVE_MICROSOFT_CLIENT_ID: ${{ secrets.ROVE_MICROSOFT_CLIENT_ID }}
+      ROVE_MICROSOFT_CLIENT_SECRET: ${{ secrets.ROVE_MICROSOFT_CLIENT_SECRET }}
     steps:
       - name: Validate the selected upgrade coverage
         env:
@@ -85,7 +92,7 @@ jobs:
           echo "TMPDIR=$RUNNER_TEMP/rove" >> "$GITHUB_ENV"
           echo "XDG_RUNTIME_DIR=$RUNNER_TEMP/rove-runtime" >> "$GITHUB_ENV"
           sudo apt-get update
-          sudo apt-get install -y mutter xwayland dbus-x11 libgl1-mesa-dri libgtk-3-0 libnss3 libasound2 libgbm1 libxss1 libsecret-1-0 zsh fish openssh-server
+          sudo apt-get install -y mutter xwayland dbus-x11 libgl1-mesa-dri libgtk-3-0 libnss3 libasound2 libgbm1 libxss1 libsecret-1-0 rpm zsh fish openssh-server
           sudo mkdir -p /run/sshd
           # The runner supplies PowerShell; absence must not turn required journeys into skips.
           powershell_executable="$(command -v pwsh)"
