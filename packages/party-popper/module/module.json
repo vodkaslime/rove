@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 2,
+  "name": "party-popper",
+  "version": "0.1.0",
+  "description": "Colorful paper bursts when you press Enter.",
+  "entry": "index.js",
+  "clientEntry": "client.js",
+  "scope": "global",
+  "source": "local",
+  "capabilities": [
+    "settings.read",
+    "settings.write",
+    "view.publish"
+  ],
+  "icon": "party-popper"
+}

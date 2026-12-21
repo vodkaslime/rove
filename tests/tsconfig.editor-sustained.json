@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.continuous-presentation.json",
+  "include": [
+    "../apps/desktop/renderer/src/*.d.ts",
+    "../packages/editor/src/**/*.d.ts",
+    "./screen-reader/editor.spec.ts",
+    "./editor-sustained-media-desktop.spec.ts"
+  ],
+  "compilerOptions": {
+    "allowJs": true
+  }
+}

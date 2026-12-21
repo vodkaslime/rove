@@ -1,0 +1,18 @@
+.dialog > header > div { min-width: 0; }
+.dialog .headerActions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.headerActions button { white-space: nowrap; }
+.dialog .preview { flex: 1; border-block: 1px solid var(--dsw-alias-border-l1); padding-bottom: 8px; }
+.dialog .columns { margin: 0; }
+.columns > section > h3 { position: sticky; top: -12px; background: var(--dsw-alias-bg-base); z-index: 1; margin: -12px -14px 12px; padding: 12px 14px; border-bottom: 1px solid var(--dsw-alias-border-l1); font-size: 12px; }
+.columns :global(.bn-editor) { padding-inline: 0; }
+.dialog [data-resource-changed=true] > th { color: var(--dsw-alias-label-primary); }
+@media (max-width: 760px) {
+  .columns > section > h3 { margin-inline: -6px; padding-inline: 6px; }
+  .dialog > footer > button { flex: 1 1 auto; }
+}
+
+/* Read-only comparisons keep text selection and control focus, without the
+   editing engine's selectable-file overlay after a download click. */
+.columns :global(.bn-block-content.ProseMirror-selectednode) > *::after,
+.columns :global(.ProseMirror-selectednode) > :global(.bn-block-content) > *::after,
+.columns :global(.bn-block-content .ProseMirror-selectednode)::after { content: none; }

@@ -1,0 +1,7 @@
+.panel { padding: 16px; color: var(--dsw-alias-label-primary); }
+.panel h2 { margin: 0 0 6px; font-size: 14px; font-weight: 600; }
+.panel p { color: var(--dsw-alias-label-secondary); line-height: 1.6; }
+.panel output { display: block; margin: 12px 0; font-size: 28px; font-variant-numeric: tabular-nums; }
+.panel button { cursor: pointer; min-height: 28px; padding: 5px 10px; border: 1px solid var(--dsw-alias-border-l2); border-radius: 4px; background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary); font: inherit; }
+.panel button:hover { background: var(--dsw-alias-interactive-bg-hover); }
+.panel button:focus-visible { outline: 1px solid var(--dsw-alias-label-secondary); outline-offset: -2px; }

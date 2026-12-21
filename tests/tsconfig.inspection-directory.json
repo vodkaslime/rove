@@ -1,0 +1,16 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowJs": true,
+    "lib": [
+      "ES2024",
+      "DOM"
+    ]
+  },
+  "include": [
+    "../packages/runtime/test/inspection-directory.test.ts",
+    "../packages/runtime/test/event-inspection.test.ts",
+    "../packages/runtime/test/client-service-discovery.test.ts"
+  ]
+}

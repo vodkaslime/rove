@@ -1,0 +1,12 @@
+{
+  "name": "@rove/desktop-tools",
+  "version": "0.1.0-alpha.10-dev.40",
+  "private": true,
+  "type": "module",
+  "description": "Build-time pnpm distribution for Harness-compatible desktop package transactions.",
+  "devDependencies": {
+    "@rove/harness-desktop-release": "workspace:*",
+    "electron-builder": "26.15.3",
+    "pnpm": "11.7.0"
+  }
+}

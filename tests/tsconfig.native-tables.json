@@ -1,0 +1,19 @@
+{
+  "extends": "./tsconfig.table-widths.json",
+  "include": [
+    "../apps/desktop/renderer/src/*.d.ts",
+    "../packages/editor/src/**/*.d.ts",
+    "../packages/editor/src/client/document-panel.tsx",
+    "../packages/editor/src/client/index.ts",
+    "../packages/editor/test/document-tables.test.ts",
+    "./native-table-composition-desktop.spec.ts",
+    "./document-block-suggestions-desktop.spec.ts",
+    "./markdown-table-widths-desktop.spec.ts",
+    "./document-portability-desktop.spec.ts",
+    "./markdown-export-desktop.spec.ts",
+    "./canvas-content-drop-desktop.spec.ts",
+    "./document-writing-desktop.spec.ts",
+    "./live-blocks-desktop.spec.ts",
+    "../packages/editor/test/live-blocks.test.ts"
+  ]
+}

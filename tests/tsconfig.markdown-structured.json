@@ -1,0 +1,4 @@
+{
+  "extends": "./tsconfig.block-suggestions.json",
+  "include": ["../apps/desktop/renderer/src/*.d.ts", "../packages/editor/src/**/*.d.ts", "../packages/editor/test/markdown-suggestions.test.ts", "../packages/editor/test/markdown-suggestion-attachments-host.test.ts", "./markdown-suggestions-desktop.spec.ts", "./markdown-structured-suggestions-desktop.spec.ts"]
+}

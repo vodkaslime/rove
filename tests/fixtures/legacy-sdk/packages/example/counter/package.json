@@ -1,0 +1,18 @@
+{
+  "name": "@rove-example/counter",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": { "types": "./lib/types/index.d.ts", "default": "./lib/index.js" },
+    "./client": { "types": "./lib/types/client/index.d.ts", "default": "./lib/client.js" },
+    "./typert": { "types": "./lib/typert.host.d.ts", "default": "./lib/typert.host.js" },
+    "./client/typert": { "types": "./lib/typert.client.d.ts", "default": "./lib/typert.client.js" },
+    "./remote": { "types": "./lib/typert.remote-client.d.ts", "default": "./lib/typert.remote-client.js" },
+    "./package.json": "./package.json"
+  },
+  "dsh": { "client": { "platform": "web", "inject": ["@rove/harness-api-gateway", "@rove/harness-typert-registry"] }, "bundle": { "patch": "./cordis.patch.yml" } },
+  "files": ["lib/index.js", "lib/client.js", "lib/client.js.map", "lib/types/**/*.d.ts", "lib/typert.host.js", "lib/typert.host.d.ts", "lib/typert.client.js", "lib/typert.client.d.ts", "lib/typert.remote-client.js", "lib/typert.remote-client.d.ts", "cordis.patch.yml"],
+  "dependencies": { "@rove/harness-typert-protocol": "0.1.5-alpha.2", "zod": "^4.4.3" },
+  "peerDependencies": { "@rove/cordis": "4.0.2" },
+  "devDependencies": { "@rove/harness-api-gateway": "0.1.5-alpha.2", "@rove/harness-typert-registry": "0.1.5-alpha.2", "@rove/harness-client-ui-renderer": "0.1.5-alpha.2", "@rove/harness-client-ui-slots": "0.1.5-alpha.2", "react": "^19.1.0" }
+}

@@ -1,0 +1,11 @@
+{
+  "extends": "../tsconfig.powershell-agent.json",
+  "include": [
+    "../../apps/desktop/renderer/src/vite-env.d.ts",
+    "./config.ts",
+    "./modules.live.ts",
+    "./document-selection.live.ts",
+    "./memos.live.ts",
+    "./media.live.ts"
+  ]
+}

@@ -1,0 +1,15 @@
+# Shared original providers for interactive and SDK/ACP application composition.
+- insert:
+    - id: settings
+      name: "@deepseek-ai/dsh-settings-file"
+      config:
+        path: !!js ctx.roveLaunch.settingsPath
+    - id: attachment-store
+      name: "@deepseek-ai/dsh-attachment-local"
+      config:
+        dshHome: !!js ctx.roveLaunch.dataHome
+    - id: default-model
+      name: "@deepseek-ai/dsh-agent-default-model"
+      config:
+        provider: rove
+        model: !!js ctx.roveLaunch.profile?.model ?? (process.env.ROVE_MODEL || 'unconfigured')

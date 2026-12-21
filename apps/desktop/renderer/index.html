@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' rove-plugin://app blob: 'unsafe-eval' 'unsafe-inline'; style-src 'self' blob: 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: https: http:; frame-src blob: https://www.youtube-nocookie.com https://player.vimeo.com; worker-src blob:; font-src 'self' data:; connect-src rove-plugin://app/plugins/events rove-plugin://app/api/session/uploadFileBinary rove-plugin://app/api/present.host rove-plugin://app/api/present.open" />
+    <title>Rove</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/rove-icon.svg" />
+  </head>
+  <body>
+    <script>window.roveAppearance.applyInitial()</script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

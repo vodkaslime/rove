@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.continuous-presentation.json",
+  "include": [
+    "../apps/desktop/renderer/src/*.d.ts",
+    "../packages/editor/src/**/*.d.ts",
+    "../packages/editor/test/markdown-discovery.test.ts",
+    "./markdown-discovery-desktop.spec.ts"
+  ]
+}

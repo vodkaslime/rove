@@ -1,0 +1,31 @@
+# Images in child conversations
+
+**Status:** Qualified in source, independently installed and packaged Linux x64 applications. This checkpoint is retained as the predecessor of [Child terminal context](97-child-terminal-context.md), which supplies the current prepared default. The full [product completion plan](09-product-completion.md) remains active.
+
+## User workflow
+
+Continuable Subagent conversations accept PNG, JPEG, WebP and GIF images through the original composer picker, paste and drop paths. The picker is labelled **Choose images**. An image can accompany text or be sent alone. Drafts remain with their exact conversation when navigating between parent and child. Successful admission retires the draft and its pending echo through the original submission lifecycle; a rejected image keeps its draft and text available for correction.
+
+The child's selected model must support image input. Generic files remain unsupported by the original Subagent upload contract. A batch containing an unsupported file is refused as a whole before any draft is created or upload begins, with a visible explanation. [Child terminal context](97-child-terminal-context.md) subsequently connects captures to continuable children and records its qualification. One-shot children remain read-only; a continuable child's unavailable parent still blocks input.
+
+Submitted images use the original content-addressed attachment store and canonical child Session log. History previews and original-image dialogs work after application restart without activating the child. Sending a new image to a cold continuable child uses its durable parent/child address and the original activation path. [Durable attachment drafts](102-durable-attachment-drafts.md) subsequently adds reload and restart retention for unsent ordinary and child drafts in their browser profile.
+
+## Original implementation
+
+Harness's existing `Subagent.prompt` already admits image bytes through `attachments.admitPromptContent`, checks the exact live direct parent and child model capability, and persists the caller's request identity. That Host implementation, wire schema, scheduler, attachment storage and history authorization remain unchanged.
+
+The checked importer `scripts/import-harness-child-images.mjs` enables the original composer controls for continuable children and uses the Conversation service's existing image MIME predicate to refuse file batches. It removes the Conversation controller's child-specific submission shortcut and forwards its existing pending-submission request ID through the Client Session's Subagent call. Images now use the same serialization, observed retirement, preview caching and failure recovery as ordinary conversations. Source, emitted JavaScript, declarations and browser bundles carry the adaptations together. No additional upload service, draft registry or child lifetime is introduced.
+
+## Verification and remaining scope
+
+`tests/subagent-images-scenarios.ts` supplies shared source, independently installed and packaged desktop scenarios. It covers parent/child draft separation, picker and paste, image-only and queued messages, exact image bytes in model requests, successful draft retirement, model refusal, mixed-file refusal before upload, text-only recovery, one-shot records, canonical restart previews and cold continuation. `packages/runtime/test/subagent-images.test.ts` exercises original Remote admission, queued image request identities, wrong-parent and fabricated-reference refusal, Session-owned reads and nonactivating cold image previews. Its cold continuation checks distinct new image bytes in the child's addressed request while subsequent parent turns share the endpoint without receiving those images. Existing ordinary attachments and Subagent scenarios remain affected regressions.
+
+Eight distinct source, eight independently installed and three packaged Electron scenarios pass across focused runs. These include ordinary attachments, queued input, original child and external delegation, plugin installation/update/incompatible-update/removal, the two new child image journeys and actual AppImage extraction-mode startup with Chromium sandboxing. Nine runtime cases pass. Desktop build/typecheck, new-test typechecking, original strict Client source compilation and API/import/shell gates pass. No full repository test run is claimed.
+
+Both retained independent upstream builds reproduce all 4,946 imported files, with 14 changed imported files and no fresh upstream compilation. Prepared and packaged seeds match all 225 packages, 5,365 non-manifest files and 225 normalized manifests. The external package version set is unchanged. The portable archive's 795 files match the unpacked application. Source, installed, packaged and AppImage screenshots were reviewed. Evidence and source hashes are retained in `.artifacts/child-images/checkpoint.json`.
+
+The corrected baseline restores the preceding qualified Conversation bundle and reproduces disabled child attachment intake. Retained fixture failures cover accidental one-shot delegation, counting an icon as an image, treating a parent wakeup as the child's last request and asserting the composer before native startup. The final child, ordinary attachment and external delegation workflows pass with their original startup and ownership behavior.
+
+This checkpoint is retained at `.desktop-build/runtime-before-child-terminal`, matching `.desktop-build/runtime-child-images`, with seed SHA-256 `03673b3989e862e223b23994f3a4cde0a13b499179740f062fa82166c60cda54`. The previous live-Skill runtime is retained at `.desktop-build/runtime-before-child-images`, with seed SHA-256 `5d09f082dafb04bdc1a63562c01b91a5936f9db7654260d7d1e3417be9a2a060`. Matching AppImage, portable archive and checksums are under `.desktop-build/packaging-child-images/`. Original same-version installed profiles are reused; this local promotion neither upgrades them nor publishes a release.
+
+Deterministic fixtures establish integration behavior, not real-model vision quality. Generic child files, direct child Client activation, durable unsent attachments, public releases and the complete [product plan](09-product-completion.md) remain open.

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rove · Module library concept</title>
+<style>
+  :root { color-scheme: dark; --bg:#151719; --raised:#1a1d1f; --line:#303437; --text:#e4e7e8; --muted:#a0a8ad; --accent:#bfce90; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:13px/1.5 system-ui,sans-serif; }
+  button,input,textarea { font:inherit; color:inherit; }
+  button { cursor:pointer; background:transparent; border:1px solid transparent; border-radius:4px; padding:6px 10px; min-height:30px; }
+  button:hover { background:#252a2d; }
+  button:focus-visible,input:focus-visible,textarea:focus-visible { outline:1px solid #aab3b9; outline-offset:2px; }
+  button.primary { background:var(--accent); color:#171e0d; font-weight:600; }
+  button.secondary { border-color:#40474b; }
+  [hidden] { display:none!important; }
+  .muted,small { color:var(--muted); }
+  .mono { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:12px; }
+  header.top { height:40px; display:flex; align-items:center; padding:0 18px; gap:14px; border-bottom:1px solid var(--line); }
+  .brand { display:flex; align-items:center; gap:7px; margin-right:3px; }
+  .mark { width:21px; height:21px; fill:var(--accent); }
+  .wordmark { width:45px; height:14px; fill:var(--text); }
+  .top .spacer { flex:1; }
+  .top button { font-size:12px; padding:3px 9px; }
+  .top .selected { background:#292e30; }
+  nav.tabs { display:flex; height:32px; align-items:stretch; border-bottom:1px solid var(--line); gap:1px; }
+  .tabs button { border-radius:0; min-height:0; font-size:12px; padding:4px 18px; color:var(--muted); border-right:1px solid var(--line); }
+  .tabs button.active { color:var(--text); background:#202427; box-shadow:inset 0 -1px var(--accent); }
+  .dot { width:5px; height:5px; border-radius:50%; display:inline-block; background:var(--accent); margin:0 7px 2px 0; }
+  .workspace { display:flex; min-height:calc(100vh - 100px); }
+  body.library-mode .workspace { min-height:calc(100vh - 68px); }
+  .empty-workspace { padding:90px 32px; text-align:center; }
+  .empty-workspace p { margin:10px 0 20px; color:var(--muted); }
+  body.library-mode .agent { top:40px; }
+  main { flex:1; min-width:0; }
+  .library-header { padding:23px 32px 20px; display:flex; align-items:center; gap:18px; }
+  h1,h2,h3,p { margin:0; }
+  h1 { font-size:24px; font-weight:550; letter-spacing:-.7px; }
+  .library-header p { color:var(--muted); margin-top:4px; }
+  .library-header .actions { margin-left:auto; display:flex; gap:8px; }
+  .library { display:grid; grid-template-columns:310px minmax(0,1fr); margin:0 32px 20px; border-top:1px solid var(--line); min-height:600px; }
+  .collection { border-right:1px solid var(--line); padding:20px 16px 20px 0; }
+  .search { display:flex; align-items:center; border:1px solid #3b4145; border-radius:4px; gap:9px; padding:5px 10px; }
+  .search input { min-width:0; width:100%; border:0; background:none; outline:none; }
+  .filters { display:flex; gap:3px; margin:12px 0 19px; }
+  .filters button { font-size:11px; padding:3px 8px; color:var(--muted); min-height:27px; }
+  .filters button[aria-pressed=true] { color:var(--text); background:#2a3033; }
+  .list-label { margin:0 9px 9px; color:var(--muted); font-size:10px; letter-spacing:1.2px; }
+  .module-row { display:flex; text-align:left; width:100%; padding:13px 10px; gap:12px; align-items:flex-start; margin:3px 0; }
+  .module-row[aria-pressed=true] { background:#242b2d; }
+  .module-icon { width:29px; height:29px; display:grid; place-items:center; color:var(--accent); border:1px solid #424c43; border-radius:5px; flex:none; font:15px ui-monospace,monospace; }
+  .module-row strong { font-size:13px; font-weight:550; }
+  .module-row small { display:block; font-size:11px; margin-top:5px; }
+  .collection-note { border-top:1px solid var(--line); margin-top:28px; padding:17px 10px; font-size:11px; color:var(--muted); }
+  .detail { padding:22px 0 16px 32px; min-width:0; }
+  .eyebrow { font-size:10px; color:var(--accent); letter-spacing:1.3px; text-transform:uppercase; margin-bottom:10px; }
+  h2 { font-size:24px; font-weight:550; letter-spacing:-.7px; }
+  .description { color:var(--muted); max-width:64ch; margin:8px 0 16px; }
+  .facts { display:flex; flex-wrap:wrap; gap:18px; font-size:11px; color:var(--muted); margin:12px 0 16px; }
+  .facts .live { color:var(--accent); }
+  .detail-actions { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px; }
+  .preview { border:1px solid var(--line); border-radius:5px; background:#121516; overflow:hidden; }
+  .preview-top { display:flex; justify-content:space-between; color:var(--muted); font-size:11px; padding:10px 15px; border-bottom:1px solid var(--line); }
+  .preview-content { padding:16px 18px; }
+  .statline { display:flex; gap:26px; font-size:11px; color:var(--muted); margin-bottom:16px; }
+  .statline strong { font-size:21px; color:var(--text); font-weight:450; margin-right:6px; }
+  .log-row { display:grid; grid-template-columns:48px minmax(0,1fr) 65px; padding:7px 0; border-top:1px solid #262d2f; gap:12px; align-items:start; }
+  .fail { color:#d4b895; font-size:10px; padding-top:2px; }
+  .log-row small { display:block; margin-top:4px; font-size:11px; }
+  .log-row time { color:var(--muted); text-align:right; }
+  .information { margin-top:20px; }
+  .information h3 { font-size:12px; font-weight:550; margin-bottom:11px; }
+  .info-row { display:flex; justify-content:space-between; gap:20px; padding:9px 0; border-bottom:1px solid #272d30; font-size:12px; }
+  .info-row span:first-child { color:var(--muted); }
+  .detail-footer { display:flex; gap:12px; margin-top:17px; }
+  .detail-footer button { padding:3px 0; color:var(--muted); font-size:11px; }
+  .agent { width:300px; flex:none; border-left:1px solid var(--line); padding:22px; background:#191c1e; }
+  .agent header { display:flex; align-items:center; justify-content:space-between; margin-bottom:30px; }
+  .agent p { color:var(--muted); margin:14px 0; }
+  .agent textarea { width:100%; resize:vertical; min-height:130px; background:#15191b; border:1px solid #41494d; border-radius:4px; padding:12px; margin-bottom:12px; }
+  .terminal { padding:32px; line-height:1.9; }
+  .terminal .prompt { color:var(--accent); }
+  footer.study { height:28px; display:flex; align-items:center; justify-content:space-between; padding:0 18px; font-size:10px; color:var(--muted); border-top:1px solid var(--line); }
+  dialog { color:var(--text); background:#1b2022; border:1px solid #485055; border-radius:6px; width:min(580px,calc(100vw - 32px)); padding:26px; }
+  dialog::backdrop { background:#07090bbb; }
+  dialog h2 { font-size:20px; margin-bottom:10px; }
+  dialog p { margin:12px 0; color:var(--muted); }
+  dialog pre { white-space:pre-wrap; font-size:12px; padding:14px; background:#141819; }
+  .dialog-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:22px; }
+  .back { display:none; margin:0 0 20px; }
+  #toast { position:fixed; bottom:42px; right:24px; max-width:min(470px,calc(100vw - 40px)); padding:12px 16px; background:#2a3335; border:1px solid #505b5e; border-radius:4px; font-size:12px; }
+  @media(min-width:1450px) { .library-header,.library { max-width:1370px; margin-inline:auto; } .library-header { padding-inline:0; } }
+  @media(max-width:1000px) { .library-header { padding:24px 20px; } .library { margin-inline:20px; grid-template-columns:260px minmax(0,1fr); } .detail { padding-left:22px; } .agent { width:260px; } }
+  @media(max-width:760px) { .library { display:block; } .collection { border:0; padding-right:0; } .detail { display:none; padding-left:0; } .library.show-detail .detail { display:block; } .library.show-detail .collection { display:none; } .back { display:block; } .agent { position:fixed; right:0; top:72px; bottom:28px; z-index:3; width:min(340px,100vw); } .top .optional { display:none; } .library-header { align-items:flex-start; } h1 { font-size:22px; } }
+</style>
+<header class="top"><span class="brand" aria-label="Rove"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 56V8h26c12 0 18 6 18 17v3H40v-3c0-3-2-5-6-5H20v36H8Z"/><path d="M24 34h15l17 22H41Z"/></svg><svg class="wordmark" viewBox="-2 12 208 59" aria-hidden="true"><path d="M0 64V18h10v7c5-6 12-9 22-7v11c-14-3-22 2-22 14v21H0Z"/><path fill-rule="evenodd" d="M64 16c16 0 25 10 25 25S80 66 64 66 39 56 39 41s9-25 25-25Zm0 10c-10 0-14 6-14 15s4 15 14 15 14-6 14-15-4-15-14-15Z"/><path d="M96 18h12l14 35 14-35h12l-20 46h-12L96 18Z"/><path fill-rule="evenodd" d="M204 44h-38c1 8 6 13 15 13 7 0 12-2 17-5l6 8c-6 4-14 7-23 7-16 0-27-10-27-26 0-15 10-25 25-25s25 10 25 25v3Zm-38-9h26c-2-7-6-10-13-10s-11 4-13 10Z"/></svg></span><span class="muted">/</span><span>acme / storefront <span class="muted">⌄</span></span><span class="spacer"></span><button id="workspace-nav">Workspace</button><button id="modules-nav" class="selected" aria-current="page">Modules</button><button class="optional" data-message="The original file browser remains available beside your tools.">Files</button><button id="agent-toggle">Agent</button><button aria-label="Settings" data-message="Application and infrastructure settings retain their original owners.">⚙</button></header>
+<nav id="workspace-tabs" class="tabs" aria-label="Workspace views" hidden><button id="terminal-tab"><span class="dot"></span>Terminal 1</button><button id="tool-tab" hidden></button><button aria-label="Add to workspace" data-message="The existing pane picker opens terminals and module views.">＋</button></nav>
+<div class="workspace"><main>
+  <section id="library-screen" aria-label="Module library">
+    <div class="library-header"><div><h1>Modules</h1><p>Your tools, ready for this project.</p></div><div class="actions"><button id="import" class="secondary">Import</button><button id="create" class="primary">＋ Create</button></div></div>
+    <div class="library" id="library"><aside class="collection"><label class="search"><span aria-hidden="true">⌕</span><input id="search" aria-label="Search modules" placeholder="Find a tool…" type="search"></label><div class="filters" aria-label="Filter modules"><button data-filter="all" aria-pressed="true">All · 5</button><button data-filter="running" aria-pressed="false">Running · 3</button><button data-filter="review" aria-pressed="false">Needs review · 1</button></div><p class="list-label">THIS PROJECT</p><div id="module-list"></div><p id="no-results" hidden class="muted">No tools match your search.</p><p class="collection-note">Make a tool as you work.<br>Keep the ones you want to use again.</p></aside><section class="detail" id="detail" aria-label="Selected module"></section></div>
+  </section>
+  <section id="terminal-screen" class="terminal mono" hidden><p class="prompt">~/work/storefront main ❯ pnpm test --watch</p><p>Watching for changes…</p><p class="muted">This is a terminal placeholder in a design study.<br>In the application, opening the library must preserve the existing shell.</p></section>
+  <section id="tool-screen" class="detail" style="padding:32px" hidden></section>
+  <section id="empty-screen" class="empty-workspace" hidden><h2>Your workspace is ready</h2><p>Terminal is disabled. Open any of your other tools, or enable Terminal from Modules.</p><button id="empty-modules" class="primary">Browse modules</button></section>
+</main><aside id="agent" class="agent" aria-label="Agent concept" hidden><header><strong>Agent</strong><button id="agent-close" aria-label="Close Agent">×</button></header><small id="agent-context">This project</small><h3 style="margin-top:12px" id="agent-heading">Make a tool for your work</h3><p id="agent-hint">Describe the work you want to make easier.</p><textarea id="agent-input" aria-label="Request to Agent" placeholder="What would you like to build?"></textarea><button class="primary" id="agent-send">Continue with Agent ↗</button><p style="font-size:11px">Interaction concept. No model is connected.</p></aside></div>
+<footer class="study"><span>acme / storefront</span><span>DESIGN STUDY · SAMPLE DATA · NO PLUGINS EXECUTED</span></footer>
+<dialog id="dialog" aria-labelledby="dialog-title"><h2 id="dialog-title"></h2><div id="dialog-content"></div><div class="dialog-actions"><button id="dialog-close" class="secondary">Close</button><button id="dialog-action" class="primary" hidden></button></div></dialog><div id="toast" role="status" hidden></div>
+<script>
+  const modules = [
+    { id:'terminal',name:'Terminal',icon:'>_',type:'Terminal module',state:'Running',saved:'Included with Rove',description:'Your shell, in your workspace. Open sessions, split their views, and configure how they look and behave.',source:'Built-in',startup:'Enabled by default · respects your choice',setting:'Font',value:'JetBrains Mono · 14 px' },
+    { id:'tests',name:'Test failure board',icon:'≡',type:'Interactive tool',state:'Running',saved:'Saved in project',description:'Find the failing tests that matter. Group by package, inspect the output, and rerun a selected failure.',source:'Created here',startup:'Starts with this project',setting:'Group failures by',value:'Package' },
+    { id:'csv',name:'CSV inspector',icon:'⊞',type:'Interactive tool',state:'Running',saved:'Temporary',description:'Check the supplier export for duplicate keys and missing values before importing it.',source:'Created in this conversation',startup:'Not saved for next time',setting:'Data source',value:'supplier-export.csv' },
+    { id:'ports',name:'Port watcher',icon:'⌁',type:'Background tool',state:'Review needed',saved:'Saved in project',description:'Let me know when a project service stops listening. A source update is waiting for review.',source:'Created here',startup:'Paused until source review',setting:'Services',value:'API · Frontend' },
+    { id:'release',name:'Release checks',icon:'↗',type:'Interactive tool',state:'Disabled',saved:'Installed package',description:'A shared checklist for preparing this project for release. Run the checks and inspect the results.',source:'@acme/release-checks · 1.2.0',startup:'Starts manually',setting:'Package',value:'storefront' }
+  ];
+  const $ = id => document.getElementById(id);
+  let selected='terminal', filter='all', lastWorkspaceView='terminal', toastTimer;
+  const current=()=>modules.find(module=>module.id===selected);
+  function notify(message) { $('toast').textContent='Prototype: '+message; $('toast').hidden=false; clearTimeout(toastTimer); toastTimer=setTimeout(()=>$('toast').hidden=true,6000); }
+  function screen(name) {
+    const inLibrary=name==='library';
+    if(!inLibrary)lastWorkspaceView=name;
+    for(const key of ['library','terminal','tool','empty'])$(key+'-screen').hidden=key!==name;
+    for(const key of ['terminal','tool'])$(key+'-tab').classList.toggle('active',key===name);
+    $('workspace-tabs').hidden=inLibrary||name==='empty';
+    document.body.classList.toggle('library-mode',inLibrary);
+    for(const key of ['workspace','modules']) {
+      const active=(key==='modules')===inLibrary;
+      $(key+'-nav').classList.toggle('selected',active);
+      if(active)$(key+'-nav').setAttribute('aria-current','page');else $(key+'-nav').removeAttribute('aria-current');
+    }
+  }
+  function preview(module) {
+    if(module.id==='terminal')return module.state==='Disabled'?'<p class="muted">Terminal is disabled in this workspace. Other modules and the workspace remain available.</p>':'<div class="mono" style="line-height:2"><p style="color:var(--accent)">~/work/storefront main ❯ pnpm dev</p><p>VITE ready in 184 ms</p><p class="muted">Local: http://localhost:3000/</p><p style="color:var(--accent);margin-top:20px">~/work/storefront main ❯ <span style="color:var(--text)">▍</span></p></div>';
+    if(module.id==='tests') return '<div class="statline"><span><strong>3</strong> failures</span><span><strong>2</strong> packages</span><span>Latest run · 12:42:08</span></div><div class="log-row mono"><span class="fail">FAIL</span><span>checkout › applies discount<small>packages/checkout/discount.test.ts:42</small></span><time>128 ms</time></div><div class="log-row mono"><span class="fail">FAIL</span><span>checkout › rounds tax correctly<small>packages/checkout/tax.test.ts:18</small></span><time>94 ms</time></div><div class="log-row mono"><span class="fail">FAIL</span><span>auth › renews expired session<small>packages/auth/session.test.ts:71</small></span><time>210 ms</time></div>';
+    if(module.id==='csv') return '<div class="statline"><span><strong>248</strong> rows</span><span><strong>6</strong> issues</span></div><div class="log-row mono"><span class="fail">ROW 18</span><span>Duplicate supplier ID<small>supplier_id: AC-102</small></span><time>Review</time></div><div class="log-row mono"><span class="fail">ROW 92</span><span>Missing currency<small>currency: empty</small></span><time>Review</time></div>';
+    if(module.id==='ports') return '<p class="muted">No workspace view required. This tool runs in the background and reports changes.</p><div class="info-row"><span>API</span><span class="mono">localhost:4000</span></div><div class="info-row"><span>Frontend</span><span class="mono">localhost:3000</span></div>';
+    return '<div class="info-row"><span>Type checks</span><span>Not run</span></div><div class="info-row"><span>Tests</span><span>Not run</span></div><div class="info-row"><span>Package contents</span><span>Not run</span></div>';
+  }
+  function renderList() {
+    document.querySelector('[data-filter=all]').textContent='All · '+modules.length;
+    document.querySelector('[data-filter=running]').textContent='Running · '+modules.filter(module=>module.state==='Running').length;
+    const matches=modules.filter(module=>(filter==='all'||filter==='running'&&module.state==='Running'||filter==='review'&&module.state==='Review needed')&&(module.name+' '+module.description).toLowerCase().includes($('search').value.toLowerCase()));
+    $('module-list').innerHTML=matches.map(module=>`<button class="module-row" data-id="${module.id}" aria-pressed="${module.id===selected}"><span class="module-icon" aria-hidden="true">${module.icon}</span><span><strong>${module.name}</strong><small>${module.saved} · ${module.state}</small></span></button>`).join('');
+    $('no-results').hidden=matches.length!==0;
+    for(const button of document.querySelectorAll('[data-id]'))button.onclick=()=>{selected=button.dataset.id;render();$('library').classList.add('show-detail');};
+  }
+  function render() {
+    renderList();const module=current();
+    const primary=module.id==='terminal'?(module.state==='Disabled'?'Enable Terminal':'Open terminal'):module.saved==='Temporary'?'Save to project':module.state==='Review needed'?'Review changes':module.state==='Disabled'?'Enable and open':'Open tool';
+    $('detail').innerHTML=`<button class="back" id="back">← All modules</button><p class="eyebrow">${module.type}</p><h2>${module.name}</h2><p class="description">${module.description}</p><div class="facts"><span class="${module.state==='Running'?'live':''}">${module.state==='Running'?'<i class="dot"></i>':''}${module.state}</span><span>${module.saved}</span><span>${module.source}</span></div><div class="detail-actions"><button id="primary" class="primary">${primary}</button>${module.saved==='Temporary'?'<button id="open-secondary" class="secondary">Open tool</button>':''}<button id="customize" class="secondary">Customize with Agent</button>${module.id==='terminal'&&module.state!=='Disabled'?'<button id="disable-terminal">Disable…</button>':''}<button id="more" aria-label="More module actions">···</button></div><div class="preview"><div class="preview-top"><span>${module.type==='Background tool'?'Behavior':'Preview'}</span><span>Sample data</span></div><div class="preview-content">${preview(module)}</div></div><section class="information"><h3>Configuration</h3><div class="info-row"><span>${module.setting}</span><span>${module.value}</span></div><div class="info-row"><span>When this project opens</span><span>${module.startup}</span></div></section><div class="detail-footer"><button id="configure">Configure…</button><button id="source">View source</button>${module.id==='terminal'?'':'<button id="export">Export…</button>'}</div>`;
+    $('back').onclick=()=>$('library').classList.remove('show-detail');
+    $('primary').onclick=()=>{if(module.id==='terminal'){if(module.state==='Disabled'){module.state='Running';$('terminal-tab').hidden=false;render();notify('Terminal enabled in this sample. A real re-enable starts new sessions.');}screen('terminal');}else if(module.saved==='Temporary')save();else if(module.state==='Review needed')review();else if(module.state==='Disabled')notify('Enable uses the original activation and review flow before opening the tool.');else openTool();};
+    if($('open-secondary'))$('open-secondary').onclick=openTool;
+    if($('disable-terminal'))$('disable-terminal').onclick=disableTerminal;
+    $('customize').onclick=()=>openAgent(module);
+    $('configure').onclick=()=>showDialog('Configure '+module.name,'<p>The application would open this module’s real settings card through its existing settings owner. Unsupported modules would not offer a generic configuration form.</p>');
+    $('source').onclick=()=>showDialog('Source and activity','<p>Exact Host/Client source, the selected version and original runtime diagnostics belong here. This concept contains no executable module source.</p>');
+    if($('export'))$('export').onclick=()=>showDialog('Export '+module.name,'<p>Export the saved source through the existing archive workflow. A temporary or modified tool needs source review and saving first. Credentials and arbitrary live state are not included.</p>');
+    $('more').onclick=()=>showDialog('Module actions','<p>Disable keeps saved source. Closing a view keeps its tool running. Package removal opens the original Desktop Plugins manager.</p><p>These operations retain their existing ownership and authorization.</p>');
+  }
+  function showDialog(title,content,label,action) { $('dialog-title').textContent=title;$('dialog-content').innerHTML=content;$('dialog-action').hidden=!label;$('dialog-action').textContent=label||'';$('dialog-action').onclick=action||null;$('dialog').showModal(); }
+  function save() { showDialog('Save CSV inspector to this project','<p>Keep the selected source in the storefront project. The existing draft and source review flow would appear here, including the startup choice.</p><p>Saving files and activating them remain separate outcomes. This design study does not perform either operation.</p>','Show saved state',()=>{current().saved='Saved in project';current().startup='Starts manually';$('dialog').close();render();notify('Sample updated to show a saved tool. No files were written.');}); }
+  function review() { showDialog('Review Port watcher changes','<p>Compare the exact saved and proposed source, inspect the change, and choose the original approval or installation action.</p><p>A source change does not inherit authorization from a different version.</p>'); }
+  function disableTerminal() {
+    showDialog('Disable Terminal in this workspace?','<p>This would close the active terminal sessions in storefront. Their processes would end; re-enabling starts new sessions.</p><p>The workspace, other modules, and this library stay available. This is a simulated per-workspace control; no processes are running in the concept.</p>','Show disabled state',()=>{
+      modules.find(module=>module.id==='terminal').state='Disabled';
+      $('terminal-tab').hidden=true;
+      if(lastWorkspaceView==='terminal')lastWorkspaceView=$('tool-tab').hidden?'empty':'tool';
+      $('dialog').close();render();notify('Terminal disabled in this sample. Workspace navigation and other tools still work.');
+    });
+  }
+  function openTool() { const module=current();$('tool-tab').hidden=false;$('tool-tab').textContent=module.name;$('tool-screen').innerHTML=`<p class="eyebrow">Workspace tool · sample data</p><h2>${module.name}</h2><p class="description">The tool opens as a workspace view alongside your terminal.</p><div class="preview"><div class="preview-content">${preview(module)}</div></div><p class="description">In Rove, Open would focus an existing view without restarting its Host.</p>`;screen('tool'); }
+  function openAgent(module) { $('agent').hidden=false;$('agent-context').textContent=module?'Selected tool · '+module.name:'This project · storefront';$('agent-heading').textContent=module?'Make this tool fit your work':'Create a module';$('agent-hint').textContent=module?'The request would carry this tool’s exact identity and route through its existing owner.':'Describe a repeated task, an output you want to explore, or something you want to keep watching.';$('agent-input').value='';$('agent-input').placeholder=module?'What should change?':'Group test failures by package and let me rerun them…';$('agent-input').focus(); }
+  $('search').oninput=renderList;
+  for(const button of document.querySelectorAll('[data-filter]'))button.onclick=()=>{filter=button.dataset.filter;for(const other of document.querySelectorAll('[data-filter]'))other.setAttribute('aria-pressed',String(other===button));renderList();};
+  $('modules-nav').onclick=$('empty-modules').onclick=()=>screen('library');$('workspace-nav').onclick=()=>screen(lastWorkspaceView);$('terminal-tab').onclick=()=>screen('terminal');$('tool-tab').onclick=()=>screen('tool');
+  $('create').onclick=()=>openAgent();$('agent-toggle').onclick=()=>{$('agent').hidden?openAgent():$('agent').hidden=true;};$('agent-close').onclick=()=>$('agent').hidden=true;
+  $('agent-send').onclick=()=>notify('This request would use Rove’s existing Agent. No request was sent.');
+  $('import').onclick=()=>showDialog('Import a module','<p>Choose an archive or package using the existing Desktop Plugins window. After installation, return to this library to configure and enable the tool.</p><p>The independent native manager remains available during application recovery.</p>');
+  $('dialog-close').onclick=()=>$('dialog').close();for(const button of document.querySelectorAll('[data-message]'))button.onclick=()=>notify(button.dataset.message);
+  render();screen('library');
+</script>
+</html>

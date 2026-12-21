@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 2,
+  "name": "kitty-mode",
+  "version": "0.1.0",
+  "description": "A little cat visits the edge of your workspace while you work.",
+  "entry": "index.js",
+  "clientEntry": "client.js",
+  "scope": "global",
+  "source": "local",
+  "capabilities": [
+    "settings.read",
+    "settings.write",
+    "view.publish"
+  ],
+  "icon": "kitty"
+}

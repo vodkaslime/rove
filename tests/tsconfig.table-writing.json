@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.block-suggestions.json",
+  "include": [
+    "../apps/desktop/renderer/src/*.d.ts",
+    "../packages/editor/src/**/*.d.ts",
+    "../packages/editor/test/markdown-table-writing.test.ts",
+    "./markdown-table-writing-desktop.spec.ts"
+  ]
+}

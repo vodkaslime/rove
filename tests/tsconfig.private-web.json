@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.container-insertion.json",
+  "include": [
+    "../apps/desktop/renderer/src/*.d.ts",
+    "../packages/editor/src/**/*.d.ts",
+    "./private-markdown-web-desktop.spec.ts",
+    "./markdown-web-desktop.spec.ts",
+    "./markdown-comments-desktop.spec.ts",
+    "./markdown-structured-suggestions-desktop.spec.ts",
+    "./markdown-container-insertion-desktop.spec.ts",
+    "./markdown-content-insertion-desktop.spec.ts",
+    "./markdown-table-media-desktop.spec.ts"
+  ]
+}

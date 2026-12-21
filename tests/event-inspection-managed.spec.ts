@@ -1,0 +1,2 @@
+import { eventInspectionScenario } from './event-inspection-scenarios.js'
+eventInspectionScenario(true)

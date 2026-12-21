@@ -1,0 +1,53 @@
+name: Verify plugin SDK
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/plugin-sdk.yml'
+      - 'packages/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'vendor/**'
+      - '.gitignore'
+      - '.npmrc'
+      - 'LICENSE'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - 'tsconfig*.json'
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  independent-author:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.19.0'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '10.33.0'
+          run_install: false
+      - run: pnpm install --ignore-scripts --frozen-lockfile
+      - run: pnpm verify:harness
+      - run: pnpm --filter @rove/create-plugin test
+      - run: pnpm test:sdk
+      - run: pnpm sdk:pack
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rove-plugin-sdk-linux
+          path: .artifacts/sdk/*
+          include-hidden-files: true
+          if-no-files-found: error

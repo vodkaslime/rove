@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.release.json",
+  "include": [
+    "../apps/desktop/renderer/src/vite-env.d.ts",
+    "./core-profile-desktop.spec.ts",
+    "./core-profile-managed.spec.ts",
+    "./startup-feedback-desktop.spec.ts",
+    "./startup-feedback-managed.spec.ts",
+    "./startup-feedback-packaged.spec.ts",
+    "./release-upgrade-managed.spec.ts",
+    "./release-upgrade-packaged.spec.ts"
+  ]
+}

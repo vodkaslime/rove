@@ -1,0 +1,98 @@
+name: Verify native desktop platforms
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/desktop-platforms.yml'
+      - 'apps/**'
+      - 'packages/**'
+      - 'scripts/**'
+      - 'vendor/**'
+      - 'tests/**'
+      - '.npmrc'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - 'tsconfig*.json'
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    name: Native ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: mac-arm64
+            runner: macos-latest
+            platform: darwin
+            arch: arm64
+          - target: mac-x64
+            runner: macos-15-intel
+            platform: darwin
+            arch: x64
+          - target: win-x64
+            runner: windows-2025
+            platform: win32
+            arch: x64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: bash
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      EXPECTED_PLATFORM: ${{ matrix.platform }}
+      EXPECTED_ARCH: ${{ matrix.arch }}
+      ROVE_TEST_RUNTIME: .desktop-build/runtime-native
+      ROVE_TEST_PACKAGE_ARTIFACTS: .artifacts/native-platform
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.19.0'
+          architecture: ${{ matrix.arch }}
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '10.33.0'
+          run_install: false
+      - name: Verify the native toolchain
+        run: node --input-type=module -e 'import assert from "node:assert/strict"; assert.equal(process.platform, process.env.EXPECTED_PLATFORM); assert.equal(process.arch, process.env.EXPECTED_ARCH)'
+      - run: pnpm install --frozen-lockfile
+      - name: Build and check the application and platform helpers
+        run: |
+          pnpm build
+          pnpm typecheck
+          pnpm verify:harness
+          pnpm test:platform
+          pnpm test:packaging
+          pnpm test:release
+          pnpm --filter @rove/media test
+          pnpm --filter @rove/media typecheck
+          pnpm exec tsc -p tests/tsconfig.media.json
+          pnpm exec tsc -p tests/tsconfig.release.json
+      - name: Exercise native audio, video and media module lifecycle
+        run: pnpm exec playwright test --config tests/desktop.config.ts tests/media-desktop.spec.ts --output .artifacts/native-platform/media
+      - name: Prepare an independent native runtime
+        run: node scripts/prepare-desktop-runtime.mjs .desktop-build/runtime-native
+      - name: Exercise native plugin transactions and retained work
+        run: pnpm exec playwright test --config tests/managed.config.ts tests/managed-runtime-desktop.spec.ts
+      - name: Retain native evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rove-${{ matrix.target }}-native-evidence
+          include-hidden-files: true
+          path: |
+            .artifacts/native-platform/**
+            .desktop-build/runtime-native/seed/executables.json
+            test-results/managed/**
+          if-no-files-found: warn
+
+# Signed installer production and update/relaunch qualification require the
+# publisher's native signing environment and remain separate from this job.

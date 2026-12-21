@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.continuous-presentation.json",
+  "include": [
+    "../apps/desktop/renderer/src/*.d.ts",
+    "./module-view-focus-desktop.spec.ts"
+  ]
+}

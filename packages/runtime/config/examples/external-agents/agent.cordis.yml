@@ -1,0 +1,34 @@
+# Append the entries you want to a copied Agent preset. A tool appears only
+# while its corresponding Host provider is mounted. External children are
+# one-shot; background calls return original job ids, not continuable Agents.
+- id: delegate-codex
+  name: '@deepseek-ai/dsh-tool-subagent'
+  config:
+    provider: codex
+    toolName: delegate_codex
+    maxDepth: provider-managed
+    backgroundMode: one-shot
+
+- id: delegate-claude-code
+  name: '@deepseek-ai/dsh-tool-subagent'
+  config:
+    provider: claude-code
+    toolName: delegate_claude_code
+    maxDepth: provider-managed
+    backgroundMode: one-shot
+
+- id: delegate-acp
+  name: '@deepseek-ai/dsh-tool-subagent'
+  config:
+    provider: acp
+    toolName: delegate_acp
+    maxDepth: provider-managed
+    backgroundMode: one-shot
+
+- id: delegate-dsh-sdk
+  name: '@deepseek-ai/dsh-tool-subagent'
+  config:
+    provider: dsh-sdk
+    toolName: delegate_dsh_sdk
+    maxDepth: provider-managed
+    backgroundMode: one-shot

@@ -1,0 +1,354 @@
+diff --git a/dist/blocknote.js b/dist/blocknote.js
+index 7cc7f2d11301ebe312955f02efa2af0ec465c711..0285ef583f4af8467630acd203b34c295db0f227 100644
+--- a/dist/blocknote.js
++++ b/dist/blocknote.js
+@@ -6,3 +6,5 @@ import { H as Qn, L as $n, U as er, V as tr, W as nr, b as rr, y as ir, z as ar
+ import { i as or, n as sr, t as cr } from "./BlockNoteExtension-U58cXw1g.js";
+ import { n as lr, t as ur } from "./UserStore-BFv6NXA-.js";
+ export { qe as BLOCK_LEVEL_SUGGESTION_GROUP, Hn as BlockNoteEditor, tn as BlockNoteSchema, Ut as COLORS_DARK_MODE_DEFAULT, Nt as COLORS_DEFAULT, jt as CustomBlockNoteSchema, Mt as EMPTY_CELL_HEIGHT, At as EMPTY_CELL_WIDTH, Pn as EventEmitter, kn as Exporter, nn as FILE_AUDIO_ICON_SVG, Qe as FILE_IMAGE_ICON_SVG, Bt as FILE_VIDEO_ICON_SVG, v as FRAME_SLOT_ATTRIBUTE, Mn as HTMLToBlocks, _n as NON_FORMATTING_MARK_GROUP, or as Store, k as UnreachableCaseError, wt as addDefaultPropsExternalHTML, dt as addInlineContentAttributes, Ve as addInlineContentKeyboardShortcuts, Pe as addNodeAndExtensionsToSpec, St as addStyleAttributes, S as applyDOMAttributes, he as applyDataAttributes, g as applyLayoutBlockAttributes, Lt as applyNonSelectableBlockFix, c as ascendToInsertablePos, a as assertEmpty, Gt as audioParse, Qt as audioRender, Ft as audioToExternalHTML, p as blockEdgePos, y as blockEdgeSelection, D as blockFrameView, le as blockHasType, de as blockToNode, ir as blocksToMarkdown, Wn as bytesToBase64, ue as camelToDataKebab, Yn as captureCellAnchor, $t as checkPageBreakBlocksInSchema, rr as cleanHTMLToMarkdown, On as colorsForUserIds, Kn as combineByGroup, _e as contentNodeToInlineContent, m as contentNodeToTableContent, bt as createAudioBlockConfig, qt as createAudioBlockSpec, $e as createBlockConfig, tt as createBlockSpec, se as createBlockSpecFromTiptapNode, Ne as createBulletListItemBlockConfig, It as createBulletListItemBlockSpec, nt as createCheckListItemBlockSpec, Rt as createCheckListItemConfig, ht as createCodeBlock, Je as createCodeBlockConfig, gt as createCodeBlockSpec, ge as createDefaultBlockDOMOutputSpec, Ye as createDividerBlockConfig, Xt as createDividerBlockSpec, cr as createExtension, tr as createExternalHTMLExporter, ft as createFileBlockConfig, mt as createFileBlockSpec, st as createHeadingBlockConfig, mn as createHeadingBlockSpec, et as createImageBlockConfig, it as createImageBlockSpec, Sn as createInlineContentSpec, ze as createInlineContentSpecFromTipTapNode, yn as createInternalHTMLSerializer, rt as createInternalInlineContentSpec, dn as createInternalStyleSpec, _t as createLanguageSelect, Be as createNumberedListItemBlockConfig, Re as createNumberedListItemBlockSpec, un as createPageBreakBlockConfig, ct as createPageBreakBlockSpec, fn as createParagraphBlockConfig, xt as createParagraphBlockSpec, ot as createPreCode, vt as createQuoteBlockConfig, on as createQuoteBlockSpec, sr as createStore, sn as createStyleSpec, lt as createStyleSpecFromTipTapMark, Jt as createTableBlockSpec, Fe as createToggleFrame, cn as createToggleListItemBlockConfig, ut as createToggleListItemBlockSpec, ur as createUserStore, rn as createVideoBlockConfig, Tt as createVideoBlockSpec, Jn as cssVarUserId, Wt as defaultBlockSpecs, fe as defaultBlockToHTML, Zt as defaultInlineContentSchema, Pt as defaultInlineContentSpecs, Vt as defaultProps, yt as defaultStyleSchema, Kt as defaultStyleSpecs, pt as defaultToggledState, z as docToBlocks, we as editorHasBlockWithType, Gn as expandPMRangeToWords, In as exportImageToDataURL, Zn as fallbackColorForUserId, We as fileParse, Te as filenameFromURL, Se as filterSuggestionItems, Ae as findFrameSlot, Rn as fixLayoutBlock, ee as formatKeyboardShortcut, $n as fragmentToBlocks, r as frameNodeViewHooks, O as getAncestorLayoutBlocks, an as getBackgroundColorAttribute, Nn as getBlock, e as getBlockCache, Qn as getBlockElementForNode, t as getBlockFromNodeView, ae as getBlockFromPos, je as getBlockInfoAt, i as getBlockInfoFromNode, P as getBlockInfoFromSelection, f as getBlockInfoNearPos, Z as getBlockNoteSchema, Ce as getBlockSchema, ar as getBlocksChangedByTransaction, De as getColspan, q as getDefaultBlockTypeItems, pe as getDefaultSlashMenuItems, M as getFirstLeafBlock, Cn as getInlineContentParseRules, me as getInlineContentSchema, zt as getInlineContentSchemaFromSpecs, I as getInsertionPos, u as getLastDescendantBlockInfo, _ as getNearestBlockPos, Un as getNextBlock, ve as getNextBlockInfo, er as getNodeById, h as getNodeId, Ct as getPageBreakSlashMenuItems, Bn as getParentBlock, B as getParentBlockInfo, at as getParseRules, be as getPmSchema, Fn as getPrevBlock, R as getPrevBlockInfo, A as getRowspan, pn as getStyleParseRules, ie as getStyleSchema, Le as getStyleSchemaFromSpecs, Et as getTextAlignmentAttribute, kt as getTextColorAttribute, He as imageParse, Ke as imageRender, Xe as imageToExternalHTML, te as inlineContentToNodes, Ln as insertBlocks, ye as insertOrUpdateBlockForSlashMenu, U as isAndroid, Ee as isAppleOS, b as isDocumentFragment, vn as isEmptyLayoutChild, N as isFrameChromeEvent, d as isFrameRenderingMutation, re as isLayoutNode, ce as isLinkInlineContent, nr as isNodeBlock, n as isPartialLinkInlineContent, s as isPartialTableCell, G as isPlainContentNodeType, ke as isSafari, oe as isStyledTextInlineContent, H as isSuggestedDeletionNode, o as isTableCell, Y as isTableCellNode, Q as isTableCellSelection, Ge as isToggleOpen, K as isTouchDevice, X as isVideoUrl, C as mapTableCell, Vn as mappingFactory, j as markFrameSlot, zn as markdownToBlocks, qn as markdownToHTML, hn as marksExcludingNonFormattingMarks, Oe as mergeCSSClasses, ne as mergeParagraphs, L as nodeToBlock, V as nodeToCustomInlineContent, gn as nonFormattingMarks, lr as normalizeToUserStore, en as parseAudioElement, Yt as parseDefaultProps, Me as parsePreCode, Dt as parsePreCodeContent, Tn as plainContentToString, x as propsToAttributes, xe as propsToDataAttributes, T as prosemirrorSliceToSlicedBlocks, wn as removeAndInsertBlocks, F as renderFrameDOM, jn as selectedFragmentToHTML, J as setDataAttributes, l as stampLayoutFrame, ln as stylePropsToAttributes, Ze as suggestionMarks, E as tableContentCaretPos, $ as tableContentToNodes, Ht as tablePropSchema, W as trackPosition, Dn as updateBlock, xn as updateBlockCommand, bn as updateBlockTr, An as userColorPalette, Xn as userColorVarNames, En as userMarkColors, Ue as validateRenderHooks, Ot as videoParse, Ie as withPageBreak, w as wrapInBlockStructure };
++
++export { normalizeOfficeHTML } from "./src-DksfoQmN.js";
+diff --git a/dist/blocks-BUX9dXi9.js b/dist/blocks-BUX9dXi9.js
+index 59212c3ff00f939b1816c5bd28a01df360031536..9a5a58026af648bf007a86b15ee0b9dafaa48e55 100644
+--- a/dist/blocks-BUX9dXi9.js
++++ b/dist/blocks-BUX9dXi9.js
+@@ -674,7 +674,7 @@ var ot = class {
+ 	}
+ 	return o;
+ }, W = (e, t) => {
+-	let n = document.createElement("figure"), r = document.createElement("figcaption");
++	let n = e.ownerDocument.createElement("figure"), r = e.ownerDocument.createElement("figcaption");
+ 	return r.textContent = t, n.appendChild(e), n.appendChild(r), { dom: n };
+ }, G = (e, t) => {
+ 	let n = document.createElement("div"), r = document.createElement("p");
+@@ -1110,45 +1110,46 @@ var Bt = (e, t) => ({ editor: n }) => {
+ 	let { dom: a, destroy: o } = U(e, t, n, i), s = a;
+ 	s.style.position = "relative", e.props.url && e.props.showPreview && (e.props.previewWidth ? s.style.width = `${e.props.previewWidth}px` : s.style.width = "fit-content");
+ 	let c = document.createElement("div");
+-	c.className = "bn-resize-handle", c.style.left = "4px", c.style.display = "none", r.appendChild(c);
++	c.className = "bn-resize-handle", c.style.left = "4px", r.appendChild(c);
+ 	let l = document.createElement("div");
+-	l.className = "bn-resize-handle", l.style.right = "4px", l.style.display = "none", r.appendChild(l);
++	l.className = "bn-resize-handle", l.style.right = "4px", r.appendChild(l);
+ 	let u = document.createElement("div");
+ 	u.style.position = "absolute", u.style.height = "100%", u.style.width = "100%";
+ 	let d, f = e.props.previewWidth, p = (n) => {
+-		if (!d) {
+-			t.isEditable || (c.style.display = "none", l.style.display = "none");
+-			return;
+-		}
++		if (!d) return;
++		if (!t.isEditable) { m(n); return; }
+ 		let r, i = "touches" in n ? n.touches[0].clientX : n.clientX;
+ 		r = e.props.textAlignment === "center" ? d.handleUsed === "left" ? d.initialWidth + (d.initialClientX - i) * 2 : d.initialWidth + (i - d.initialClientX) * 2 : d.handleUsed === "left" ? d.initialWidth + d.initialClientX - i : d.initialWidth + i - d.initialClientX, f = Math.min(Math.max(r, 64), t.domElement?.firstElementChild?.clientWidth || Number.MAX_VALUE), s.style.width = `${f}px`;
+ 	}, m = (n) => {
+-		n.target && s.contains(n.target) && t.isEditable || (c.style.display = "none", l.style.display = "none"), d && (d = void 0, s.contains(u) && s.removeChild(u), t.updateBlock(e, { props: { previewWidth: f } }));
+-	}, h = () => {
+-		t.isEditable && (c.style.display = "", l.style.display = "");
+-	}, g = (e) => {
+-		e.relatedTarget !== c && e.relatedTarget !== l && (d || t.isEditable && (c.style.display = "none", l.style.display = "none"));
++		if (!d) return;
++		let initialWidth = d.initialWidth;
++		d = void 0, delete s.dataset.resizing;
++		s.contains(u) && s.removeChild(u);
++		if (t.isEditable) t.updateBlock(e, { props: { previewWidth: f } });
++		else s.style.width = `${initialWidth}px`;
+ 	}, _ = (e) => {
+-		e.preventDefault(), s.contains(u) || s.appendChild(u);
+-		let t = "touches" in e ? e.touches[0].clientX : e.clientX;
++		if (!t.isEditable) return;
++		e.preventDefault(), s.dataset.resizing = "true", s.contains(u) || s.appendChild(u);
++		let clientX = "touches" in e ? e.touches[0].clientX : e.clientX;
+ 		d = {
+ 			handleUsed: "left",
+ 			initialWidth: s.clientWidth,
+-			initialClientX: t
++			initialClientX: clientX
+ 		};
+ 	}, v = (e) => {
+-		e.preventDefault(), s.contains(u) || s.appendChild(u);
+-		let t = "touches" in e ? e.touches[0].clientX : e.clientX;
++		if (!t.isEditable) return;
++		e.preventDefault(), s.dataset.resizing = "true", s.contains(u) || s.appendChild(u);
++		let clientX = "touches" in e ? e.touches[0].clientX : e.clientX;
+ 		d = {
+ 			handleUsed: "right",
+ 			initialWidth: s.clientWidth,
+-			initialClientX: t
++			initialClientX: clientX
+ 		};
+ 	};
+-	return window.addEventListener("mousemove", p), window.addEventListener("touchmove", p), window.addEventListener("mouseup", m), window.addEventListener("touchend", m), s.addEventListener("mouseenter", h), s.addEventListener("mouseleave", g), c.addEventListener("mousedown", _), c.addEventListener("touchstart", _), l.addEventListener("mousedown", v), l.addEventListener("touchstart", v), {
++	return window.addEventListener("mousemove", p), window.addEventListener("touchmove", p), window.addEventListener("mouseup", m), window.addEventListener("touchend", m), c.addEventListener("mousedown", _), c.addEventListener("touchstart", _), l.addEventListener("mousedown", v), l.addEventListener("touchstart", v), {
+ 		dom: s,
+ 		destroy: () => {
+-			o?.(), window.removeEventListener("mousemove", p), window.removeEventListener("touchmove", p), window.removeEventListener("mouseup", m), window.removeEventListener("touchend", m), s.removeEventListener("mouseenter", h), s.removeEventListener("mouseleave", g), c.removeEventListener("mousedown", _), c.removeEventListener("touchstart", _), l.removeEventListener("mousedown", v), l.removeEventListener("touchstart", v);
++			o?.(), window.removeEventListener("mousemove", p), window.removeEventListener("touchmove", p), window.removeEventListener("mouseup", m), window.removeEventListener("touchend", m), c.removeEventListener("mousedown", _), c.removeEventListener("touchstart", _), l.removeEventListener("mousedown", v), l.removeEventListener("touchstart", v);
+ 		}
+ 	};
+ }, Wt = (e) => ({
+@@ -1199,6 +1200,8 @@ var Bt = (e, t) => ({ editor: n }) => {
+ 		a.src = e;
+ 	}) : a.src = t.props.url, a.alt = t.props.name || "", a.contentEditable = "false", a.draggable = !1, t.props.previewWidth && (a.width = t.props.previewWidth), i.appendChild(a), Ut(t, n, { dom: i }, i, r.firstElementChild);
+ }, Yt = (e = {}) => (e, t) => {
++	// Exported resources must not load while serializing a detached document.
++	const document = globalThis.document.implementation.createHTMLDocument("");
+ 	if (!e.props.url) return { dom: document.createElement("img") };
+ 	let n;
+ 	return e.props.showPreview ? (n = document.createElement("img"), n.src = e.props.url, n.alt = e.props.name || "", e.props.previewWidth && (n.width = e.props.previewWidth)) : (n = document.createElement("a"), n.href = e.props.url, n.textContent = e.props.name || e.props.url), e.props.caption ? e.props.showPreview ? W(n, e.props.caption) : G(n, e.props.caption) : { dom: n };
+@@ -1217,7 +1220,9 @@ function X(e, t, n) {
+ 	let o = r.parse(a, { topNode: t.nodes.blockGroup.create() });
+ 	o.firstChild?.firstChild?.type.name === "checkListItem" && (o = o.copy(o.content.cut(o.firstChild.firstChild.nodeSize + 2)));
+ 	let s = o.firstChild, c = s?.firstChild;
+-	if (!s || !c?.isTextblock) return x.from(o);
++	// Only a paragraph can become the item's inline text. Headings, code and
++	// nested list items retain their original block types and link identities.
++	if (!s || !c?.isTextblock || c.type.name !== "paragraph") return x.from(o);
+ 	let l = t.nodes[n].create({}, c.content), u = (s.maybeChild(1)?.content ?? x.empty).append(o.content.cut(s.nodeSize));
+ 	if (u.size > 0) {
+ 		let e = o.copy(u);
+@@ -1353,7 +1358,7 @@ var Zt = k(() => ({
+ })]);
+ // src/blocks/ListItem/NumberedListItem/IndexingPlugin.ts
+ function tn(e, t, n, i) {
+-	let a = !!e.firstChild.attrs.start, o = r(e, t);
++	let a = e.firstChild.attrs.start != null, o = r(e, t);
+ 	if (!o.hasContent) throw Error("impossible");
+ 	let s = n.doc.resolve(o.block.beforePos).nodeBefore, c = s ? i.get(s) : void 0;
+ 	if (c !== void 0) {
+@@ -1381,7 +1386,7 @@ function tn(e, t, n, i) {
+ 	let f, p, m = l[l.length - 1], h = r(m.node, m.pos);
+ 	if (!h.hasContent) throw Error("impossible");
+ 	let g = n.doc.resolve(h.block.beforePos).nodeBefore, _ = g ? i.get(g) : void 0;
+-	_ === void 0 ? (f = (m.node.firstChild.attrs.start || 1) - 1, p = !0) : (f = _, p = !1);
++	_ === void 0 ? (f = (m.node.firstChild.attrs.start ?? 1) - 1, p = !0) : (f = _, p = !1);
+ 	for (let e = l.length - 1; e >= 0; e--) {
+ 		let t = l[e];
+ 		p && e < l.length - 1 && (p = !1), f++, i.set(t.node, f);
+@@ -1445,8 +1450,11 @@ var rn = () => new De({
+ 		if (e.tagName !== "LI") return;
+ 		let t = e.parentElement;
+ 		if (t !== null && (t.tagName === "OL" || t.tagName === "DIV" && t.parentElement?.tagName === "OL")) {
+-			let n = parseInt(t.getAttribute("start") || "1"), r = B(e);
+-			return e.previousElementSibling || n === 1 ? r : {
++			// Nested-list normalization wraps the item in a DIV. Numbering belongs
++			// to the enclosing list, and only its first item inherits that start.
++			const item = t.tagName === "DIV" ? t : e;
++			let n = parseInt(item.parentElement.getAttribute("start") || "1"), r = B(e);
++			return item.previousElementSibling || n === 1 ? r : {
+ 				...r,
+ 				start: n
+ 			};
+@@ -1837,7 +1845,8 @@ var rn = () => new De({
+ 	addOptions() {
+ 		return { HTMLAttributes: {} };
+ 	},
+-	content: "(tableCell | tableHeader)+",
++	// Rows fully covered by rowspans contain no new cells, as in prosemirror-tables.
++	content: "(tableCell | tableHeader)*",
+ 	tableRole: "row",
+ 	marks() {
+ 		return E(this.editor);
+diff --git a/dist/extensions-CEgexSyF.js b/dist/extensions-CEgexSyF.js
+index e69a9df2ba500f4aafb8ef4da4543084b1bcc100..631e0e8e41bb9554de40f3ed1a480fc6707d2546 100644
+--- a/dist/extensions-CEgexSyF.js
++++ b/dist/extensions-CEgexSyF.js
+@@ -176,15 +176,17 @@ var Je = (e, t, n, r, i, a, o = 0, s) => {
+ 	let n = ue.fromSchema(e);
+ 	return {
+ 		exportBlocks: (e, r) => {
++			r = { ...r, document: r.document ?? document.implementation.createHTMLDocument("") };
+ 			let i = Ye(t, e, n, /* @__PURE__ */ new Set(["numberedListItem"]), /* @__PURE__ */ new Set([
+ 				"bulletListItem",
+ 				"checkListItem",
+ 				"toggleListItem"
+-			]), r), a = document.createElement("div");
++			]), r), a = r.document.createElement("div");
+ 			return a.append(i), a.innerHTML;
+ 		},
+ 		exportInlineContent: (e, r) => {
+-			let i = Ge(t, e, n, r), a = document.createElement("div");
++			r = { ...r, document: r.document ?? document.implementation.createHTMLDocument("") };
++			let i = Ge(t, e, n, r), a = r.document.createElement("div");
+ 			return a.append(i.cloneNode(!0)), a.innerHTML;
+ 		}
+ 	};
+@@ -1243,8 +1245,8 @@ function sn(e, t) {
+ }
+ // src/api/exporters/markdown/htmlToMarkdown.ts
+ function cn(e) {
+-	let t = document.createElement("div");
+-	return t.innerHTML = e, W(t, {
++	let t = document.createElement("template");
++	return t.innerHTML = e, W(t.content, {
+ 		indent: "",
+ 		inListItem: !1
+ 	}).trim() + "\n";
+@@ -1608,6 +1610,9 @@ function zn(e, t) {
+ 	if (i && a) {
+ 		let i = e.$from.start(o - 1), a = e.$to.end(o - 1);
+ 		n = t.resolve(i - 1).pos, r = t.resolve(a + 1).pos;
++		// Text selections are half-open: a caret at the next sibling's first
++		// character includes none of that sibling. Keep its block out of the drag.
++		if (e.to > e.from && e.$to.depth === o && e.$to.parentOffset === 0) r = e.$to.before(o - 1);
+ 	} else n = e.from, r = e.to;
+ 	return {
+ 		from: n,
+@@ -2362,6 +2367,12 @@ var ur = T(({ editor: e }) => {
+ 	}
+ 	return {
+ 		key: "trailingNode",
++		mount() {
++			// A retained headless state may have last rendered read-only. A new
++			// view starts with its current editability, so its update hook cannot
++			// observe that transition. Refresh decorations without editing content.
++			e.transact((t) => t.setMeta($, !0));
++		},
+ 		prosemirrorPlugins: [new E({
+ 			key: $,
+ 			state: {
+diff --git a/dist/src-DksfoQmN.js b/dist/src-DksfoQmN.js
+index f6eb7ee0ec109ce57fb6b6861298584ad0ac43f4..9395fae45651872a4fc0e7c6d586073f451f0b4b 100644
+--- a/dist/src-DksfoQmN.js
++++ b/dist/src-DksfoQmN.js
+@@ -17,6 +17,7 @@ import { InputRule as Ct, inputRules as wt } from "@handlewithcare/prosemirror-i
+ import { keydownHandler as Tt } from "@tiptap/pm/keymap";
+ import { Text as Et } from "@tiptap/extension-text";
+ import { Gapcursor as Dt } from "@tiptap/extensions/gap-cursor";
++import { closeHistory as closeFileHistory } from "@tiptap/pm/history";
+ // src/schema/blocks/types.ts
+ function Ot(e) {
+ 	return typeof e == "string" ? e : e.map((e) => typeof e == "string" ? e : e.text).join("");
+@@ -926,13 +927,18 @@ function Kn(e) {
+ function qn(e) {
+ 	e.querySelectorAll("li > ul, li > ol").forEach((e) => {
+ 		let t = Gn(e), n = e.parentElement, r = Array.from(n.childNodes).slice(t + 1);
++		// Complex items already produce their own child block group. Keep the
++		// complete body together so normalization cannot detach later children.
++		const preceding = Array.from(n.childNodes).slice(0, t).filter(node => !Kn(node));
++		if (r.some(node => !Kn(node)) || preceding.length > 1 || preceding.some(node => node.nodeType === 1 && (node.nodeName !== "P" || node.querySelector("img, audio, video")))) return;
+ 		e.remove(), r.forEach((e) => {
+ 			e.remove();
+ 		}), n.insertAdjacentElement("afterend", e), r.reverse().forEach((t) => {
+ 			if (Kn(t)) return;
+ 			let n = document.createElement("li");
+ 			n.append(t), e.insertAdjacentElement("afterend", n);
+-		}), n.childNodes.length === 0 && n.remove();
++		});
++		// An empty parent still owns the nested list and its list marker.
+ 	});
+ }
+ function Jn(e) {
+@@ -1334,7 +1340,8 @@ function Pr(e) {
+ 		if (c) {
+ 			let e = c[1].length, a = c[2], o = c[3], s = c[4], l = c[5], u, d, f;
+ 			s ? (u = "task", f = s.trim() !== "[ ]") : /^\d+[.)]$/.test(a) ? (u = "ordered", d = parseInt(a, 10)) : u = "bullet";
+-			let p = e + a.length + o.length + (s ? s.length : 0), m = e + 1, h = (e) => {
++			// A checkbox is inline item content, not part of continuation indentation.
++			let p = e + a.length + o.length, m = e + 1, h = (e) => {
+ 				if (e.trim() === "") return !0;
+ 				let t = e.match(/^\s*/)[0].length;
+ 				return !!(t >= p || t >= m && e.match(/^\s*([-*+]|\d+[.)])\s+/));
+@@ -1355,7 +1362,7 @@ function Pr(e) {
+ 				if (!h(e)) break;
+ 				e.match(/^\s*/)[0].length >= p ? g.push(e.substring(p)) : g.push(e.substring(m)), r++;
+ 			}
+-			let _ = g.join("\n").replace(/^\n+|\n+$/g, "");
++			let _ = g.join("\n");
+ 			n.push({
+ 				type: "listItem",
+ 				listType: u,
+@@ -1473,14 +1480,15 @@ function zr(e, t) {
+ 			} else n += "<ul>";
+ 			i = a;
+ 		}
++		n += "<li>";
+ 		if (t.listType === "task") {
+ 			let e = t.checked ? " checked" : "";
+-			n += `<li><input type="checkbox" disabled${e}><p>${Z(t.content)}</p>`;
+-		} else n += `<li><p>${Z(t.content)}</p>`;
+-		if (t.childContent) {
+-			let e = Pr(t.childContent);
+-			n += Rr(e);
++			n += `<input type="checkbox" disabled${e}>`;
+ 		}
++		// An item's first line can begin a heading, quote, fence or nested list.
++		// Parse its complete body through the same block parser, retaining blank
++		// lines so continued paragraphs and separate paragraphs stay distinct.
++		n += Rr(Pr(t.content + (t.childContent ? "\n" + t.childContent : "")));
+ 		n += "</li>", r++;
+ 	}
+ 	return i !== null && (n += `</${i === "ordered" ? "ol" : "ul"}>`), {
+@@ -1621,6 +1629,11 @@ async function Zr(e, t) {
+ 		file: e.getAsFile(),
+ 		type: e.type
+ 	}));
++	let previous, uploads = [];
++	// Insert one ordered batch before starting asynchronous uploads. Re-reading
++	// screen coordinates after each upload reverses or relocates later files.
++	t.transact((transaction) => {
++	closeFileHistory(transaction);
+ 	for (let { file: n, type: r } of o) {
+ 		let a = "file";
+ 		for (let e of Object.values(t.schema.blockSpecs)) for (let t of e.implementation.meta.fileBlockAccept || []) {
+@@ -1635,7 +1648,9 @@ async function Zr(e, t) {
+ 				type: a,
+ 				props: { name: n.name }
+ 			}, o;
+-			if (e.type === "paste") {
++			if (previous) {
++				o = t.insertBlocks([r], previous, "after")[0].id;
++			} else if (e.type === "paste") {
+ 				let e = t.getTextCursorPosition().block;
+ 				o = Xr(t, e, r);
+ 			} else if (e.type === "drop") {
+@@ -1650,12 +1665,18 @@ async function Zr(e, t) {
+ 				});
+ 			} else return;
+ 			if (!o) return;
+-			let c = await t.uploadFile(n, o).catch(() => void 0);
+-			if (c === void 0 || !t.getBlock(o)) continue;
+-			let l = typeof c == "string" ? { props: { url: c } } : { ...c };
+-			t.updateBlock(o, l);
++			previous = o; uploads.push({ file: n, id: o });
+ 		}
+ 	}
++	});
++	t.transact(closeFileHistory);
++	await Promise.all(uploads.map(async ({ file, id }) => {
++		let result = await t.uploadFile(file, id).catch(() => void 0);
++		if (result === void 0 || !t.getBlock(id)) return;
++		let update = typeof result == "string" ? { props: { url: result } } : { ...result };
++		// Resolving an inserted file is not another user edit or undo step.
++		t.transact((transaction) => { transaction.setMeta("addToHistory", false); t.updateBlock(id, update); });
++	}));
+ }
+ // src/api/clipboard/fromClipboard/fileDropExtension.ts
+ var Qr = (e) => H.create({
+@@ -3572,3 +3593,6 @@ function Oa(e, ...t) {
+ 	return n;
+ }
+ export { Ft as A, un as C, J as D, Rt as E, Nt as M, Mt as N, q as O, Ot as P, pn as S, Wt as T, mn as _, wa as a, Y as b, Ti as c, rr as d, Rn as f, _n as g, zn as h, Ea as i, Pt as j, It as k, Wr as l, Vn as m, Da as n, Ca as o, Bn as p, Ta as r, sa as s, Oa as t, Ur as u, hn as v, Gt as w, gn as x, fn as y };
++
++// Expose the maintained Office normalizer to custom paste handlers.
++export { xi as normalizeOfficeHTML };
+diff --git a/dist/style.css b/dist/style.css
+index 8cdd0f893f6e24658fa7ab677994fbb4741769b4..dd3d5375634f2424431bbeb888b0f29a58981fc2 100644
+--- a/dist/style.css
++++ b/dist/style.css
+@@ -1,2 +1,5 @@
+ .bn-block-outer{line-height:1.5;transition:margin .2s}.bn-block{flex-direction:column;display:flex}.bn-block-content{width:100%;padding:3px 0;transition:font-size .2s;display:flex}.bn-block-content.ProseMirror-selectednode>*,.ProseMirror-selectednode>.bn-block-content>*,.bn-block-content .ProseMirror-selectednode,.bn-inline-content .ProseMirror-selectednode,.bn-block-outer[data-drop-target=true]{position:relative}.bn-block-content.ProseMirror-selectednode>:after,.ProseMirror-selectednode>.bn-block-content>:after,.bn-block-content .ProseMirror-selectednode:after,.bn-inline-content .ProseMirror-selectednode:after,.bn-block-outer[data-drop-target=true]:after{content:"";pointer-events:none;background-color:#64a0ff14;border-radius:4px;position:absolute;inset:0;box-shadow:inset 0 0 0 4px #64a0ff4d}.bn-inline-content .ProseMirror-selectednode:after{box-shadow:none;background-color:#64a0ff4d}.bn-block-content:before{content:"";height:0;margin-right:0;transition:all .2s;overflow:visible}.bn-inline-content{white-space:pre-wrap}.bn-trailing-block{cursor:text;-webkit-user-select:none;user-select:none;height:30px}.bn-block-group .bn-block-group{margin-left:24px}.bn-block-group .bn-block-group .bn-block-outer{position:relative}.bn-block-group .bn-block-group .bn-block-outer:not([data-prev-depth-changed]):before{content:" ";height:100%;transition:all .2s .1s;display:inline;position:absolute;left:-20px}.bn-block-group .bn-block-group .bn-block-outer[data-prev-depth-change="-2"]:before{height:0}.bn-inline-content code{font-family:monospace}:where(.bn-editor a){color:revert;-webkit-text-decoration:revert;text-decoration:revert}[data-prev-depth-change="1"]{--x:1}[data-prev-depth-change="2"]{--x:2}[data-prev-depth-change="3"]{--x:3}[data-prev-depth-change="4"]{--x:4}[data-prev-depth-change="5"]{--x:5}[data-prev-depth-change="-1"]{--x:-1}[data-prev-depth-change="-2"]{--x:-2}[data-prev-depth-change="-3"]{--x:-3}[data-prev-depth-change="-4"]{--x:-4}[data-prev-depth-change="-5"]{--x:-5}.bn-block-outer[data-prev-depth-change]{margin-left:calc(10px * var(--x))}.bn-block-outer[data-prev-depth-change] .bn-block-outer[data-prev-depth-change]{margin-left:0}[data-content-type=heading]{--level:3em;padding-top:18px}[data-content-type=heading][data-level="2"]{--level:2em}[data-content-type=heading][data-level="3"]{--level:1.3em}[data-content-type=heading][data-level="4"]{--level:1em}[data-content-type=heading][data-level="5"]{--level:.9em}[data-content-type=heading][data-level="6"]{--level:.8em}[data-prev-level="1"]{--prev-level:3em}[data-prev-level="2"]{--prev-level:2em}[data-prev-level="3"]{--prev-level:1.3em}[data-prev-level="4"]{--prev-level:1em}[data-prev-level="5"]{--prev-level:.9em}[data-prev-level="6"]{--prev-level:.8em}.bn-block-outer[data-prev-type=heading]>.bn-block>.bn-block-content,.bn-block-outer[data-prev-type=heading]>.bn-block>.bn-toggle-frame>.bn-toggle-slot>.bn-block-content{font-size:var(--prev-level);font-weight:700}.bn-block-outer:not([data-prev-type])>.bn-block>.bn-block-content[data-content-type=heading],.bn-block-outer:not([data-prev-type])>.bn-block>.bn-toggle-frame>.bn-toggle-slot>.bn-block-content[data-content-type=heading],.bn-block-outer:not([data-prev-type])>.bn-block>.bn-toggle-frame>.bn-toggle-slot>:not(.bn-block-group) .bn-block-content[data-content-type=heading],.bn-block-outer:not([data-prev-type])>.bn-block>:is(ins,del,[data-type=attributes])>span>:is(ins,del,[data-type=attributes])>span>.bn-block-content[data-content-type=heading],.bn-block-outer:not([data-prev-type])>.bn-block>div[data-type=modification]>div[data-type=modification]>.bn-block-content[data-content-type=heading],.bn-block-outer:not([data-prev-type])>.bn-block>[data-type=attributes]>span>.bn-block-content[data-content-type=heading],.bn-block-outer:not([data-prev-type])>.bn-block>:is(ins,del)>.bn-suggestion-node>.bn-block-content[data-content-type=heading]{font-size:var(--level);font-weight:700}[data-content-type=quote] blockquote{color:#7d797a;border-left:2px solid #7d797a;margin:0;padding-left:1em}[data-content-type=divider] hr{border:none;border-top:1px solid #7d797a;flex:1;margin:.5em 0}.bn-block-content:before{content:"";margin-right:0}.bn-block-content[data-content-type=numberedListItem]:before{justify-content:center;min-width:24px;padding-right:4px;display:flex}[data-content-type=numberedListItem]{--index:attr(data-index)}[data-prev-type=numberedListItem]{--prev-index:attr(data-prev-index)}.bn-block-outer[data-prev-type=numberedListItem]:not([data-prev-index=none])>.bn-block>.bn-block-content:before{content:var(--prev-index) "."}.bn-block-outer:not([data-prev-type])>.bn-block>.bn-block-content[data-content-type=numberedListItem]:before,.bn-block-outer:not([data-prev-type])>.bn-block>:is(ins,del,[data-type=attributes])>span>:is(ins,del,[data-type=attributes])>span>.bn-block-content[data-content-type=numberedListItem]:before,.bn-block-outer:not([data-prev-type])>.bn-block>[data-type=attributes]>span>.bn-block-content[data-content-type=numberedListItem]:before,.bn-block-outer:not([data-prev-type])>.bn-block>div[data-type=modification]>.bn-block-content[data-content-type=numberedListItem]:before,.bn-block-outer:not([data-prev-type])>.bn-block>:is(ins,del)>.bn-suggestion-node>.bn-block-content[data-content-type=numberedListItem]:before{content:var(--index) "."}.bn-block-content[data-content-type=bulletListItem]:before{justify-content:center;min-width:24px;padding-right:4px;display:flex}.bn-block-content[data-content-type=checkListItem]>div:has(>input){height:24px}.bn-block-content[data-content-type=checkListItem]>div>input{cursor:pointer;margin-left:4px;margin-right:8px;width:12px;height:24px;margin-block:0}.bn-block-content[data-content-type=checkListItem][data-checked=true] .bn-inline-content{text-decoration:line-through}.bn-block-content[data-text-alignment=center]{justify-content:center}.bn-block-content[data-text-alignment=right]{justify-content:flex-end}.bn-toggle-button{color:var(--bn-colors-editor-text);padding:3px}.bn-toggle-button>svg{width:18px;height:18px}.bn-toggle-button[aria-expanded=true]{transform:rotate(90deg)}.bn-toggle-frame{grid-template-columns:auto 1fr;align-items:center;display:grid}.bn-toggle-slot{display:contents}.bn-toggle-slot>.bn-block-group,.bn-toggle-frame>.bn-toggle-add-block-button{grid-column:1/-1}.bn-toggle-frame:has(>.bn-toggle-button[aria-expanded=false])>.bn-toggle-slot>.bn-block-group{display:none}.bn-toggle-frame:has(>.bn-toggle-slot>.bn-block-content[data-content-type=heading],>.bn-toggle-slot>:not(.bn-block-group) .bn-block-content[data-content-type=heading]){padding-top:18px}.bn-toggle-slot>.bn-block-content[data-content-type=heading],.bn-toggle-slot>:not(.bn-block-group) .bn-block-content[data-content-type=heading]{padding-top:0}.bn-toggle-add-block-button{color:var(--bn-colors-side-menu);width:fit-content;margin-left:22px;padding-inline:2px;font-size:16px;font-weight:400}.bn-toggle-button,.bn-toggle-add-block-button{border-radius:var(--bn-border-radius-small);cursor:pointer;-webkit-user-select:none;user-select:none;background:0 0;border:none;display:flex}.bn-toggle-button:hover,.bn-toggle-add-block-button:hover{background-color:var(--bn-colors-hovered-background)}.bn-block-group{--bn-bullet-marker:"•"}[data-content-type=bulletListItem]~.bn-block-group{--bn-bullet-marker:"◦"}[data-content-type=bulletListItem]~.bn-block-group [data-content-type=bulletListItem]~.bn-block-group{--bn-bullet-marker:"▪︎"}.bn-block-outer[data-prev-type=bulletListItem]>.bn-block>.bn-block-content:before,.bn-block-outer:not([data-prev-type])>.bn-block>.bn-block-content[data-content-type=bulletListItem]:before,.bn-block-outer:not([data-prev-type])>.bn-block>:is(ins,del,[data-type=attributes])>span>:is(ins,del,[data-type=attributes])>span>.bn-block-content[data-content-type=bulletListItem]:before,.bn-block-outer:not([data-prev-type])>.bn-block>[data-type=attributes]>span>.bn-block-content[data-content-type=bulletListItem]:before,.bn-block-outer:not([data-prev-type])>.bn-block>div[data-type=modification]>.bn-block-content[data-content-type=bulletListItem]:before,.bn-block-outer:not([data-prev-type])>.bn-block>:is(ins,del)>.bn-suggestion-node .bn-block-content[data-content-type=bulletListItem]:before{content:var(--bn-bullet-marker)}.bn-block-content[data-content-type=codeBlock]{color:#fff;background-color:#161616;border-radius:8px;position:relative}.bn-root .bn-suggestion-node .bn-block-content[data-content-type=codeBlock]:has(>pre){color:#fff;background-color:#161616;border-radius:8px;position:relative}.bn-block-content[data-content-type=codeBlock]>pre{--bn-suggestion-surface:#161616;white-space:pre;tab-size:2;width:100%;margin:0;padding:24px;overflow-x:auto}.bn-block-content[data-content-type=codeBlock]>div{outline:none!important}.bn-block-content[data-content-type=codeBlock]>div>select{appearance:none;-webkit-user-select:none;user-select:none;cursor:pointer;color:#fff;opacity:0;background-color:#0000;border:none;font-size:.8em;transition:opacity .3s 1s;position:absolute;top:8px;left:18px;outline:none!important}.bn-block-content[data-content-type=codeBlock]>div>select>option{color:#000}.bn-block-content[data-content-type=codeBlock]:hover>div>select,.bn-block-content[data-content-type=codeBlock]>div>select:focus{opacity:.5;transition-delay:.1s}.bn-block-content[data-content-type=codeBlock]:has(.bn-preview-with-source-popup){color:inherit;background-color:#0000}.shiki{color:var(--bn-suggestion-token-color,var(--shiki-dark))}.bn-source-block-popup .shiki{color:var(--bn-suggestion-token-color,var(--shiki-light))}.bn-root[data-color-scheme=dark] .bn-source-block-popup .shiki{color:var(--bn-suggestion-token-color,var(--shiki-dark))}.bn-preview-with-source-popup{position:relative}.bn-block-content .bn-preview-with-source-popup{width:100%;padding:12px;display:flex}.bn-inline-content-section .bn-preview-with-source-popup{width:fit-content;padding:0;display:inline-block}.bn-preview-container{cursor:pointer}.bn-block-content .bn-preview-container{width:100%;overflow:auto}.bn-inline-content-section .bn-preview-container{width:fit-content;overflow:visible}.bn-block-content .bn-preview-container .katex-html:has(>:is(.tag,.katex-tag)){box-sizing:border-box;width:max-content;min-width:100%;padding-right:2.5em}.bn-source-block-popup{box-shadow:none;color:#0000;z-index:0;background-color:#0000;border:none;border-radius:0;width:0;height:0;margin-top:4px;position:absolute;top:100%;left:0;overflow:clip}.bn-preview-with-source-popup[data-open=true] .bn-source-block-popup{background-color:var(--bn-colors-menu-background);border:var(--bn-border);border-radius:var(--bn-border-radius-medium);box-shadow:var(--bn-shadow-medium);color:var(--bn-colors-menu-text);height:unset;z-index:1}.bn-block-content .bn-preview-with-source-popup[data-open=true] .bn-source-block-popup{width:100%}.bn-inline-content-section .bn-preview-with-source-popup[data-open=true] .bn-source-block-popup{width:300px}.bn-code-block-source-popup-body{align-items:flex-end;display:flex}.bn-code-block-source-popup-body>pre{tab-size:2;white-space:pre;flex:1;align-self:center;width:0;max-height:200px;margin:0;padding:16px;position:relative;overflow:auto}.bn-inline-content-section .bn-code-block-source-popup-body>pre>code>[data-node-view-content-react]{min-height:1.5em;display:block}.bn-code-block-source-popup-input-empty:before{color:currentColor;content:attr(data-placeholder);opacity:.5;pointer-events:none;text-overflow:ellipsis;white-space:nowrap;position:absolute;top:16px;left:16px;right:16px;overflow:hidden}.bn-code-block-source-error{border-top:var(--bn-border);color:var(--bn-colors-highlights-red-text);padding:8px 16px;font-family:monospace;font-size:.8em;white-space:pre-wrap!important}.bn-code-block-source-popup-ok-button-wrapper{justify-content:flex-end;align-items:flex-end;padding:14px 16px}.bn-code-block-source-popup-ok-button{appearance:none;border-radius:var(--bn-border-radius-small);color:#fff;cursor:pointer;background-color:#2563eb;border:none;align-items:center;gap:4px;padding:4px 8px;font-size:.8em;font-weight:500;display:flex}.bn-code-block-source-popup-ok-button-icon{width:1.2em;height:1.2em}.bn-code-block-source-popup-ok-button:hover{background-color:#1d4ed8}.bn-preview-with-source-popup:has(.bn-preview-placeholder){padding:0}.bn-preview-placeholder{color:#5f5b5c;background-color:#f2f1ee;border-radius:4px;align-items:center;display:flex}.bn-block-content .bn-preview-placeholder{gap:10px;padding:12px}.bn-inline-content-section .bn-preview-placeholder{gap:4px;padding:0 4px}.bn-preview-placeholder:where(.dark,.dark *){color:#bebebe;background-color:#464646}.bn-editor[contenteditable=true] .bn-preview-placeholder:not(.bn-preview-placeholder-error):hover{background-color:#e1e1e1}.bn-editor[contenteditable=true] .bn-preview-placeholder:not(.bn-preview-placeholder-error):hover:where(.dark,.dark *){background-color:#5a5a5a}.bn-preview-placeholder-error{background-color:var(--bn-colors-highlights-red-background);color:var(--bn-colors-highlights-red-text)}.bn-preview-placeholder-icon{align-items:center;display:flex}.bn-block-content .bn-preview-placeholder-icon{width:24px;height:24px}.bn-inline-content-section .bn-preview-placeholder-icon{width:14px;height:14px}.bn-preview-placeholder-icon>svg{width:100%;height:100%}.bn-preview-placeholder-text{margin:0}.bn-block-content .bn-preview-placeholder-text{font-size:.9rem}.bn-inline-content-section .bn-preview-placeholder-text{font-size:.7rem}.bn-suppress-source-popup-caret .bn-inline-content-section .bn-preview-with-source-popup:not([data-open=true]) .bn-source-block-popup{visibility:hidden}.bn-block-content[data-content-type=pageBreak]>div{border-top:2px dotted #7d797a;width:100%;height:0;margin-block:11px}@media print{.bn-block-content[data-content-type=pageBreak]>div{page-break-after:always}}[data-file-block] .bn-file-block-content-wrapper{cursor:pointer;-webkit-user-select:none;user-select:none;flex-direction:column;margin:0;display:flex}:is([data-file-block] .bn-file-block-content-wrapper:has(.bn-add-file-button),[data-file-block] .bn-file-block-content-wrapper:has(.bn-file-name-with-icon)){width:100%}[data-file-block] .bn-add-file-button{color:#7d797a;background-color:#f2f1ee;border-radius:4px;align-items:center;gap:10px;padding:12px;display:flex}[data-file-block] .bn-add-file-button:where(.dark,.dark *){color:#bebebe;background-color:#464646}.bn-editor[contenteditable=true] [data-file-block] .bn-add-file-button:hover,[data-file-block] .bn-file-name-with-icon:hover,.ProseMirror-selectednode .bn-file-name-with-icon{background-color:#e1e1e1}.bn-editor[contenteditable=true] [data-file-block] .bn-add-file-button:hover:where(.dark,.dark *),[data-file-block] .bn-file-name-with-icon:hover:where(.dark,.dark *),.ProseMirror-selectednode .bn-file-name-with-icon:where(.dark,.dark *){background-color:#5a5a5a}[data-file-block] .bn-add-file-button-icon,[data-file-block] .bn-file-icon{width:24px;height:24px}[data-file-block] .bn-add-file-button-text{font-size:.9rem}[data-file-block] .bn-file-name-with-icon{border-radius:4px;gap:4px;padding:4px;display:flex}[data-file-block] .bn-file-caption{word-break:break-word;padding-block:4px;font-size:.8em}[data-file-block] .bn-file-caption:empty{padding-block:0}[data-file-block] .bn-resize-handle{cursor:ew-resize;background-color:#000;border:1px solid #fff;border-radius:4px;width:8px;height:30px;position:absolute}[data-file-block] .bn-visual-media-wrapper{align-items:center;max-width:100%;display:flex;position:relative}[data-file-block] .bn-visual-media{border-radius:4px;width:100%}[data-content-type=audio]>.bn-file-block-content-wrapper,.bn-audio{width:100%}.bn-block-content:has(.ProseMirror-trailingBreak:only-child):after{pointer-events:none;max-width:100%;margin-inline:-2px;font-style:italic}[data-style-type=textColor][data-value=gray],[data-text-color=gray]{color:#9b9a97}[data-style-type=textColor][data-value=brown],[data-text-color=brown]{color:#64473a}[data-style-type=textColor][data-value=red],[data-text-color=red]{color:#e03e3e}[data-style-type=textColor][data-value=orange],[data-text-color=orange]{color:#d9730d}[data-style-type=textColor][data-value=yellow],[data-text-color=yellow]{color:#dfab01}[data-style-type=textColor][data-value=green],[data-text-color=green]{color:#4d6461}[data-style-type=textColor][data-value=blue],[data-text-color=blue]{color:#0b6e99}[data-style-type=textColor][data-value=purple],[data-text-color=purple]{color:#6940a5}[data-style-type=textColor][data-value=pink],[data-text-color=pink]{color:#ad1a72}[data-style-type=backgroundColor][data-value=gray],[data-background-color=gray]{background-color:#ebeced}[data-style-type=backgroundColor][data-value=brown],[data-background-color=brown]{background-color:#e9e5e3}[data-style-type=backgroundColor][data-value=red],[data-background-color=red]{background-color:#fbe4e4}[data-style-type=backgroundColor][data-value=orange],[data-background-color=orange]{background-color:#f6e9d9}[data-style-type=backgroundColor][data-value=yellow],[data-background-color=yellow]{background-color:#fbf3db}[data-style-type=backgroundColor][data-value=green],[data-background-color=green]{background-color:#ddedea}[data-style-type=backgroundColor][data-value=blue],[data-background-color=blue]{background-color:#ddebf1}[data-style-type=backgroundColor][data-value=purple],[data-background-color=purple]{background-color:#eae4f2}[data-style-type=backgroundColor][data-value=pink],[data-background-color=pink]{background-color:#f4dfeb}[data-text-alignment=left]{text-align:left!important;justify-content:flex-start!important}[data-text-alignment=center]{text-align:center!important;justify-content:center!important}[data-text-alignment=right]{text-align:right!important;justify-content:flex-end!important}[data-text-alignment=justify]{text-align:justify!important;justify-content:flex-start!important}.bn-block-column-list{flex-direction:row;display:flex}.bn-block-column{flex-direction:column;flex:1;padding:12px 15px 12px 25px;display:flex;overflow-x:auto}.bn-editor[contenteditable=true] .bn-column-list-hovered>.bn-block-column:not(:last-child){transition:box-shadow .2s .2s;box-shadow:4px 0 #eee}.bn-editor[contenteditable=true] .bn-column-list-hovered>.bn-block-column:not(:last-child):where(.dark,.dark *){box-shadow:4px 0 #464646}.bn-editor[contenteditable=true] .bn-column-list-hovered>.bn-block-column.bn-column-resize-border{cursor:col-resize;transition:box-shadow .2s;box-shadow:4px 0 #ccc}.bn-editor[contenteditable=true] .bn-column-list-hovered>.bn-block-column.bn-column-resize-border:where(.dark,.dark *){box-shadow:4px 0 #6e6e6e}.bn-editor[contenteditable=true] .bn-block-column.bn-column-resize-border+.bn-block-column{cursor:col-resize}.bn-block-column>.bn-trailing-block{flex-grow:1;height:auto}.bn-block-column:first-child{padding-left:0}.bn-block-column:last-child{padding-right:0}.bn-thread-mark:not([data-orphan=true]){background:#ffc80026}.bn-thread-mark .bn-thread-mark-selected{background:#ffc80040}div[data-type=modification]{display:inline}.bn-root ins,.bn-root del{background-color:color-mix(in srgb, var(--user-color-light) 50%, white);color:var(--user-color-dark);border-radius:4px;text-decoration:none;position:relative}.dark.bn-root ins,.dark.bn-root del{background-color:color-mix(in srgb, var(--user-color-light) 25%, var(--bn-colors-editor-background));color:var(--user-color-light)}.bn-suggestion-mark{--bn-suggestion-token-color:currentColor;background-color:color-mix(in srgb, var(--user-color-light) 50%, white);color:var(--user-color-dark);border-radius:4px}.dark.bn-root .bn-suggestion-mark,.bn-block-content[data-content-type=codeBlock]>pre .bn-suggestion-mark{background-color:color-mix(in srgb, var(--user-color-light) 25%, var(--bn-suggestion-surface,var(--bn-colors-editor-background)));color:#fff}.bn-suggestion-node>*{background-color:color-mix(in srgb, var(--user-color-light) 50%, white);border-radius:4px}.dark.bn-root .bn-suggestion-node>*{background-color:color-mix(in srgb, var(--user-color-light) 25%, var(--bn-colors-editor-background))}.bn-suggestion-node--delete>:first-child:before{content:var(--deleted-label,"Deleted");text-transform:uppercase;letter-spacing:.04em;vertical-align:middle;color:var(--bn-colors-editor-text);margin-right:6px;padding:0 4px;font-size:11px;font-weight:600;line-height:16px;display:inline-block}.bn-suggestion-node:has(.bn-block-content)>*{background-color:#0000}.dark.bn-root .bn-suggestion-node:has(.bn-block-content)>*{background-color:#0000}.bn-suggestion-node--delete:has(.bn-block-content)>:first-child:before{content:none}.bn-suggestion-node--delete .bn-block-content .bn-inline-content{--bn-suggestion-token-color:currentColor;color:var(--user-color-dark);text-decoration:line-through}.dark.bn-root .bn-suggestion-node--delete .bn-block-content .bn-inline-content,.bn-suggestion-node--delete .bn-block-content[data-content-type=codeBlock]>pre .bn-inline-content{color:var(--user-color-light)}.bn-suggestion-node--delete :is(td,th) p{color:var(--user-color-dark);text-decoration:line-through}.dark.bn-root .bn-suggestion-node--delete :is(td,th) p{color:var(--user-color-light)}.bn-suggestion-node--delete>:is(table,tr,td,th):first-child:before,:is(td,th) .bn-suggestion-node--delete>:first-child:before{content:none}[data-type=attributes]>.bn-suggestion-node>.bn-block-content{--bn-suggestion-card-inset:6px;background-color:color-mix(in srgb, var(--user-color-light) 50%, white);box-shadow:0 0 0 1px color-mix(in srgb, var(--user-color-dark) 25%, transparent);padding:3px var(--bn-suggestion-card-inset);margin-left:calc(-1 * var(--bn-suggestion-card-inset));width:calc(100% + 2 * var(--bn-suggestion-card-inset));border-radius:6px}.bn-suggestion-node .bn-block-content:not(:has(.bn-inline-content:not(.bn-source-block-popup *))){--bn-suggestion-card-inset:6px;background-color:color-mix(in srgb, var(--user-color-light) 50%, white);box-shadow:0 0 0 1px color-mix(in srgb, var(--user-color-dark) 25%, transparent);padding:3px var(--bn-suggestion-card-inset);margin-left:calc(-1 * var(--bn-suggestion-card-inset));width:calc(100% + 2 * var(--bn-suggestion-card-inset));border-radius:6px}.dark.bn-root [data-type=attributes]>.bn-suggestion-node>.bn-block-content{background-color:color-mix(in srgb, var(--user-color-light) 25%, var(--bn-colors-editor-background))}.dark.bn-root .bn-suggestion-node .bn-block-content:not(:has(.bn-inline-content:not(.bn-source-block-popup *))){background-color:color-mix(in srgb, var(--user-color-light) 25%, var(--bn-colors-editor-background))}.bn-block-content:not(.bn-suggestion-node *) .bn-preview-with-source-popup:has(.bn-source-block-popup .bn-suggestion-mark) .bn-preview-container{background-color:#e4f7f4;border-radius:6px;box-shadow:0 0 0 1px #0f6e6240}.dark.bn-root .bn-block-content:not(.bn-suggestion-node *) .bn-preview-with-source-popup:has(.bn-source-block-popup .bn-suggestion-mark) .bn-preview-container{background-color:color-mix(in srgb, #c9efe9 25%, var(--bn-colors-editor-background))}.bn-suggestion-node .bn-block-content:not(:has(.bn-inline-content,.bn-audio)):has(>.bn-file-block-content-wrapper){width:fit-content}.bn-suggestion-node--delete .bn-block-content:not(:has(.bn-inline-content:not(.bn-source-block-popup *))){padding-top:21px;position:relative}.bn-suggestion-node--delete .bn-block-content:not(:has(.bn-inline-content:not(.bn-source-block-popup *))):before{content:var(--deleted-label,"Deleted");top:3px;left:var(--bn-suggestion-card-inset);letter-spacing:.04em;text-transform:uppercase;color:var(--bn-colors-editor-text);font-size:11px;font-weight:600;line-height:16px;position:absolute}[data-type=modification] .bn-suggestion-mark,[data-type=modification] .bn-suggestion-node>*{color:inherit;-webkit-text-decoration:underline dotted;text-decoration:underline dotted;-webkit-text-decoration-color:var(--user-color-dark);text-decoration-color:var(--user-color-dark);text-underline-offset:2px;background-color:#0000;text-decoration-thickness:2px}.dark.bn-root [data-type=modification] .bn-suggestion-mark,.dark.bn-root [data-type=modification] .bn-suggestion-node>*{color:inherit;-webkit-text-decoration-color:var(--user-color-light);text-decoration-color:var(--user-color-light);background-color:#0000}[data-type=modification] .bn-suggestion-mark:hover,[data-type=modification] .bn-suggestion-node:hover>*{background-color:color-mix(in srgb, var(--user-color-light) 50%, white);border-radius:4px}.dark.bn-root [data-type=modification] .bn-suggestion-mark:hover,.dark.bn-root [data-type=modification] .bn-suggestion-node:hover>*{background-color:color-mix(in srgb, var(--user-color-light) 25%, var(--bn-colors-editor-background))}.bn-suggestion-mark--delete{color:var(--user-color-dark);background-color:#0000;text-decoration:line-through}.dark.bn-root .bn-suggestion-mark--delete,.bn-block-content[data-content-type=codeBlock]>pre .bn-suggestion-mark--delete{color:var(--user-color-light);background-color:#0000}.bn-suggestion-tooltip{color:#fff;white-space:nowrap;pointer-events:none;background-color:#232323;border:1px solid #ffffff1a;border-radius:4px;width:max-content;max-width:calc(100vw - 8px);padding:0 4px;font-size:12px;font-weight:700}.bn-root del{color:var(--user-color-dark);background-color:#0000;text-decoration:line-through}.dark.bn-root del{color:var(--user-color-light);background-color:#0000}.bn-root del:hover{text-decoration-line:overline}.ProseMirror .tableWrapper{overflow-x:auto}.ProseMirror table{border-collapse:collapse;table-layout:fixed;width:100%;overflow:hidden}.ProseMirror td,.ProseMirror th{vertical-align:top;box-sizing:border-box;position:relative}.ProseMirror td:not([data-colwidth]):not(.column-resize-dragging),.ProseMirror th:not([data-colwidth]):not(.column-resize-dragging){min-width:var(--default-cell-min-width)}.ProseMirror .column-resize-handle{z-index:20;pointer-events:none;background-color:#adf;width:4px;position:absolute;top:0;bottom:0;right:-2px}.ProseMirror.resize-cursor{cursor:ew-resize;cursor:col-resize}.ProseMirror .selectedCell:after{z-index:2;content:"";pointer-events:none;background:#c8c8ff66;position:absolute;inset:0}.bn-editor{font-synthesis:style weight;--N800:#172b4d;--N40:#dfe1e6;outline:none;padding-inline:54px}.bn-comment-editor{width:100%;padding:0}.bn-comment-editor .bn-editor{padding:0}.bn-default-styles p,.bn-default-styles h1,.bn-default-styles h2,.bn-default-styles h3,.bn-default-styles h4,.bn-default-styles h5,.bn-default-styles h6,.bn-default-styles li{font-size:inherit;margin:0;padding:0;min-width:2px!important}.bn-default-styles{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;font-family:Inter,Inter fallback,SF Pro Display,-apple-system,BlinkMacSystemFont,Open Sans,Segoe UI,Roboto,Oxygen,Ubuntu,Cantarell,Fira Sans,Droid Sans,Helvetica Neue,sans-serif;font-size:16px;font-weight:400}.bn-table-drop-cursor{z-index:20;pointer-events:none;background-color:#adf;position:absolute}.bn-editor .bn-collaboration-cursor__base{position:relative}.bn-editor .bn-collaboration-cursor__base .bn-collaboration-cursor__caret{width:2px;position:absolute;top:1px;bottom:-2px;left:-1px}.bn-editor .bn-collaboration-cursor__base .bn-collaboration-cursor__label{pointer-events:none;white-space:nowrap;-webkit-user-select:none;user-select:none;color:#0000;border-radius:0 1.5px 1.5px 0;max-width:4px;max-height:5px;padding:0;font-size:12px;font-style:normal;font-weight:600;line-height:normal;transition:all .2s;position:absolute;top:-1px;left:0;overflow:hidden}.bn-editor .bn-collaboration-cursor__base[data-active] .bn-collaboration-cursor__label{color:#0d0d0d;border-radius:3px 3px 3px 0;max-width:20rem;max-height:1.1rem;padding:.1rem .3rem;transition:all .2s;top:-17px;left:0}.bn-editor [data-content-type=table] .tableWrapper{--bn-table-widget-size:22px;--bn-table-handle-size:calc(18px / 2);padding:var(--bn-table-handle-size) var(--bn-table-widget-size) var(--bn-table-widget-size) var(--bn-table-handle-size);width:100%;position:relative;overflow-y:hidden}.bn-editor [data-content-type=table] table{word-break:break-word;width:auto!important}.bn-editor [data-content-type=table] th,.bn-editor [data-content-type=table] td{border:1px solid #ddd;padding:5px 10px}.bn-editor [data-content-type=table] th{text-align:left;font-weight:700}.bn-editor [data-content-type=table] th>p,.bn-editor [data-content-type=table] td>p{min-height:1.5rem}.ProseMirror td,.ProseMirror th{min-width:auto!important}.ProseMirror td:not([colwidth]):not(.column-resize-dragging),.ProseMirror th:not([colwidth]):not(.column-resize-dragging){min-width:var(--default-cell-min-width)!important}.prosemirror-dropcursor-block{transition-property:top,bottom;transition-duration:.15s;transition-timing-function:cubic-bezier(.4,0,.2,1)}.prosemirror-dropcursor-vertical{transition-property:left,right}[data-show-selection]{background-color:highlight;padding:2px 0}.bn-editor.bn-loading:before{border:calc(5 * var(--bn-loader-size,1px)) solid var(--bn-loader-color,currentColor);box-sizing:border-box;height:calc(48 * var(--bn-loader-size,1px));width:calc(48 * var(--bn-loader-size,1px));border-radius:50%;animation:1s linear infinite bn-loader-rotate,2s linear infinite bn-loader-clip;display:block}.bn-editor.bn-loading>.bn-block-group{opacity:.4;transition:opacity .2s}.bn-editor.bn-loading:before{content:"";margin:0 auto calc(-48 * var(--bn-loader-size,1px));z-index:1;position:sticky;top:16px}@keyframes bn-loader-rotate{to{transform:rotate(360deg)}}@keyframes bn-loader-clip{0%{clip-path:polygon(50% 50%,0 0,0 0,0 0,0 0,0 0)}25%{clip-path:polygon(50% 50%,0 0,100% 0,100% 0,100% 0,100% 0)}50%{clip-path:polygon(50% 50%,0 0,100% 0,100% 100%,100% 100%,100% 100%)}75%{clip-path:polygon(50% 50%,0 0,100% 0,100% 100%,0 100%,0 100%)}to{clip-path:polygon(50% 50%,0 0,100% 0,100% 100%,0 100%,0 0)}}@media (prefers-reduced-motion:reduce){.bn-editor.bn-loading:before{clip-path:polygon(50% 50%,0 0,100% 0,100% 100%,0 100%,0 100%);animation:none}}
+ /*$vite$:1*/
++/* CSS-only hover avoids invalidating Chromium's selection across adjacent atom blocks. */
++[data-file-block] .bn-resize-handle { opacity: 0; pointer-events: none; }
++.bn-editor[contenteditable="true"] [data-file-block] .bn-file-block-content-wrapper:is(:hover, [data-resizing]) .bn-resize-handle { opacity: 1; pointer-events: auto; }
+diff --git a/types/src/index.d.ts b/types/src/index.d.ts
+index 7b44e0e14a4579e596733b57c1fd1424f386b588..35e664e7ff4b2d1237fe14d14bea674adaa84857 100644
+--- a/types/src/index.d.ts
++++ b/types/src/index.d.ts
+@@ -43,3 +43,5 @@ export * from "./api/parsers/html/parseHTML.js";
+ export * from "./api/parsers/markdown/parseMarkdown.js";
+ export * from "./api/blockManipulation/getBlock/getBlock.js";
+ export * from "./api/positionMapping.js";
++
++export { normalizeOfficeHTML } from "./api/clipboard/fromClipboard/normalizeOfficeHTML.js";

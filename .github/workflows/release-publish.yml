@@ -1,0 +1,265 @@
+# Publication is tag-bound and consumes verified native bytes without rebuilding.
+name: Publish Rove release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      previous_tag:
+        description: Earlier published tag for upgrade qualification; empty uses RELEASE_PREVIOUS_TAG when configured
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rove-release-publication
+  cancel-in-progress: false
+
+jobs:
+  identity:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+      tag: ${{ steps.release.outputs.tag }}
+      prerelease: ${{ steps.release.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.19.0'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '10.33.0'
+          run_install: false
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Require a tag matching every release package
+        id: release
+        run: node scripts/release-delivery.mjs version --publication >> "$GITHUB_OUTPUT"
+
+  qualify:
+    needs: identity
+    uses: ./.github/workflows/desktop-release.yml
+    with:
+      previous_tag: ${{ inputs.previous_tag || vars.RELEASE_PREVIOUS_TAG || '' }}
+      publication: true
+
+  macos:
+    needs: identity
+    name: Package ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: mac-arm64
+            runner: macos-15
+            arch: arm64
+          - target: mac-x64
+            runner: macos-15-intel
+            arch: x64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    environment: release-macos
+    defaults:
+      run:
+        shell: bash
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      EXPECTED_ARCH: ${{ matrix.arch }}
+      RELEASE_VERSION: ${{ needs.identity.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.19.0'
+          architecture: ${{ matrix.arch }}
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '10.33.0'
+          run_install: false
+      - name: Validate the native host and signing configuration
+        env:
+          MACOS_CERTIFICATE_P12_BASE64: ${{ secrets.MACOS_CERTIFICATE_P12_BASE64 }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          ROVE_DESKTOP_MACOS_SIGNING_IDENTITY: ${{ secrets.ROVE_DESKTOP_MACOS_SIGNING_IDENTITY }}
+          ROVE_DESKTOP_MACOS_TEAM_ID: ${{ secrets.ROVE_DESKTOP_MACOS_TEAM_ID }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.ROVE_DESKTOP_MACOS_TEAM_ID }}
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict'
+          import { resolveMacOSSigningEnvironment, resolveMacOSNotarizationEnvironment } from './vendor/harness-desktop-release/desktop-release-environment.mjs'
+          assert.equal(process.platform, 'darwin')
+          assert.equal(process.arch, process.env.EXPECTED_ARCH)
+          for (const name of ['MACOS_CERTIFICATE_P12_BASE64', 'MACOS_CERTIFICATE_PASSWORD']) {
+            assert.ok(process.env[name], `Configure the release-macos environment secret: ${name}`)
+          }
+          resolveMacOSSigningEnvironment(process.env)
+          resolveMacOSNotarizationEnvironment(process.env)
+          NODE
+          mkdir -p "$RUNNER_TEMP/rove"
+          echo "TMPDIR=$RUNNER_TEMP/rove" >> "$GITHUB_ENV"
+      - run: pnpm install --frozen-lockfile
+      - name: Build and verify native source
+        run: |
+          pnpm build
+          pnpm typecheck
+          pnpm verify:harness
+          pnpm test:platform
+          pnpm test:packaging
+          pnpm test:release
+          pnpm exec tsc -p tests/tsconfig.release.json
+      - name: Prepare the independent native runtime
+        run: node scripts/prepare-desktop-runtime.mjs .desktop-build/runtime-release
+      - name: Import the Developer ID certificate into an ephemeral keychain
+        env:
+          MACOS_CERTIFICATE_P12_BASE64: ${{ secrets.MACOS_CERTIFICATE_P12_BASE64 }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+        run: |
+          keychain="$RUNNER_TEMP/rove-signing.keychain-db"
+          certificate="$RUNNER_TEMP/rove-certificate.p12"
+          keychain_password="$(openssl rand -hex 32)"
+          node --input-type=module -e 'import { writeFileSync } from "node:fs"; writeFileSync(process.env.RUNNER_TEMP + "/rove-certificate.p12", Buffer.from(process.env.MACOS_CERTIFICATE_P12_BASE64, "base64"), { mode: 0o600 })'
+          security create-keychain -p "$keychain_password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$keychain_password" "$keychain"
+          security import "$certificate" -P "$MACOS_CERTIFICATE_PASSWORD" -t cert -f pkcs12 -k "$keychain" -T /usr/bin/codesign -T /usr/bin/security >/dev/null
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -k "$keychain_password" "$keychain" >/dev/null
+          security list-keychains -d user -s "$keychain" "$HOME/Library/Keychains/login.keychain-db"
+          rm -f "$certificate"
+      - name: Sign and notarize the application and installers
+        env:
+          ROVE_DESKTOP_MACOS_SIGNING_IDENTITY: ${{ secrets.ROVE_DESKTOP_MACOS_SIGNING_IDENTITY }}
+          ROVE_DESKTOP_MACOS_TEAM_ID: ${{ secrets.ROVE_DESKTOP_MACOS_TEAM_ID }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.ROVE_DESKTOP_MACOS_TEAM_ID }}
+        run: |
+          export CSC_KEYCHAIN="$RUNNER_TEMP/rove-signing.keychain-db"
+          node scripts/package-desktop.mjs .desktop-build/runtime-release .desktop-build/packaging-release
+      - name: Check startup, terminal and restart from the delivered ZIP
+        run: |
+          mkdir -p "$RUNNER_TEMP/rove-installed"
+          ditto -x -k ".desktop-build/packaging-release/rove-$RELEASE_VERSION-mac-$EXPECTED_ARCH.zip" "$RUNNER_TEMP/rove-installed"
+          app_bundles=("$RUNNER_TEMP/rove-installed/"*.app)
+          [[ ${#app_bundles[@]} -eq 1 && -d "${app_bundles[0]}" ]]
+          executable_name="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "${app_bundles[0]}/Contents/Info.plist")"
+          export ROVE_TEST_EXECUTABLE="${app_bundles[0]}/Contents/MacOS/$executable_name"
+          test -x "$ROVE_TEST_EXECUTABLE"
+          pnpm exec playwright test --config tests/packaged.config.ts tests/release-smoke-packaged.spec.ts
+      - name: Retain verified installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: rove-${{ matrix.target }}-${{ needs.identity.outputs.version }}
+          path: |
+            .desktop-build/packaging-release/*.dmg
+            .desktop-build/packaging-release/*.zip
+            .desktop-build/packaging-release/*.blockmap
+            .desktop-build/packaging-release/release.json
+            .desktop-build/packaging-release/SHA256SUMS
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - name: Delete temporary signing material
+        if: always()
+        run: |
+          if [[ -f "$RUNNER_TEMP/rove-signing.keychain-db" ]]; then security delete-keychain "$RUNNER_TEMP/rove-signing.keychain-db"; fi
+          rm -f "$RUNNER_TEMP/rove-certificate.p12"
+      - name: Retain native test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rove-${{ matrix.target }}-release-evidence
+          path: test-results/packaged/**
+          if-no-files-found: warn
+          retention-days: 14
+
+  publish:
+    needs: [identity, qualify, macos]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    environment: release-publish
+    permissions:
+      contents: write
+    env:
+      RELEASE_TAG: ${{ needs.qualify.outputs.tag }}
+      RELEASE_VERSION: ${{ needs.qualify.outputs.version }}
+      RELEASE_PRERELEASE: ${{ needs.qualify.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.19.0'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '10.33.0'
+          run_install: false
+      - name: Install verification tools without package scripts
+        run: |
+          mkdir -p "$RUNNER_TEMP/rove"
+          echo "TMPDIR=$RUNNER_TEMP/rove" >> "$GITHUB_ENV"
+          pnpm install --frozen-lockfile --ignore-scripts
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.qualify.outputs.artifact }}
+          path: .artifacts/release-input/linux-x64
+      - uses: actions/download-artifact@v4
+        with:
+          name: rove-mac-arm64-${{ needs.identity.outputs.version }}
+          path: .artifacts/release-input/mac-arm64
+      - uses: actions/download-artifact@v4
+        with:
+          name: rove-mac-x64-${{ needs.identity.outputs.version }}
+          path: .artifacts/release-input/mac-x64
+      - name: Reverify source, tag and downloaded bytes
+        run: |
+          node scripts/release-delivery.mjs version --publication
+          for target in mac-arm64 mac-x64; do
+            node scripts/release-delivery.mjs stage ".artifacts/release-input/$target" \
+              ".artifacts/release-input/linux-x64/rove-create-plugin-$RELEASE_VERSION.tgz" \
+              ".artifacts/release-input/$target-staged"
+          done
+          node scripts/release-publication.mjs stage .artifacts/publication \
+            .artifacts/release-input/linux-x64 .artifacts/release-input/mac-arm64-staged .artifacts/release-input/mac-x64-staged \
+            --version "$RELEASE_VERSION" --tag "$RELEASE_TAG"
+      - name: Prepare release notes
+        run: |
+          cat > "$TMPDIR/release-notes.md" <<'NOTES'
+          Rove is a terminal-first agentic workspace.
+
+          - macOS Apple Silicon: download the `mac-arm64.dmg` installer.
+          - macOS Intel: download the `mac-x64.dmg` installer.
+          - Linux x64: download the `linux-x86_64.AppImage`, or the `linux-x64.tar.gz` portable archive.
+          - Plugin authors: download the matching `rove-create-plugin-*.tgz` SDK.
+
+          On macOS, open the DMG and drag Rove to Applications. The applications and DMGs are Developer ID signed and notarized. ZIP bundles are also available.
+
+          On Linux, make the AppImage executable with `chmod +x` before opening it, or extract the portable archive and run `rove`.
+
+          `SHA256SUMS` covers all release assets. For a single download, compare its `sha256sum <file>` (Linux) or `shasum -a 256 <file>` (macOS) against the matching line. Platform-prefixed manifests and checksums preserve each native bundle's provenance.
+
+          This build uses manual updates. Install a newer release to update Rove. The release does not configure a hosted automatic-update feed.
+
+          Linux runs the existing desktop qualification suite with deterministic fixtures. macOS runs native build/helper checks, signature/notarization verification, and startup/terminal/restart checks from the delivered ZIP. These checks do not establish full macOS upgrade or real-model coverage. See the workflow evidence for any selected Linux predecessor coverage.
+          NOTES
+      - name: Publish the exact qualified assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          args=()
+          if [[ "$RELEASE_PRERELEASE" == true ]]; then args+=(--prerelease); fi
+          gh release create "$RELEASE_TAG" .artifacts/publication/* \
+            --verify-tag --target "$GITHUB_SHA" --title "Rove $RELEASE_VERSION" \
+            --notes-file "$TMPDIR/release-notes.md" --draft "${args[@]}"
+          gh release edit "$RELEASE_TAG" --draft=false

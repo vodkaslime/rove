@@ -1,0 +1,7 @@
+# Host provider only. Claude Code keeps its native account and configuration.
+# The original SDK owns the protocol; Harness owns the child process range.
+- insert:
+    - id: subagent-claude-code
+      name: '@deepseek-ai/dsh-subagent-claude-code'
+      config:
+        permissionMode: dontAsk

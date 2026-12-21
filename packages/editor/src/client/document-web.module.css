@@ -1,0 +1,24 @@
+.card { display: block; box-sizing: border-box; width: 100%; margin: 8px 0; padding: 14px 16px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 6px; background: var(--dsw-alias-bg-base); overflow-wrap: anywhere; white-space: normal; }
+.header { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+.headerActions { display: flex; gap: 4px; flex-shrink: 0; }
+.card .headerActions button { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; }
+.title { color: var(--dsw-alias-label-primary); font-weight: 600; text-decoration: none; line-height: 1.4; }
+.title:hover { text-decoration: underline; text-underline-offset: 3px; }
+.title:focus-visible { outline: none; text-decoration: underline; text-underline-offset: 3px; }
+.card .description { margin: 8px 0; color: var(--dsw-alias-label-secondary); font-size: .9em; white-space: pre-wrap; }
+.address { display: block; color: var(--dsw-alias-label-tertiary); font: 11px/1.6 system-ui, sans-serif; }
+.actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 10px; font: 11px/1.5 system-ui, sans-serif; }
+.card button, .paste button { font: inherit; color: var(--dsw-alias-label-secondary); background: transparent; border: 0; padding: 3px 0; cursor: pointer; }
+.card button:hover, .paste button:hover { color: var(--dsw-alias-label-primary); text-decoration: underline; text-underline-offset: 3px; }
+.card button:disabled { opacity: .5; cursor: default; }
+.card button:focus-visible, .paste button:focus-visible { outline: none; text-decoration: underline; text-underline-offset: 4px; }
+.card .headerActions button:focus-visible { box-shadow: inset 0 -1px 0 currentColor; }
+.card .error { margin: 8px 0 0; font: 12px/1.6 system-ui, sans-serif; color: var(--dsw-alias-label-secondary); }
+.dialog { max-height: calc(100dvh - 32px); overflow-y: auto; }
+.dialog textarea { box-sizing: border-box; width: 100%; min-width: 0; resize: vertical; padding: 8px; font: inherit; color: var(--dsw-alias-label-primary); background: transparent; border: 1px solid var(--dsw-alias-border-l1); border-radius: 3px; }
+.dialog footer { flex-wrap: wrap; }
+.frame { position: relative; width: 100%; aspect-ratio: 16 / 9; min-height: 140px; margin-block: 12px; }
+.frame iframe { width: 100%; height: 100%; border: 0; border-radius: 3px; background: #101211; }
+.loading { position: absolute; inset: 0; display: grid; place-content: center; background: var(--dsw-alias-bg-base); font: 12px/1.5 system-ui,sans-serif; }
+.paste { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; padding: 6px 12px; font: 12px/1.5 system-ui, sans-serif; border-bottom: 1px solid var(--dsw-alias-border-l1); }
+.pasteChoice { position: fixed; z-index: 100; box-sizing: border-box; width: min(420px, calc(100vw - 32px)); background: var(--dsw-alias-bg-base); border: 1px solid var(--dsw-alias-border-l1); border-radius: 4px; box-shadow: 0 4px 16px #0002; }

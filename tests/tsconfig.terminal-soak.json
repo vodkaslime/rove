@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.agent-sidebar.json",
+  "include": [
+    "../apps/desktop/renderer/src/vite-env.d.ts",
+    "./terminal-soak.config.ts",
+    "./terminal-soak/terminal-soak.spec.ts"
+  ]
+}

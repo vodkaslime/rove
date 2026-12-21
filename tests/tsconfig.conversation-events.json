@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "noEmit": true, "allowJs": true, "jsx": "react-jsx", "lib": ["ES2024", "DOM", "DOM.Iterable"] },
+  "include": [
+    "../apps/desktop/renderer/src/vite-env.d.ts",
+    "./conversation-events-desktop.spec.ts",
+    "./conversation-events-managed.spec.ts",
+    "./conversation-events-packaged.spec.ts"
+  ]
+}

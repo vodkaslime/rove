@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.continuous-presentation.json",
+  "include": [
+    "../apps/desktop/renderer/src/*.d.ts",
+    "../packages/editor/src/**/*.d.ts",
+    "../packages/editor/test/shared-reopening.test.ts",
+    "../packages/editor/test/external-link-repair.test.ts",
+    "./document-editor-desktop.spec.ts",
+    "./document-views-desktop.spec.ts",
+    "./document-references-desktop.spec.ts",
+    "./document-reuse-desktop.spec.ts",
+    "./document-technical-desktop.spec.ts",
+    "./document-terminal-desktop.spec.ts"
+  ]
+}

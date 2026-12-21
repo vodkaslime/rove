@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 2,
+  "name": "writing-tools",
+  "version": "0.1.0",
+  "description": "Reviewed selection actions, document transforms and plain-text exports for the built-in editor.",
+  "entry": "index.js",
+  "clientEntry": "client.js",
+  "scope": "global",
+  "source": "local",
+  "capabilities": []
+}

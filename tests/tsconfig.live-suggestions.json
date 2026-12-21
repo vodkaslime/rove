@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.block-suggestions.json",
+  "include": [
+    "../apps/desktop/renderer/src/*.d.ts",
+    "../packages/editor/src/**/*.d.ts",
+    "../packages/editor/test/live-suggestions-host.test.ts",
+    "./live-suggestions-desktop.spec.ts",
+    "./live-blocks-desktop.spec.ts",
+    "../packages/editor/test/live-suggestions.test.ts"
+  ]
+}

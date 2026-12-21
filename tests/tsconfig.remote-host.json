@@ -1,0 +1,25 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "noEmit": true },
+  "include": [
+    "../apps/desktop/test/ssh-connections.test.ts",
+    "../apps/desktop/test-built/ssh-managed-host.test.ts",
+    "../apps/desktop/test-built/ssh-provision.test.ts",
+    "../apps/desktop/test-built/ssh-install-recovery.test.ts",
+    "../apps/desktop/test-built/ssh-plugin-management.test.ts",
+    "../apps/desktop/test-built/remote-conversation-deletion.test.ts",
+    "../apps/desktop/test/saved-connections.test.ts",
+    "../apps/desktop/test/remote-file-download.test.ts",
+    "../apps/desktop/test/remote-host.test.ts",
+    "../apps/desktop/test/remote-clients.test.ts",
+    "../apps/desktop/test/application-data-migration.test.ts",
+    "../apps/desktop/test/terminal-history.test.ts",
+    "../apps/desktop/test/workspace-layouts.test.ts",
+    "../apps/desktop/test/remote-host-stop.test.ts",
+    "../apps/desktop/test/remote-host-client.test.ts",
+    "../apps/desktop/test/remote-agent.test.ts",
+    "../apps/desktop/test/module-export-downloads.test.ts",
+    "../apps/desktop/test/remote-module-export.test.ts",
+    "../apps/desktop/test/remote-window-cleanup.test.ts"
+  ]
+}

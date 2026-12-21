@@ -1,0 +1,15 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"]
+  },
+  "include": [
+    "../apps/desktop/renderer/src/vite-env.d.ts",
+    "../packages/runtime/test/upstream-plugins.test.ts",
+    "./upstream-plugins-desktop.spec.ts",
+    "./upstream-plugins-managed.spec.ts",
+    "./upstream-plugins-packaged.spec.ts"
+  ]
+}

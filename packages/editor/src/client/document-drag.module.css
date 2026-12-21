@@ -1,0 +1,8 @@
+.marker { position: fixed; height: 2px; z-index: 10000; pointer-events: none; background: var(--dsw-alias-label-primary); }
+.marker span { position: absolute; inset-inline-start: 0; bottom: 5px; padding: 4px 7px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 3px; background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); font: 11px/1.4 system-ui,sans-serif; white-space: nowrap; }
+.notice { display: flex; flex: 0 1 auto; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; max-width: 100%; }
+.notice > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.notice button { flex: 0 0 auto; padding: 4px 7px; font: inherit; color: var(--dsw-alias-label-primary); background: transparent; border: 1px solid var(--dsw-alias-border-l1); border-radius: 3px; cursor: pointer; }
+.notice button:disabled { opacity: .5; cursor: default; }
+.notice button:focus-visible { outline: 1px solid var(--dsw-alias-label-secondary); outline-offset: 2px; }
+.libraryMarker { position: fixed; z-index: 10000; pointer-events: none; max-width: calc(100vw - 24px); padding: 3px 7px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 3px; background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); font: 11px/1.4 system-ui,sans-serif; }

@@ -1,0 +1,25 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "lib": [
+      "ES2024",
+      "DOM",
+      "DOM.Iterable"
+    ]
+  },
+  "include": [
+    "../apps/desktop/renderer/src/*.d.ts",
+    "../packages/editor/src/**/*.d.ts",
+    "./live-blocks-desktop.spec.ts",
+    "./live-editing-desktop.spec.ts",
+    "../packages/editor/test/live-text.test.ts",
+    "./document-rich-image-desktop.spec.ts",
+    "./native-document-fixture.ts",
+    "../packages/editor/test/live-blocks-host.test.ts",
+    "../packages/editor/test/live-blocks.test.ts",
+    "../packages/editor/test/native-document.test.ts",
+    "./live-recovery-desktop.spec.ts"
+  ]
+}

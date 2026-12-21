@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 2,
+  "name": "mail",
+  "version": "0.1.0",
+  "description": "A focused mail workspace for people and their Agent, with IMAP/SMTP, Gmail and Microsoft providers.",
+  "entry": "index.js",
+  "clientEntry": "client.js",
+  "scope": "global",
+  "source": "local",
+  "capabilities": [
+    "mail.read",
+    "mail.write",
+    "mail.network",
+    "credentials.host-only",
+    "agent.tools",
+    "search.provide",
+    "view.publish"
+  ],
+  "icon": "mail"
+}

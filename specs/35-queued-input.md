@@ -1,0 +1,43 @@
+# Queued messages and steering
+
+## User workflow
+
+A running Agent continues to accept messages. **Queue message** schedules a separate turn after the current task. **Send now** supplies guidance at the next Agent step; it does not interrupt a tool halfway through its operation. Harness owns the race between delivery and the current turn ending.
+
+The original queue dock shows pending messages and supports editing their text, removing them, or steering one into the current task. Each conversation retains its own queue, draft and input state while users switch conversations. Ctrl/Cmd+Enter selects the opposite of the primary send action. With an empty draft during a running task, that chord steers all still-pending queued messages using the original InputHub behavior. Shift+Enter, IME guards, command claims and completion arbitration retain the original editor rules.
+
+[Queued attachment editing](94-queued-attachment-editing.md) extends text editing to image/file messages while retaining their original attachments and terminal source metadata. Attachment previews remain visible during editing. Text can be cleared when an image or file remains; text-only messages still require non-whitespace text. Its qualification status is recorded separately.
+
+Queue mutations address admitted Host rows. Local submissions still marked **Sending…** have not become mutable queue entries; the collapsed dock reports that state in its header, while an expanded dock reports it on each pending row. The whole-queue keyboard regression waits for that visible status to clear before exercising steering.
+
+Settings exposes Harness's original **Send behavior while busy** preference. Enter and the primary button use that preference; Ctrl/Cmd+Enter uses its opposite. The original Host settings schema, Client settings scope, submission policy and settings row persist it across page replacement and application launches.
+
+**Cancel task** aborts the current turn and preserves input that the Agent has not claimed. The preserved queue remains parked until the next waking message, following the original AgentLoop. Users may edit or remove those messages while idle. Sending another message resumes the retained queue in FIFO order. A message that the cancelled turn already consumed is not restored to the queue.
+
+Sending now acknowledges admission, rather than waiting for model execution to finish. The original input machine clears the submitted draft optimistically and conditionally restores it if admission fails. An admitted task's model failure shows the actual error in the sidebar and a durable task-history entry. Later cancellation or model failure remains in conversation history; it does not turn that already-accepted message into a new unsent draft. Local no-model previews retain their existing completion-based behavior.
+
+## Original implementation and app integration
+
+The Client composes the original `InputHub`, `SessionInputShell`, queue read projection, `ConversationController`, `UiConversation`, `QueueDock`, `ComposerSubmissionPolicy`, and `EnterBehaviorRow` from their emitted ESM modules. InputHub owns all four scoped input listeners, per-session shell disposal, queue steering and command-attachment choreography. Queue mutations use the original Session Remote and controller, including their race handling. There is no Rove queue store, scheduler, input state machine or replacement queue UI.
+
+The original Conversation entry owns the controller, input and attachments. An optional native carrier supplies terminal capture admission and release through that original input path; see [Application composition](84-application-composition.md). The original Session's `beginSubmission` owns identity and echo; the Host queues the exact `rpcId` on the user message, and the original control/history observers retire the echo. Native `agent.submit` returns after admission and persistence flushing. The existing `agent.run` remains a completion-oriented API for CLI and direct callers. The original `ConversationController.send`, queue operations and cancellation remain available to other Client plugins through the real conversation service.
+
+The Host calls the original `Agent.followup` or `Agent.steer` and relies on the original inbox, AgentLoop, canonical log and Session control projection. The importer exposes the Session controller's existing `hasPromptRequest` helper through `./commands`; source and emitted ESM gain only the export, and its declaration is exposed alongside them. Native request-id deduplication therefore uses the original algorithm. The helper's bundled implementation is otherwise unchanged. No execution or isolation mechanism changes.
+
+The desktop Host mounts the original conversation-preference registration directly under its root lifetime. Rove assembles the original Client input services within its terminal shell, so preference registration does not load the upstream Web workspace/layout shell.
+
+## Terminal capture ownership
+
+A desktop submission carries text and up to four validated, copied captures. The captures are metadata on that user message's merge-extensible source, in the same original inbox occurrence. The original queue edit operation preserves source metadata; removal withdraws the whole occurrence; steering moves the same message. A capture cannot leak into an earlier running request merely because the user attached it to a later queued task.
+
+When the Agent claims the message, a normal `agent/pre-step` contribution projects its captures into source-attributed `rove-terminal-context` notices. The original loop logs those notices before model use. Completed history reconstructs them after reopening a session. Captures remain historical data if their terminal closes or changes. CLI completion-oriented sends retain their existing source-attributed notice path.
+
+## Verification and remaining work
+
+`packages/runtime/test/submissions.test.ts` holds a real local model request while admitting queue and steering input. It verifies FIFO turns, next-step steering, request-id deduplication, immutable captures, absence of early context injection, canonical notices and durable replay. A second scenario verifies cancellation with retained input, resumption on a new message, invalid admission and no-model refusal.
+
+`tests/queued-input-desktop.spec.ts` exercises the original queue in Electron: live PTY context, editing, removal, direct steering, per-row steering, empty-draft queue steering, conversation switching, cancellation, queue resumption, the durable Enter preference and a real model HTTP failure after successful admission. Existing terminal-context, Skills, plugin-input, session and permission tests cover the integrated composer. `.artifacts/rove-message-queue.png` records the queue beside the terminal.
+
+Milestone verification passed on Linux: full application typechecking, production builds, the generated API gate, all 3,214 imported source/artifact/manifest hashes, and 111 application tests (103 runtime, one CLI, seven desktop Host). The strengthened capture-removal runtime scenario also passed. The 37-scenario source Electron run passed 36 scenarios; the new preference scenario initially used the wrong menu role. After correcting that locator and waiting for the asynchronous first settings-file write, the complete queue/preference scenario passed. The final task-error display change passed six focused desktop scenarios covering queue admission, model failure, cancellation, module authoring, session replay and switching, plus final desktop typechecking; the full 37-scenario suite was not rerun after those changes. The latest production artifacts were packed into a fresh 140-package offline runtime, which passed real managed installation, update, incompatible-update recovery, removal and restart. The final queue screenshot was visually reviewed.
+
+Original Conversation presentation is integrated in [Workflows and Conversation](40-workflows-and-conversation.md); ordinary-conversation image/file intake is integrated in [Attachments](41-attachments.md). Queued terminal captures do not yet have a dedicated preview within the original queue row; they are reviewable before submission and appear in history when consumed. App shutdown uses original disposal semantics; this feature does not promise automatic continuation of unconsumed queued work across Host restarts. Original compaction is integrated in [Context compaction](36-context-compaction.md). Original subagent execution, Workflow and Ralph are now integrated. Live Skill catalog invalidation and broader product requirements remain in the [product completion plan](09-product-completion.md). Qualification uses Linux and local model fixtures.

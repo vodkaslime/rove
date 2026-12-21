@@ -1,0 +1,5 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "noEmit": true, "jsx": "react-jsx", "lib": ["ES2024", "DOM", "DOM.Iterable"] },
+  "include": ["../apps/desktop/renderer/src/*.d.ts", "../packages/editor/src/**/*.d.ts", "./live-editing-desktop.spec.ts", "../packages/runtime/test/editor-live-text.test.ts", "../packages/editor/test/live-text.test.ts"]
+}

@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.recipient-offline-editing.json",
+  "include": [
+    "../apps/desktop/renderer/src/*.d.ts",
+    "../packages/editor/src/**/*.d.ts",
+    "../packages/editor/src/recipient/index.tsx",
+    "../packages/editor/test/recipient-recovery-package.test.ts",
+    "./recipient-recovery-package.spec.ts"
+  ]
+}

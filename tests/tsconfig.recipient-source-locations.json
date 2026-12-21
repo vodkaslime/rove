@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.document-sharing.json",
+  "include": [
+    "../apps/desktop/renderer/src/*.d.ts",
+    "../packages/editor/src/**/*.d.ts",
+    "../packages/editor/src/recipient/index.tsx",
+    "../packages/editor/test/document-access.test.ts",
+    "../packages/editor/test/document-collaboration-resources.test.ts",
+    "../packages/runtime/test/editor-document-access.test.ts",
+    "./document-sharing-desktop.spec.ts",
+    "./recipient-offline-editing.spec.ts",
+    "./recipient-recovery-package.spec.ts",
+    "./recipient-file-cleanup.spec.ts",
+    "./document-recipient-browser.spec.ts"
+  ]
+}

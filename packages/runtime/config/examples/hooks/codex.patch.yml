@@ -1,0 +1,10 @@
+# Select this file explicitly with ROVE_CONFIG_PATCH. Hook configuration is
+# read once per Host; restart Rove after changing it.
+- insert:
+    - id: codex-hooks
+      name: '@deepseek-ai/dsh-hooks-codex'
+      config:
+        configPath: !!js ctx.roveLaunch.rootDir + '/.codex/hooks.json'
+        model: ''
+        defaultTimeoutMs: 600000
+        stderrSummaryMaxChars: 500

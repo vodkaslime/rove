@@ -1,0 +1,308 @@
+# Default Host providers. Later bundle and user layers can patch every row.
+- insert:
+    - id: workspace
+      name: cordis:rove-workspace
+      config:
+        rootDir: !!js ctx.roveLaunch.rootDir
+
+    - id: llm
+      name: "@deepseek-ai/dsh-llm"
+
+    - id: model
+      name: cordis:rove-model
+      config:
+        profile: !!js ctx.roveLaunch.profile
+
+    - id: credentials
+      name: cordis:rove-credentials
+      config:
+        path: !!js ctx.roveLaunch.credentialsPath
+
+    - id: timer
+      name: cordis:rove-timer
+
+    - id: system
+      name: cordis:rove-system
+
+    - id: views
+      name: cordis:rove-views
+
+    - id: subprocess
+      name: "@deepseek-ai/dsh-subprocess-local"
+
+    - id: agent-terminals
+      name: "@deepseek-ai/dsh-terminal"
+
+    - id: agent-terminal-bash
+      name: "@deepseek-ai/dsh-terminal-bash"
+      disabled: !!js process.platform === 'win32'
+
+    - id: agent-terminal-pwsh
+      name: "@deepseek-ai/dsh-terminal-bash"
+      disabled: !!js process.platform !== 'win32'
+      config:
+        shellDialect: pwsh
+
+    - id: fs
+      name: "@deepseek-ai/dsh-fs-sandbox"
+      config:
+        cwd: !!js ctx.roveLaunch.rootDir
+
+    - id: bash
+      name: "@deepseek-ai/dsh-bash-sandbox"
+      disabled: !!js process.platform === 'win32'
+      config:
+        cwd: !!js ctx.roveLaunch.rootDir
+
+    - id: pwsh
+      name: "@deepseek-ai/dsh-pwsh-sandbox"
+      disabled: !!js process.platform !== 'win32'
+      config:
+        cwd: !!js ctx.roveLaunch.rootDir
+
+    - id: sandbox
+      name: "@deepseek-ai/dsh-sandbox-local"
+
+    - id: sandbox-policy
+      name: "@deepseek-ai/dsh-sandbox-policy"
+      config:
+        mode: "workspace-write"
+        workspaceRoot: !!js ctx.roveLaunch.rootDir
+
+    - id: approval
+      name: "@deepseek-ai/dsh-user-approval"
+      config:
+        policy: "ask"
+
+    - id: permission
+      name: "@deepseek-ai/dsh-permission-presets"
+      config:
+        presets:
+          read-only:
+            sandbox: read-only
+            approval: ask
+          workspace-write:
+            sandbox: workspace-write
+            approval: ask
+          danger-full-access:
+            sandbox: danger-full-access
+            approval: never
+
+    - id: commands
+      name: "@deepseek-ai/dsh-commands"
+
+    - id: user-questions
+      name: "@deepseek-ai/dsh-user-questions"
+
+    - id: skills
+      name: "@deepseek-ai/dsh-skill"
+
+    - id: terminal
+      name: cordis:rove-terminal
+      config: !!js "(ctx.roveLaunch.terminal)"
+
+    - id: system-prompt
+      name: "@deepseek-ai/dsh-system-prompt"
+      config:
+        includeHarnessIdentity: false
+
+    - id: tools
+      name: "@deepseek-ai/dsh-tools"
+
+    - id: code-runtime
+      name: "@deepseek-ai/dsh-code-runtime-worker-thread"
+
+    - id: tool-timeout
+      name: "@deepseek-ai/dsh-tool-call-timeout-policy"
+
+    - id: sessions
+      name: "@deepseek-ai/dsh-session"
+
+    - id: session-persistence
+      name: "@deepseek-ai/dsh-session-persistence-jsonl"
+      config:
+        root: !!js ctx.roveLaunch.dataHome + '/history'
+
+    - id: session-checkpoints
+      name: "@deepseek-ai/dsh-session-checkpoint-policy"
+
+    - id: session-projections
+      name: "@deepseek-ai/dsh-session-projection"
+
+    - id: file-references
+      name: "@deepseek-ai/dsh-file-reference-local"
+
+    - id: session-references
+      name: "@deepseek-ai/dsh-session-reference"
+
+    - id: agent-instructions
+      name: "@deepseek-ai/dsh-agent-instructions"
+      config:
+        dshHome: !!js ctx.roveLaunch.skillHome
+        maxBytes: 65536
+
+    - id: token-meter
+      name: "@deepseek-ai/dsh-token-meter"
+
+    - id: compaction
+      name: "@deepseek-ai/dsh-compaction-basic"
+
+    - id: command-compact
+      name: "@deepseek-ai/dsh-command-compact"
+
+    - id: tool-result-pruner
+      name: "@deepseek-ai/dsh-compaction-tool-result-pruner"
+      config:
+        thresholdChars: 8192
+        headChars: 4096
+        tailChars: 1024
+
+    - id: session-title
+      name: "@deepseek-ai/dsh-session-title"
+      config:
+        fallbackMaxWords: 8
+        fallbackMaxBytes: 96
+        maxTitleBytes: 120
+
+    - id: storage
+      name: "@deepseek-ai/dsh-storage"
+
+    - id: storage-json
+      name: "@deepseek-ai/dsh-storage-json"
+      config:
+        root: !!js ctx.roveLaunch.dataHome + '/storage'
+
+    - id: storage-domain
+      name: "@deepseek-ai/dsh-storage-domain"
+      config:
+        backend: "json"
+
+    - id: session-projection-cache
+      name: "@deepseek-ai/dsh-session-projection-cache"
+      config:
+        writeEveryEvents: 200
+        writeIntervalMs: 5000
+
+    - id: session-query
+      name: "@deepseek-ai/dsh-session-query-sqlite"
+      config:
+        path: !!js ctx.roveLaunch.dataHome + '/search.sqlite'
+        openAt: "first-search"
+
+    - id: agents
+      name: "@deepseek-ai/dsh-agent"
+
+    - id: goal
+      name: "@deepseek-ai/dsh-goal"
+
+    - id: goal-round-driver
+      name: "@deepseek-ai/dsh-goal-round-driver"
+
+    - id: time-context
+      name: "@deepseek-ai/dsh-time-context"
+
+    - id: schedule
+      name: "@deepseek-ai/dsh-schedule"
+
+    - id: subagents
+      name: "@deepseek-ai/dsh-subagent"
+
+    - id: subagent-model-selection
+      name: "@deepseek-ai/dsh-tool-subagent/model-selection-settings"
+
+    - id: subagent-spawn
+      name: "@deepseek-ai/dsh-subagent-spawn-in-process"
+      config:
+        providerName: spawn
+
+    - id: subagent-fork
+      name: "@deepseek-ai/dsh-subagent-fork-in-process"
+      config:
+        providerName: fork
+
+    - id: workflow-worker-thread
+      name: "@deepseek-ai/dsh-workflow-worker-thread"
+      config:
+        provider: spawn
+
+    - id: agent-loop
+      name: "@deepseek-ai/dsh-agent-loop"
+      config:
+        agents: []
+        maxParallelToolCalls: 1
+
+    - id: rove-sessions
+      name: cordis:rove-sessions
+      config:
+        rootDir: !!js ctx.roveLaunch.rootDir
+        sessionId: !!js ctx.roveLaunch.resumeSessionId
+
+    - id: spill
+      name: "@deepseek-ai/dsh-spill-local"
+      config:
+        root: !!js ctx.roveLaunch.dataHome + '/spill'
+
+    - id: shell-env
+      name: "@deepseek-ai/dsh-shell-env"
+      config:
+        dshHome: !!js ctx.roveLaunch.dataHome
+
+    - id: jobs
+      name: "@deepseek-ai/dsh-jobs-local"
+
+    - id: fs-observation
+      name: "@deepseek-ai/dsh-fs-observation-policy"
+
+    - id: web
+      name: "@deepseek-ai/dsh-web"
+      config:
+        searchProvider: deepseek-official
+        fetchProvider: http
+
+    - id: web-search-deepseek
+      name: "@deepseek-ai/dsh-web-search-deepseek"
+      config:
+        apiKeyEnv: DEEPSEEK_API_KEY
+
+    - id: lsp
+      name: "@deepseek-ai/dsh-lsp"
+
+    - id: web-fetch
+      name: "@deepseek-ai/dsh-web-fetch-http"
+      config:
+        userAgent: "rove/0.1.0-alpha.6"
+
+    - id: dynamic-runner
+      name: "@deepseek-ai/dsh-cordis-host-runner"
+      config: !!js "(ctx.roveLaunch.modules)"
+
+    - id: inspect-providers
+      name: cordis:rove-inspect-providers
+
+    - id: modules
+      name: cordis:rove-modules
+
+    - id: app-tools
+      name: cordis:rove-tools
+
+    - id: rove-agent
+      name: cordis:rove-agent
+      config: !!js "(ctx.roveLaunch.agent)"
+
+    - id: dynamic-modules
+      name: cordis:rove-dynamic-modules
+
+    - id: plugin-inventory
+      name: "@deepseek-ai/dsh-host-plugin-inventory"
+
+    - id: agent-presets
+      name: "@deepseek-ai/dsh-agent-presets"
+      config:
+        default: rove
+        includeShippedRoot: false
+        includeUserRoot: false
+        roots:
+          - path: !!js ctx.roveLaunch.presetRoot
+            trust: system
+          - path: !!js ctx.roveLaunch.userPresetRoot
+            trust: user

@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.recipient.json",
+  "include": [
+    "../apps/desktop/renderer/src/*.d.ts",
+    "../packages/editor/src/**/*.d.ts",
+    "../packages/editor/src/client/document-sharing-panel.tsx",
+    "../packages/editor/src/client/document-sharing-target.ts",
+    "../packages/editor/test/document-sharing-server.test.ts",
+    "../packages/editor/test/shared-reopening.test.ts",
+    "../packages/runtime/test/editor-document-sharing.test.ts",
+    "./document-sharing-desktop.spec.ts"
+  ]
+}

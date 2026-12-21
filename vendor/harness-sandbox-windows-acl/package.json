@@ -1,0 +1,28 @@
+{
+  "name": "@deepseek-ai/dsh-sandbox-windows-acl",
+  "version": "0.1.5-alpha.2",
+  "private": true,
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./runner": {
+      "types": "./lib/types/runner.d.ts",
+      "default": "./lib/runner.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@deepseek-ai/dsh-win32-process": "workspace:*",
+    "koffi": "^3.1.0",
+    "@deepseek-ai/cordis": "workspace:*",
+    "@deepseek-ai/dsh-pwsh-local": "workspace:*",
+    "@deepseek-ai/dsh-sandbox-local": "workspace:*"
+  }
+}

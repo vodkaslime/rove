@@ -1,0 +1,151 @@
+diff --git a/dist/index.cjs b/dist/index.cjs
+index ac933851cc8ed6127387e7740811db9b239c6f84..368fa3ede21a1b33ebaa2329ec01c58e87b496c9 100644
+--- a/dist/index.cjs
++++ b/dist/index.cjs
+@@ -179,7 +179,7 @@ var StringQuery = function () {
+   }]);
+   return StringQuery;
+ }();
+-var baseFlags = "g" + (/x/.unicode == null ? "" : "u") + (/x/.hasIndices == null ? "" : "d");
++var baseFlags = "gm" + (/x/.unicode == null ? "" : "u") + (/x/.hasIndices == null ? "" : "d");
+ var RegExpQuery = function () {
+   function RegExpQuery(query) {
+     _classCallCheck(this, RegExpQuery);
+@@ -214,7 +214,7 @@ var RegExpQuery = function () {
+           var next = _this4.regexp.exec(content);
+           if (!next) break;
+           match = next;
+-          off = next.index + 1;
++          off = next.index + ((content.codePointAt(next.index) || 0) > 0xffff ? 2 : 1);
+         }
+         return match ? {
+           from: start + match.index,
+@@ -249,7 +249,7 @@ function parseReplacement(text) {
+       add(text);
+       return result;
+     }
+-    if (m.index > 0) add(text.slice(0, m.index + (m[1] == "$" ? 1 : 0)));
++    if (m.index > 0 || m[1] == "$") add(text.slice(0, m.index + (m[1] == "$" ? 1 : 0)));
+     if (m[1] != "$") {
+       var n = m[1] == "&" ? 0 : +m[1];
+       if (highestSeen >= n) {
+@@ -451,7 +451,7 @@ function replaceCommand(wrap, moveForward) {
+           insert = _replacements$i.insert;
+         tr.replace(_from, to, insert);
+       }
+-      var after = moveForward && nextMatch(search, state, wrap, next.from, next.to);
++      var after = moveForward && nextMatch(search, state, wrap, next.from, Math.max(next.to, next.from + 1));
+       if (after) tr.setSelection(prosemirrorState.TextSelection.create(tr.doc, tr.mapping.map(after.from, 1), tr.mapping.map(after.to, -1)));else tr.setSelection(prosemirrorState.TextSelection.create(tr.doc, next.from, tr.mapping.map(next.to, 1)));
+       dispatch(tr.scrollIntoView());
+     } else if (!moveForward) {
+@@ -476,7 +476,7 @@ var replaceAll = function replaceAll(state, dispatch) {
+   for (var pos = range.from;;) {
+     var next = search.query.findNext(state, pos, range.to);
+     if (!next) break;
+-    if (next.to > pos || !matches.length) matches.push(next);
++    if (!matches.length || next.from != matches[matches.length - 1].from || next.to != matches[matches.length - 1].to) matches.push(next);
+     pos = Math.max(next.to, pos + 1);
+   }
+   if (dispatch) {
+diff --git a/dist/index.js b/dist/index.js
+index 52029bc44139c65435fc6cd76b497de97aedcca7..b2f1261acbf6f5addda1e217d2a6d2451b66acaa 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -138,7 +138,7 @@ class StringQuery {
+         });
+     }
+ }
+-const baseFlags = "g" + (/x/.unicode == null ? "" : "u") + (/x/.hasIndices == null ? "" : "d");
++const baseFlags = "gm" + (/x/.unicode == null ? "" : "u") + (/x/.hasIndices == null ? "" : "d");
+ class RegExpQuery {
+     constructor(query) {
+         this.query = query;
+@@ -162,7 +162,7 @@ class RegExpQuery {
+                 if (!next)
+                     break;
+                 match = next;
+-                off = next.index + 1;
++                off = next.index + ((content.codePointAt(next.index) || 0) > 0xffff ? 2 : 1);
+             }
+             return match ? { from: start + match.index, to: start + match.index + match[0].length, match, matchStart: start } : null;
+         });
+@@ -193,7 +193,7 @@ function parseReplacement(text) {
+             add(text);
+             return result;
+         }
+-        if (m.index > 0)
++        if (m.index > 0 || m[1] == "$")
+             add(text.slice(0, m.index + (m[1] == "$" ? 1 : 0)));
+         if (m[1] != "$") {
+             let n = m[1] == "&" ? 0 : +m[1];
+@@ -421,7 +421,7 @@ function replaceCommand(wrap, moveForward) {
+                 let { from, to, insert } = replacements[i];
+                 tr.replace(from, to, insert);
+             }
+-            let after = moveForward && nextMatch(search, state, wrap, next.from, next.to);
++            let after = moveForward && nextMatch(search, state, wrap, next.from, Math.max(next.to, next.from + 1));
+             if (after)
+                 tr.setSelection(TextSelection.create(tr.doc, tr.mapping.map(after.from, 1), tr.mapping.map(after.to, -1)));
+             else
+@@ -465,7 +465,7 @@ const replaceAll = (state, dispatch) => {
+         let next = search.query.findNext(state, pos, range.to);
+         if (!next)
+             break;
+-        if (next.to > pos || !matches.length)
++        if (!matches.length || next.from != matches[matches.length - 1].from || next.to != matches[matches.length - 1].to)
+             matches.push(next);
+         // Avoid infinite loop on zero-length matches.
+         pos = Math.max(next.to, pos + 1);
+diff --git a/src/query.ts b/src/query.ts
+index 6a000b9214fad73d2af0e18f810dc21e33efa275..bc4b438ee03617cf32f28f82d70f407c9bdc36cb 100644
+--- a/src/query.ts
++++ b/src/query.ts
+@@ -186,7 +186,7 @@ class StringQuery implements QueryImpl {
+   }
+ }
+ 
+-const baseFlags = "g" + (/x/.unicode == null ? "" : "u") + ((/x/ as any).hasIndices == null ? "" : "d")
++const baseFlags = "gm" + (/x/.unicode == null ? "" : "u") + ((/x/ as any).hasIndices == null ? "" : "d")
+ 
+ class RegExpQuery implements QueryImpl {
+   regexp: RegExp
+@@ -213,7 +213,7 @@ class RegExpQuery implements QueryImpl {
+         let next = this.regexp.exec(content)
+         if (!next) break
+         match = next
+-        off = next.index + 1
++        off = next.index + ((content.codePointAt(next.index) || 0) > 0xffff ? 2 : 1)
+       }
+       return match ? {from: start + match.index, to: start + match.index + match[0].length, match, matchStart: start} : null
+     })
+@@ -243,7 +243,7 @@ function parseReplacement(text: string): (string | {group: number, copy: boolean
+       add(text)
+       return result
+     }
+-    if (m.index > 0) add(text.slice(0, m.index + (m[1] == "$" ? 1 : 0)))
++    if (m.index > 0 || m[1] == "$") add(text.slice(0, m.index + (m[1] == "$" ? 1 : 0)))
+     if (m[1] != "$") {
+       let n = m[1] == "&" ? 0 : +m[1]
+       if (highestSeen >= n) {
+diff --git a/src/search.ts b/src/search.ts
+index 768c8c9075c329f7463d1b95a47a253492e85fc4..9b995f5a8a9f671cab8edf7fa65359187bbd3deb 100644
+--- a/src/search.ts
++++ b/src/search.ts
+@@ -145,7 +145,7 @@ function replaceCommand(wrap: boolean, moveForward: boolean): Command {
+         let {from, to, insert} = replacements[i]
+         tr.replace(from, to, insert)
+       }
+-      let after = moveForward && nextMatch(search, state, wrap, next.from, next.to)
++      let after = moveForward && nextMatch(search, state, wrap, next.from, Math.max(next.to, next.from + 1))
+       if (after)
+         tr.setSelection(TextSelection.create(tr.doc, tr.mapping.map(after.from, 1), tr.mapping.map(after.to, -1)))
+       else
+@@ -181,7 +181,7 @@ export const replaceAll: Command = (state, dispatch) => {
+   for (let pos = range.from;;) {
+     let next = search.query.findNext(state, pos, range.to)
+     if (!next) break
+-    if (next.to > pos || !matches.length) matches.push(next)
++    if (!matches.length || next.from != matches[matches.length - 1].from || next.to != matches[matches.length - 1].to) matches.push(next)
+     // Avoid infinite loop on zero-length matches.
+     pos = Math.max(next.to, pos + 1)
+   }

@@ -1,0 +1,156 @@
+diff --git a/dist/blocknote-react.js b/dist/blocknote-react.js
+index d6f87123337f38e71fa070e0d1ac0e833752c34b..230aa3201e75bea4f605aa05ea1bbfba7f7ef5e1 100644
+--- a/dist/blocknote-react.js
++++ b/dist/blocknote-react.js
+@@ -1026,6 +1026,7 @@ var wr = (e) => {
+ 		editor: t,
+ 		selector: ({ editor: e }) => e?.isEditable ?? !1
+ 	}), [r, i] = R(!1), [a, o] = R(!1), s = Se(), c = j(at), [l, u] = R(void 0);
++	const dismissedHover = L(null);
+ 	F(() => {
+ 		if (!n) {
+ 			u(void 0), i(!1);
+@@ -1062,12 +1063,36 @@ var wr = (e) => {
+ 		l,
+ 		a
+ 	]);
++	// Bootstrap a newly mounted hover reference without requiring another move.
++	F(() => {
++		if (!n || a || l?.cursorType !== "mouse" || e.floatingUIOptions?.useHoverProps?.enabled === false) return;
++		const element = l.element;
++		if (!element) return;
++		const delay = e.floatingUIOptions?.useHoverProps?.delay ?? 250;
++		const timer = element.matches(":hover") ? setTimeout(() => {
++			if (dismissedHover.current !== element && element.isConnected && element.matches(":hover")) i(true);
++		}, typeof delay === "number" ? delay : delay.open ?? 0) : undefined;
++		const cancel = () => clearTimeout(timer);
++		const leave = () => { cancel(); if (dismissedHover.current === element) dismissedHover.current = null; };
++		const escape = event => {
++			if (event.key === "Escape" && !event.isComposing) { dismissedHover.current = element; cancel(); i(false); }
++		};
++		element.addEventListener("mouseleave", leave);
++		element.ownerDocument.addEventListener("keydown", escape, true);
++		return () => {
++			leave(); element.removeEventListener("mouseleave", leave);
++			element.ownerDocument.removeEventListener("keydown", escape, true);
++		};
++	}, [n, a, l?.cursorType, l?.element, e.floatingUIOptions?.useHoverProps?.enabled, e.floatingUIOptions?.useHoverProps?.delay]);
+ 	let d = I(() => ({
+ 		...e.floatingUIOptions,
+ 		useFloatingOptions: {
+ 			open: r,
+ 			onOpenChange: (e, n, r) => {
+-				a || (l === void 0 || l.cursorType !== "text" || r !== "hover") && (r === "escape-key" && t.focus(), i(e));
++				if (a) return;
++				if (e && r === "hover" && dismissedHover.current === l?.element) return;
++				if (r === "escape-key" && l?.cursorType === "mouse") dismissedHover.current = l.element;
++				a || (l === void 0 || l.cursorType !== "text" || r !== "hover") && (r === "escape-key" && t.isFocused({ includeEditorUI: true }) && t.focus(), i(e));
+ 			},
+ 			placement: "top-start",
+ 			middleware: [U(10), ht()],
+diff --git a/dist/ri-BRkJWL1Z.js b/dist/ri-BRkJWL1Z.js
+index 0375310e7bece09e02033df36de64dce5a7503d7..ed52b43e1c29eacc68806a94d76b6fd7ac100c25 100644
+--- a/dist/ri-BRkJWL1Z.js
++++ b/dist/ri-BRkJWL1Z.js
+@@ -88,6 +88,8 @@ var b = typeof window < "u" ? s : a, x = class {
+ 				change: ["update"]
+ 			};
+ 			for (let i of r[t]) n.on(i, e);
++			// Refresh changes that occurred between render and subscription.
++			e();
+ 			return () => {
+ 				for (let i of r[t]) n.off(i, e);
+ 			};
+diff --git a/src/components/LinkToolbar/LinkToolbarController.tsx b/src/components/LinkToolbar/LinkToolbarController.tsx
+index 49a67a516287a408257038e84680c1204020b8b0..054249a78e165c38289940b49781fc3620ed23c7 100644
+--- a/src/components/LinkToolbar/LinkToolbarController.tsx
++++ b/src/components/LinkToolbar/LinkToolbarController.tsx
+@@ -1,7 +1,7 @@
+ import { LinkToolbarExtension } from "@blocknote/core/extensions";
+ import { flip, offset, safePolygon } from "@floating-ui/react";
+ import { Range } from "@tiptap/core";
+-import { FC, useEffect, useMemo, useState } from "react";
++import { FC, useEffect, useMemo, useRef, useState } from "react";
+ 
+ import { useBlockNoteEditor } from "../../hooks/useBlockNoteEditor.js";
+ import { useEditorDOMElement } from "../../hooks/useEditorDomElement.js";
+@@ -38,6 +38,7 @@ export const LinkToolbarController = (props: {
+ 
+   const [toolbarOpen, setToolbarOpen] = useState(false);
+   const [toolbarPositionFrozen, setToolbarPositionFrozen] = useState(false);
++  const dismissedHover = useRef<HTMLAnchorElement | null>(null);
+ 
+   const editorDOMElement = useEditorDOMElement();
+ 
+@@ -144,6 +145,35 @@ export const LinkToolbarController = (props: {
+     toolbarPositionFrozen,
+   ]);
+ 
++  // The first mouseover chooses a reference before useHover attaches listeners
++  // to it. A stationary pointer may supply no further mouseenter/mousemove.
++  // Honor that initial hover after the normal delay; useHover owns later events.
++  useEffect(() => {
++    if (!isEditable || toolbarPositionFrozen || link?.cursorType !== "mouse" ||
++        props.floatingUIOptions?.useHoverProps?.enabled === false) return;
++    const element = link.element;
++    if (!element) return;
++    const delay = props.floatingUIOptions?.useHoverProps?.delay ?? 250;
++    const timer = element.matches(":hover") ? setTimeout(() => {
++      if (dismissedHover.current !== element && element.isConnected && element.matches(":hover")) setToolbarOpen(true);
++    }, typeof delay === "number" ? delay : delay.open ?? 0) : undefined;
++    const cancel = () => clearTimeout(timer);
++    const leave = () => { cancel(); if (dismissedHover.current === element) dismissedHover.current = null; };
++    const escape = (event: KeyboardEvent) => {
++      if (event.key === "Escape" && !event.isComposing) {
++        dismissedHover.current = element; cancel(); setToolbarOpen(false);
++      }
++    };
++    element.addEventListener("mouseleave", leave);
++    element.ownerDocument.addEventListener("keydown", escape, true);
++    return () => {
++      leave(); element.removeEventListener("mouseleave", leave);
++      element.ownerDocument.removeEventListener("keydown", escape, true);
++    };
++  }, [isEditable, toolbarPositionFrozen, link?.cursorType, link?.element,
++      props.floatingUIOptions?.useHoverProps?.enabled,
++      props.floatingUIOptions?.useHoverProps?.delay]);
++
+   const floatingUIOptions = useMemo<FloatingUIOptions>(
+     () => ({
+       ...props.floatingUIOptions,
+@@ -153,6 +183,10 @@ export const LinkToolbarController = (props: {
+           if (toolbarPositionFrozen) {
+             return;
+           }
++          // A queued Floating UI hover timer may finish after Escape. Keep the
++          // current entry dismissed until the pointer leaves this reference.
++          if (open && reason === "hover" && dismissedHover.current === link?.element) return;
++          if (reason === "escape-key" && link?.cursorType === "mouse") dismissedHover.current = link.element;
+ 
+           // We want to prioritize `selectionLink` over `mouseHoverLink`, so we
+           // ignore opening/closing from hover events.
+@@ -164,7 +198,9 @@ export const LinkToolbarController = (props: {
+             return;
+           }
+ 
+-          if (reason === "escape-key") {
++          // Hover previews must not steal focus from another input on dismissal.
++          // Focus restoration can also reopen the same link through selection.
++          if (reason === "escape-key" && editor.isFocused({ includeEditorUI: true })) {
+             editor.focus();
+           }
+ 
+diff --git a/src/hooks/useEditorState.ts b/src/hooks/useEditorState.ts
+index 59817ef8e7d111d0087ff3e06a5cadfd005406ec..9be2f18308a38ee0736c16788cd151ad078ddad1 100644
+--- a/src/hooks/useEditorState.ts
++++ b/src/hooks/useEditorState.ts
+@@ -143,6 +143,9 @@ class EditorStateManager<
+       for (const eventType of EVENT_TYPES[on]) {
+         currentTiptapEditor.on(eventType, fn);
+       }
++      // Mount may finish between render and subscription, especially when a
++      // retained editor remounts. Refresh the snapshot after listeners attach.
++      fn();
+ 
+       return () => {
+         for (const eventType of EVENT_TYPES[on]) {

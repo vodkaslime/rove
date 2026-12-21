@@ -1,0 +1,28 @@
+{
+  "name": "@rove/mail",
+  "version": "0.1.0-alpha.10-dev.40",
+  "private": true,
+  "type": "module",
+  "description": "A provider-agnostic mail module for people and Rove agents.",
+  "exports": { ".": "./lib/index.js", "./client": "./lib/client.js", "./package.json": "./package.json" },
+  "files": ["lib", "module", "README.md"],
+  "scripts": { "test": "node --import tsx/esm --test test/*.test.ts", "typecheck": "tsc -p tsconfig.host.json && tsc -p tsconfig.client.json" },
+  "dependencies": {
+    "@deepseek-ai/cordis": "workspace:*",
+    "@deepseek-ai/dsh-client-locale": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-slots": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-theme": "workspace:*",
+    "@deepseek-ai/dsh-cordis-host-runner": "workspace:*",
+    "@deepseek-ai/dsh-credentials": "workspace:*",
+    "@deepseek-ai/dsh-storage-domain": "workspace:*",
+    "@deepseek-ai/dsh-tools": "workspace:*",
+    "@rove/runtime": "workspace:*",
+    "imapflow": "2.15.1",
+    "mailparser": "3.15.6",
+    "nodemailer": "7.0.12",
+    "react": "^19.1.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": { "@types/nodemailer": "8.0.2", "@types/react": "^19.1.0" },
+  "dsh": { "client": { "platform": "web", "inject": [] } }
+}

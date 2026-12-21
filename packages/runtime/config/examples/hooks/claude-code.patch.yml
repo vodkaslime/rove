@@ -1,0 +1,10 @@
+# Select this file explicitly with ROVE_CONFIG_PATCH. Hook configuration is
+# read once per Host; restart Rove after changing it.
+- insert:
+    - id: claude-code-hooks
+      name: '@deepseek-ai/dsh-hooks-claude-code'
+      config:
+        configPath: !!js ctx.roveLaunch.rootDir + '/.claude/settings.json'
+        projectDir: !!js ctx.roveLaunch.rootDir
+        defaultTimeoutMs: 600000
+        stderrSummaryMaxChars: 500

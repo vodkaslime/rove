@@ -1,0 +1,27 @@
+{
+  "name": "@deepseek-ai/dsh-credentials-local",
+  "version": "0.1.5-alpha.2",
+  "private": true,
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "chokidar": "^4.0.3",
+    "@deepseek-ai/schemastery": "workspace:*",
+    "yaml": "^2.9.0",
+    "@deepseek-ai/dsh-atomic-write": "workspace:*",
+    "@deepseek-ai/dsh-credentials": "workspace:*",
+    "@deepseek-ai/dsh-launch-environment": "workspace:*",
+    "@deepseek-ai/dsh-home-paths": "workspace:*",
+    "@deepseek-ai/cordis": "workspace:*"
+  }
+}

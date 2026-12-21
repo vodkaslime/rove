@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.agent-sidebar.json",
+  "include": [
+    "../apps/desktop/renderer/src/vite-env.d.ts",
+    "./terminal-memory.config.ts",
+    "./terminal-memory/terminal-memory.spec.ts"
+  ]
+}

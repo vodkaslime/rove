@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.inspection-catalog.json",
+  "include": [
+    "../packages/runtime/test/host-reference-discovery.test.ts",
+    "../vendor/harness-tool-cordis/src/providers.ts"
+  ]
+}

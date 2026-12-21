@@ -1,0 +1,229 @@
+/** Built-in Client inspect providers over live Client-owned services. */
+import { queryEventApi, queryServiceApi, SERVICE_API } from "./api-catalog.js";
+import { CLIENT_SLOT_API } from "./slot-catalog.js";
+/* jscpd:ignore-start */
+const EMPTY_INPUT = { type: 'object', properties: {}, additionalProperties: false };
+const ANY_OUTPUT = { description: 'JSON data owned by this inspect provider.' };
+const SERVICE_INPUT = {
+  type: 'object',
+  properties: {
+    service: { type: 'string', description: 'Exact Service key. Omit all selectors for the original directory.' },
+    member: { type: 'string', description: 'Exact returned member signature. Requires service; returns full member documentation and referenced type names.' },
+    type: { type: 'string', description: 'Exact returned type name. Requires service and member; returns every matching declaration.' },
+  },
+  additionalProperties: false,
+};
+const EVENT_INPUT = exactInput('event', 'Exact Event name. Omit it for the compact Event and listener-signature directory.');
+const SERVICE_OUTPUT = {
+    description: 'Service and member-signature directories, complete member documentation with type names, or a selected complete type declaration. Missing and invalid selectors return navigation notes.',
+};
+const EVENT_OUTPUT = {
+    description: 'Compact Event directory, or one exact Event contract with only its referenced type declarations.',
+};
+/* jscpd:ignore-end */
+const SUBTREE_OUTPUT = {
+    description: 'One level of live Slot topology. Query root with a returned name to descend; childCount counts unexpanded direct children. With root, selected also contains that Slot\'s full contract and live occupants.',
+};
+const SUBTREE_INPUT = {
+    type: 'object',
+    properties: {
+        root: {
+            type: 'string',
+            description: 'Exact live Slot key. When supplied, selected contains the full contract for this Slot.',
+        },
+    },
+    additionalProperties: false,
+};
+/** Exact Client closure symbols exposed by the evaluator and guard. */
+export const CLIENT_BUILTIN_INSPECTION = [
+    {
+        name: 'ctx',
+        description: 'Restricted Cordis Context. Prefer ctx.get(name) with an undefined check; use inject only for hard dependencies.',
+        signatures: [
+            'ctx.get(name: string): unknown | undefined',
+            'ctx.on(name: string, listener: Function): () => void',
+            'ctx.provide(name: string, value: unknown): () => void',
+            'ctx.effect(callback: Function, label?: string): () => void',
+        ],
+    },
+    {
+        name: 'React',
+        description: 'React runtime exposed without JSX transformation.',
+        signatures: ['React.createElement(type, props, ...children): ReactElement', 'React.useState(initial)', 'React.useEffect(effect, deps)'],
+    },
+    {
+        name: 'host',
+        description: 'Package-private JSON RPC from Client to this Package\'s Host half.',
+        signatures: ['host.call(method: string, args?: JsonValue): Promise<JsonValue>'],
+    },
+    {
+        name: 'styles',
+        description: 'Package-owned stylesheet insertion cleaned up with the Client run.',
+        signatures: ['styles.insert(css: string): () => void'],
+    },
+    {
+        name: 'console',
+        description: 'Package-tagged browser logging.',
+        signatures: ['console.log(...values): void', 'console.error(...values): void'],
+    },
+];
+/**
+ * Construct the first-party Client provider registrations.
+ * @param ctx - Client context used for live Service-backed queries.
+ * @returns registrations for static catalogs and live Client capabilities.
+ */
+export function clientInspectProviders(ctx) {
+    return [
+        registration('Service', 'Progressive Client Service discovery: directory, exact service member signatures, exact member documentation and type names, then an exact type declaration.', 'listService', input => inspectClientService(input), SERVICE_INPUT, SERVICE_OUTPUT),
+        registration('Event', 'Progressive Client Event discovery: compact listener directory, then one exact event contract.', 'listEvents', input => queryEventApi(readExact(input, 'event')), EVENT_INPUT, EVENT_OUTPUT),
+        registration('Builtin', 'Plain-JavaScript symbols available to a dynamic Client half.', 'listBuiltins', () => ({
+            builtins: [...CLIENT_BUILTIN_INSPECTION],
+            referencedTypes: [],
+        })),
+        {
+            manifest: {
+                id: 'Slots',
+                description: 'Progressive live Slot inspection: one topology level per query plus one exact Slot contract.',
+                methods: [{
+                        name: 'listSubTree',
+                        description: 'Return live roots and their immediate children. Query root with a returned child name to descend. With root, also return the selected Slot\'s full contract and occupants.',
+                        inputSchema: SUBTREE_INPUT,
+                        outputSchema: SUBTREE_OUTPUT,
+                    }],
+            },
+            query(method, input) {
+                if (method !== 'listSubTree')
+                    throw new Error(`unknown Slots inspect method "${method}"`);
+                const slots = ctx.get('slots');
+                if (slots === undefined)
+                    throw new Error('Client Slots service is not running');
+                const root = typeof input === 'object' && input !== null && !Array.isArray(input)
+                    && typeof input.root === 'string' ? input.root : undefined;
+                const trees = slots.snapshot(root);
+                const selected = trees[0];
+                return Promise.resolve({
+                    ...root === undefined ? {} : { requestedRoot: { name: root, available: trees.length > 0 } },
+                    trees: trees.map(compactSlotTree),
+                    ...root === undefined || selected === undefined ? {} : { selected: inspectLiveSlot(selected) },
+                    referencedTypes: [],
+                });
+            },
+        },
+        registration('Theme', 'Current theme token names and light/dark override requirements.', 'listTokens', () => {
+            const theme = ctx.get('theme');
+            if (theme === undefined)
+                throw new Error('Client Theme service is not running');
+            return { tokens: theme.exportInspectTokens(), referencedTypes: [] };
+        }),
+    ];
+}
+/* jscpd:ignore-start */
+function registration(id, description, method, query, inputSchema = EMPTY_INPUT, outputSchema = ANY_OUTPUT) {
+    return {
+        manifest: {
+            id,
+            description,
+            methods: [{
+                    name: method,
+                    description,
+                    inputSchema,
+                    outputSchema,
+                }],
+        },
+        async query(requested, input) {
+            if (requested !== method)
+                throw new Error(`unknown ${id} inspect method "${requested}"`);
+            return await query(input);
+        },
+    };
+}
+function inspectClientService(input) {
+  const key = readExact(input, 'service')
+  const member = readExact(input, 'member')
+  const type = readExact(input, 'type')
+  if ((member !== undefined && key === undefined) || (type !== undefined && (key === undefined || member === undefined))) {
+    return { mode: 'invalid', note: 'Query a service first, then use an exact returned member signature and type name.' }
+  }
+  if (key === undefined) return queryServiceApi()
+  const entry = SERVICE_API.find(row => row.key === key)
+  if (entry === undefined) return { mode: 'missing', note: 'No catalogued Service with that key. Omit all selectors to list Service keys.' }
+  const methods = member === undefined ? entry.methods : entry.methods.filter(row => row.signature === member)
+  if (member !== undefined && methods.length === 0) return { mode: 'missing', note: 'No member with that signature. Query this service without member or type to list exact signatures.' }
+  const original = queryServiceApi(key, [{ ...entry, methods }])
+  if (member === undefined) return {
+    mode: 'service',
+    service: { ...original.service, methods: methods.map(row => ({ signature: row.signature })) },
+  }
+  if (type === undefined) return {
+    mode: 'service', service: original.service,
+    typeNames: [...new Set(original.referencedTypes.map(row => row.name))],
+  }
+  const referencedTypes = original.referencedTypes.filter(row => row.name === type)
+  if (referencedTypes.length === 0) return { mode: 'missing', note: 'No referenced type with that name. Query this service and member without type to list exact type names.' }
+  return { mode: 'service', service: original.service, referencedTypes }
+}
+
+function exactInput(field, description) {
+    return { type: 'object', properties: { [field]: { type: 'string', description } }, additionalProperties: false };
+}
+function readExact(input, field) {
+    if (input === undefined || input === null || Array.isArray(input) || typeof input !== 'object')
+        return undefined;
+    const value = input[field];
+    return typeof value === 'string' ? value : undefined;
+}
+const SLOT_CATALOG = new Map(CLIENT_SLOT_API.map(entry => [entry.key, entry]));
+const GUARDED_SLOT_KEYS = new Map([
+    ['tool.view.cordis', {
+            description: 'fixed by the dynamic Client Guard',
+            values: [{
+                    value: 'self',
+                    description: 'The only accepted key. The Guard binds it to this Package\'s pluginId and packageId.',
+                }],
+        }],
+]);
+function compactSlotTree(node) {
+  return {
+    name: node.name,
+    kind: node.kind,
+    scope: node.scope,
+    children: node.children.map(child => ({
+      name: child.name,
+      kind: child.kind,
+      scope: child.scope,
+      childCount: child.children.length,
+    })),
+  }
+}
+function inspectLiveSlot(node) {
+    const catalog = SLOT_CATALOG.get(node.name);
+    return {
+        name: node.name,
+        kind: node.kind,
+        scope: node.scope,
+        ...node.declaredBy === undefined ? {} : { declaredBy: node.declaredBy },
+        occupants: node.occupants.map(occupant => ({ ...occupant })),
+        ...catalog === undefined ? {} : { catalog: inspectSlotCatalog(catalog) },
+    };
+}
+function inspectSlotCatalog(entry) {
+    const guardedKeys = GUARDED_SLOT_KEYS.get(entry.key);
+    return {
+        description: entry.doc,
+        registration: entry.registerOptions.map(option => ({
+            name: option.name,
+            type: option.type,
+            required: option.requirement === 'required',
+            description: option.doc,
+        })),
+        ownerProps: [...entry.ownerProps],
+        ownerPropsReferences: [...entry.ownerPropsReferences],
+        standardProps: [...entry.standardProps],
+        keyDomain: guardedKeys?.description ?? entry.keyDomain,
+        ...guardedKeys === undefined ? {} : { allowedKeys: guardedKeys.values.map(value => ({ ...value })) },
+        hookContext: entry.hookContext,
+        slotInject: entry.slotInject,
+        replaceRisk: entry.replaceRisk,
+    };
+}
+//# sourceMappingURL=providers.js.map

@@ -1,0 +1,20 @@
+{
+  "extends": "./tsconfig.continuous-presentation.json",
+  "include": [
+    "../apps/desktop/renderer/src/*.d.ts",
+    "../packages/editor/src/**/*.d.ts",
+    "../packages/editor/src/client/document-recipient-view.tsx",
+    "../packages/editor/src/recipient/index.tsx",
+    "./document-recipient-browser.spec.ts",
+    "./recipient-offline-browser.spec.ts",
+    "./recipient-offline-lifecycle.spec.ts",
+    "./recipient-ownership-browser.spec.ts",
+    "../packages/editor/test/recipient-ownership.test.ts",
+    "../packages/editor/test/recipient-offline.test.ts",
+    "../packages/editor/test/document-recipient-server.test.ts",
+    "../packages/editor/test/live-text.test.ts",
+    "../packages/editor/test/live-blocks.test.ts",
+    "../packages/editor/test/document-block-conversion.test.ts",
+    "../packages/editor/test/recipient-recovery.test.ts"
+  ]
+}

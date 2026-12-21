@@ -1,0 +1,5 @@
+# Harness subprocess provider
+
+Source: deepseek-ai/deepseek-harness, commit b2e3b2a0125854567a4a5fcba75782e42fe84901, packages/subprocess/subprocess-local.
+
+Upstream package identities are preserved. The terminal primitive additionally exposes node-pty resize(cols, rows) and a term spawn option, defaulting to the original dumb value. Rove's visible xterm uses these display operations. A Linux correction follows successful final SIGKILL with systemctl --user --no-block stop for that exact owned scope. Killing the launcher before scope attachment can otherwise leave an empty scope marked active indefinitely. The original manager-observed quiescence and error handling still determine completion; no process-tree fallback or successful-timeout shortcut is added. The importer changes source, emitted implementation and declarations together. All other allocation, identity, managed-range, disposal and host-exit mechanics remain the original implementation. See ../harness-import.json and scripts/import-harness.mjs.

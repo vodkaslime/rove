@@ -1,0 +1,24 @@
+{
+  "name": "@rove/plugin-tools",
+  "version": "0.1.0-alpha.10-dev.40",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "bin": {
+    "rove-plugin": "./cli.mjs"
+  },
+  "exports": {
+    "./client": "./client.mjs",
+    "./typert": "./typert.mjs",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "*.mjs"
+  ],
+  "dependencies": {
+    "@rove/harness-plugin-build": "workspace:*",
+    "@deepseek-ai/dsh-typert-generator": "workspace:*"
+  }
+}

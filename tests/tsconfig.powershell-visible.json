@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.powershell-agent.json",
+  "include": [
+    "../apps/desktop/renderer/src/vite-env.d.ts",
+    "./powershell-visible-desktop.spec.ts",
+    "./powershell-visible-managed.spec.ts",
+    "./powershell-visible-packaged.spec.ts"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.continuous-presentation.json",
+  "include": [
+    "../apps/desktop/renderer/src/*.d.ts",
+    "../packages/editor/src/**/*.d.ts",
+    "../packages/editor/test/single-markdown-import.test.ts",
+    "./single-markdown-import-desktop.spec.ts",
+    "./markdown-collection-desktop.spec.ts",
+    "./document-portability-desktop.spec.ts",
+    "./markdown-export-desktop.spec.ts",
+    "./import-web-images-desktop.spec.ts"
+  ]
+}

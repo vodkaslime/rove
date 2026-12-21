@@ -1,0 +1,25 @@
+{
+  "name": "@rove/cli-workspace",
+  "version": "0.1.0-alpha.10-dev.40",
+  "private": true,
+  "type": "module",
+  "description": "Original Harness Session and Workspace providers for the interactive Rove CLI.",
+  "exports": {
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "config"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./config/workspace.cordis.patch.yml"
+    }
+  },
+  "dependencies": {
+    "@deepseek-ai/dsh-client-connection": "workspace:*",
+    "@deepseek-ai/dsh-typert-registry": "workspace:*",
+    "@deepseek-ai/dsh-workspace": "workspace:*",
+    "@deepseek-ai/dsh-client-file-upload": "workspace:*",
+    "@deepseek-ai/dsh-api-session-controller": "workspace:*"
+  }
+}

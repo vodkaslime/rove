@@ -1,0 +1,4 @@
+.message { min-width: 0; overflow-wrap: anywhere; }
+.message details { margin-top: 4px; }
+.message summary { width: fit-content; cursor: pointer; color: var(--dsw-alias-label-secondary); }
+.message pre { margin: 6px 0 0; max-height: 112px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }

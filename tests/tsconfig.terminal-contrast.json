@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.powershell-agent.json",
+  "include": [
+    "../apps/desktop/renderer/src/vite-env.d.ts",
+    "./terminal-contrast-desktop.spec.ts",
+    "./terminal-contrast-managed.spec.ts",
+    "./terminal-contrast-packaged.spec.ts",
+    "./terminal-preferences-desktop.spec.ts",
+    "./terminal-preferences-managed.spec.ts"
+  ]
+}

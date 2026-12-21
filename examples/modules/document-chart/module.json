@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 2,
+  "name": "document-chart",
+  "version": "0.1.0",
+  "description": "Editable local charts inside structured documents, with a saved text fallback.",
+  "entry": "index.js",
+  "clientEntry": "client.js",
+  "scope": "global",
+  "source": "local",
+  "capabilities": []
+}

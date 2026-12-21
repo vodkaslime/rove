@@ -1,0 +1,9 @@
+# Replace the command and arguments with your ACP agent's stdio invocation.
+# A missing executable is reported when a delegation starts.
+- insert:
+    - id: subagent-acp
+      name: '@deepseek-ai/dsh-subagent-acp'
+      config:
+        command: your-acp-agent
+        args: [--stdio]
+        permission: reject

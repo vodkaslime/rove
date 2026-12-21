@@ -1,0 +1,376 @@
+diff --git a/dist/index.cjs b/dist/index.cjs
+index a16387f46d565aa3716de5650757b6d593683207..73d3af9d5b462a614d04cc5d4e3c720661dd8360 100644
+--- a/dist/index.cjs
++++ b/dist/index.cjs
+@@ -8180,8 +8180,10 @@ class EditorView {
+         // change the doc or selection.
+         if (domChange && !this.state.doc.eq(state$1.doc) || !this.state.selection.eq(state$1.selection))
+             domChange = null;
+-        // When the phrases change, redraw the editor
+-        if (state$1.facet(state.EditorState.phrases) != this.state.facet(state.EditorState.phrases))
++        // Incremental localization is explicit: custom extensions must refresh
++        // their own phrase-dependent UI. Preserve the upstream default redraw.
++        if (state$1.facet(state.EditorState.phrases) != this.state.facet(state.EditorState.phrases) &&
++            !(state$1.facet(EditorView.incrementalPhrases) && this.state.facet(EditorView.incrementalPhrases)))
+             return this.setState(state$1);
+         update = ViewUpdate.create(this, state$1, transactions);
+         update.flags |= focusFlag;
+@@ -8338,7 +8340,7 @@ class EditorView {
+         this.measureScheduled = 0; // Prevent requestMeasure calls from scheduling another animation frame
+         if (flush)
+             this.observer.forceFlush();
+-        let updated = null;
++        let updated = null, retainedScrollTarget = null;
+         let scroll = this.viewState.scrollParent, scrollOffset = this.viewState.getScrollOffset();
+         let { scrollAnchorPos, scrollAnchorHeight, scaleY: scrollScale } = this.viewState;
+         if (Math.abs(scrollOffset - this.viewState.scrollOffset) > 1)
+@@ -8412,11 +8414,20 @@ class EditorView {
+                 if (!update.viewportChanged && this.measureRequests.length == 0) {
+                     if (this.viewState.editorHeight) {
+                         if (this.viewState.scrollTarget) {
++                            // Revealing a target can change heading/widget heights as well
++                            // as wrapped-line gaps. Finish this measurement using the explicit
++                            // source target, rather than anchoring an intermediate layout.
++                            retainedScrollTarget = this.viewState.scrollTarget;
+                             this.docView.scrollIntoView(this.viewState.scrollTarget);
+                             this.viewState.scrollTarget = null;
+                             scrollAnchorHeight = -1;
+                             continue;
+                         }
++                        else if (retainedScrollTarget && changed) {
++                            this.docView.scrollIntoView(retainedScrollTarget);
++                            scrollAnchorHeight = -1;
++                            continue;
++                        }
+                         else {
+                             let newAnchorHeight = scrollAnchorPos < 0 ? this.viewState.heightMap.height :
+                                 this.viewState.lineBlockAt(scrollAnchorPos).top;
+@@ -9049,6 +9060,8 @@ when those are bound to keys or buttons. See the
+ [`readOnly`](https://codemirror.net/6/docs/ref/#state.EditorState.readOnly) facet for that.)
+ */
+ EditorView.editable = editable;
++/** Opt in to updating phrase-dependent UI without replacing the view. */
++EditorView.incrementalPhrases = state.Facet.define({ combine: values => values.length ? values[0] : false });
+ /**
+ Allows you to influence the way mouse selection happens. The
+ functions in this facet will be called for a `mousedown` event
+@@ -10149,14 +10162,16 @@ function specialCharPlugin() {
+                         });
+                     }
+                     return this.decorationCache[code] ||
+-                        (this.decorationCache[code] = Decoration.replace({ widget: new SpecialCharWidget(conf, code) }));
++                        (this.decorationCache[code] = Decoration.replace({ widget: new SpecialCharWidget(conf, code, view.state.facet(state.EditorState.phrases)) }));
+                 },
+                 boundary: conf.replaceTabs ? undefined : /[^]/
+             });
+         }
+         update(update) {
+             let conf = update.state.facet(specialCharConfig);
+-            if (update.startState.facet(specialCharConfig) != conf) {
++            if (update.startState.facet(specialCharConfig) != conf ||
++                update.startState.facet(state.EditorState.phrases) != update.state.facet(state.EditorState.phrases)) {
++                this.decorationCache = Object.create(null);
+                 this.decorator = this.makeDecorator(conf);
+                 this.decorations = this.decorator.createDeco(update.view);
+             }
+@@ -10179,15 +10194,16 @@ function placeholder$1(code) {
+     return String.fromCharCode(9216 + code);
+ }
+ class SpecialCharWidget extends WidgetType {
+-    constructor(options, code) {
++    constructor(options, code, phrases) {
+         super();
+         this.options = options;
+         this.code = code;
++        this.phrases = phrases;
+     }
+-    eq(other) { return other.code == this.code; }
++    eq(other) { return other.code == this.code && other.options == this.options && other.phrases == this.phrases; }
+     toDOM(view) {
+         let ph = placeholder$1(this.code);
+-        let desc = view.state.phrase("Control character") + " " + (Names[this.code] || "0x" + this.code.toString(16));
++        let desc = view.state.phrase("Control character") + " " + (Names[this.code] ? view.state.phrase(Names[this.code]) : "0x" + this.code.toString(16));
+         let custom = this.options.render && this.options.render(this.code, desc, ph);
+         if (custom)
+             return custom;
+@@ -10783,8 +10799,10 @@ const tooltipPlugin = ViewPlugin.fromClass(class {
+     }
+     maybeMeasure() {
+         if (this.manager.tooltips.length) {
+-            if (this.view.inView)
+-                this.view.requestMeasure(this.measureReq);
++            // Scroll observers run before the view measures its new visibility.
++            // Schedule active tooltips even when that previous value is false,
++            // so leaving or reentering a viewport cannot retain stale placement.
++            this.view.requestMeasure(this.measureReq);
+             if (this.inView != this.view.inView) {
+                 this.inView = this.view.inView;
+                 if (!this.inView)
+@@ -11479,6 +11497,13 @@ const openDialogEffect = state.StateEffect.define();
+ const closeDialogEffect = state.StateEffect.define();
+ function createDialog(view, config, result) {
+     let content = config.content ? config.content(view, () => done(null)) : null;
++    let generated = !content, label = document.createTextNode(""), submit;
++    function updateLabels() {
++        let text = typeof config.label == "function" ? config.label(view) : config.label || "";
++        label.nodeValue = text + (config.input ? ": " : "");
++        if (submit)
++            submit.textContent = typeof config.submitLabel == "function" ? config.submitLabel(view) : config.submitLabel || "OK";
++    }
+     if (!content) {
+         content = elt("form");
+         if (config.input) {
+@@ -11487,13 +11512,14 @@ function createDialog(view, config, result) {
+                 input.classList.add("cm-textfield");
+             if (!input.name)
+                 input.name = "input";
+-            content.appendChild(elt("label", (config.label || "") + ": ", input));
++            content.appendChild(elt("label", label, input));
+         }
+         else {
+-            content.appendChild(document.createTextNode(config.label || ""));
++            content.appendChild(label);
+         }
+         content.appendChild(document.createTextNode(" "));
+-        content.appendChild(elt("button", { class: "cm-button", type: "submit" }, config.submitLabel || "OK"));
++        submit = content.appendChild(elt("button", { class: "cm-button", type: "submit" }));
++        updateLabels();
+     }
+     let forms = content.nodeName == "FORM" ? [content] : content.querySelectorAll("form");
+     for (let i = 0; i < forms.length; i++) {
+@@ -11532,6 +11558,12 @@ function createDialog(view, config, result) {
+     return {
+         dom: panel,
+         top: config.top,
++        update: update => {
++            if (update.startState.facet(state.EditorState.phrases) != update.state.facet(state.EditorState.phrases)) {
++                panel.querySelector(".cm-dialog-close").setAttribute("aria-label", view.state.phrase("close"));
++                if (generated) updateLabels();
++            }
++        },
+         mount: () => {
+             if (focus) {
+                 if ("select" in focus)
+diff --git a/dist/index.d.cts b/dist/index.d.cts
+index c78b7e7c8baca229f146d0ac343bb6ec5f1ca21d..a491d1d266a324909cff046ec9720b11842cd4ee 100644
+--- a/dist/index.d.cts
++++ b/dist/index.d.cts
+@@ -1282,6 +1282,12 @@ declare class EditorView {
+     */
+     static editable: Facet<boolean, boolean>;
+     /**
++    Opt in to phrase updates without replacing the view. Custom extensions
++    must refresh their phrase-dependent DOM in response to updates. Defaults
++    to false, preserving the upstream full-redraw behavior.
++    */
++    static incrementalPhrases: Facet<boolean, boolean>;
++    /**
+     Allows you to influence the way mouse selection happens. The
+     functions in this facet will be called for a `mousedown` event
+     on the editor, and can return an object that overrides the way a
+@@ -2235,7 +2241,7 @@ type DialogConfig = {
+     When `content` isn't given, this provides the text shown in the
+     dialog.
+     */
+-    label?: string;
++    label?: string | ((view: EditorView) => string);
+     /**
+     The attributes for an input element shown next to the label. If
+     not given, no input element is added.
+@@ -2247,7 +2253,7 @@ type DialogConfig = {
+     The label for the button that submits the form. Defaults to
+     `"OK"`.
+     */
+-    submitLabel?: string;
++    submitLabel?: string | ((view: EditorView) => string);
+     /**
+     Extra classes to add to the panel.
+     */
+diff --git a/dist/index.d.ts b/dist/index.d.ts
+index c78b7e7c8baca229f146d0ac343bb6ec5f1ca21d..a491d1d266a324909cff046ec9720b11842cd4ee 100644
+--- a/dist/index.d.ts
++++ b/dist/index.d.ts
+@@ -1282,6 +1282,12 @@ declare class EditorView {
+     */
+     static editable: Facet<boolean, boolean>;
+     /**
++    Opt in to phrase updates without replacing the view. Custom extensions
++    must refresh their phrase-dependent DOM in response to updates. Defaults
++    to false, preserving the upstream full-redraw behavior.
++    */
++    static incrementalPhrases: Facet<boolean, boolean>;
++    /**
+     Allows you to influence the way mouse selection happens. The
+     functions in this facet will be called for a `mousedown` event
+     on the editor, and can return an object that overrides the way a
+@@ -2235,7 +2241,7 @@ type DialogConfig = {
+     When `content` isn't given, this provides the text shown in the
+     dialog.
+     */
+-    label?: string;
++    label?: string | ((view: EditorView) => string);
+     /**
+     The attributes for an input element shown next to the label. If
+     not given, no input element is added.
+@@ -2247,7 +2253,7 @@ type DialogConfig = {
+     The label for the button that submits the form. Defaults to
+     `"OK"`.
+     */
+-    submitLabel?: string;
++    submitLabel?: string | ((view: EditorView) => string);
+     /**
+     Extra classes to add to the panel.
+     */
+diff --git a/dist/index.js b/dist/index.js
+index 66dd7d59910ead8521b4f287baa4d51b0ae2632b..5dc29e10549134bf04a10e0ccb47ceff0e826769 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -8175,8 +8175,10 @@ class EditorView {
+         // change the doc or selection.
+         if (domChange && !this.state.doc.eq(state.doc) || !this.state.selection.eq(state.selection))
+             domChange = null;
+-        // When the phrases change, redraw the editor
+-        if (state.facet(EditorState.phrases) != this.state.facet(EditorState.phrases))
++        // Incremental localization is explicit: custom extensions must refresh
++        // their own phrase-dependent UI. Preserve the upstream default redraw.
++        if (state.facet(EditorState.phrases) != this.state.facet(EditorState.phrases) &&
++            !(state.facet(EditorView.incrementalPhrases) && this.state.facet(EditorView.incrementalPhrases)))
+             return this.setState(state);
+         update = ViewUpdate.create(this, state, transactions);
+         update.flags |= focusFlag;
+@@ -8333,7 +8335,7 @@ class EditorView {
+         this.measureScheduled = 0; // Prevent requestMeasure calls from scheduling another animation frame
+         if (flush)
+             this.observer.forceFlush();
+-        let updated = null;
++        let updated = null, retainedScrollTarget = null;
+         let scroll = this.viewState.scrollParent, scrollOffset = this.viewState.getScrollOffset();
+         let { scrollAnchorPos, scrollAnchorHeight, scaleY: scrollScale } = this.viewState;
+         if (Math.abs(scrollOffset - this.viewState.scrollOffset) > 1)
+@@ -8407,11 +8409,20 @@ class EditorView {
+                 if (!update.viewportChanged && this.measureRequests.length == 0) {
+                     if (this.viewState.editorHeight) {
+                         if (this.viewState.scrollTarget) {
++                            // Revealing a target can change heading/widget heights as well
++                            // as wrapped-line gaps. Finish this measurement using the explicit
++                            // source target, rather than anchoring an intermediate layout.
++                            retainedScrollTarget = this.viewState.scrollTarget;
+                             this.docView.scrollIntoView(this.viewState.scrollTarget);
+                             this.viewState.scrollTarget = null;
+                             scrollAnchorHeight = -1;
+                             continue;
+                         }
++                        else if (retainedScrollTarget && changed) {
++                            this.docView.scrollIntoView(retainedScrollTarget);
++                            scrollAnchorHeight = -1;
++                            continue;
++                        }
+                         else {
+                             let newAnchorHeight = scrollAnchorPos < 0 ? this.viewState.heightMap.height :
+                                 this.viewState.lineBlockAt(scrollAnchorPos).top;
+@@ -9044,6 +9055,8 @@ when those are bound to keys or buttons. See the
+ [`readOnly`](https://codemirror.net/6/docs/ref/#state.EditorState.readOnly) facet for that.)
+ */
+ EditorView.editable = editable;
++/** Opt in to updating phrase-dependent UI without replacing the view. */
++EditorView.incrementalPhrases = Facet.define({ combine: values => values.length ? values[0] : false });
+ /**
+ Allows you to influence the way mouse selection happens. The
+ functions in this facet will be called for a `mousedown` event
+@@ -10144,14 +10157,16 @@ function specialCharPlugin() {
+                         });
+                     }
+                     return this.decorationCache[code] ||
+-                        (this.decorationCache[code] = Decoration.replace({ widget: new SpecialCharWidget(conf, code) }));
++                        (this.decorationCache[code] = Decoration.replace({ widget: new SpecialCharWidget(conf, code, view.state.facet(EditorState.phrases)) }));
+                 },
+                 boundary: conf.replaceTabs ? undefined : /[^]/
+             });
+         }
+         update(update) {
+             let conf = update.state.facet(specialCharConfig);
+-            if (update.startState.facet(specialCharConfig) != conf) {
++            if (update.startState.facet(specialCharConfig) != conf ||
++                update.startState.facet(EditorState.phrases) != update.state.facet(EditorState.phrases)) {
++                this.decorationCache = Object.create(null);
+                 this.decorator = this.makeDecorator(conf);
+                 this.decorations = this.decorator.createDeco(update.view);
+             }
+@@ -10174,15 +10189,16 @@ function placeholder$1(code) {
+     return String.fromCharCode(9216 + code);
+ }
+ class SpecialCharWidget extends WidgetType {
+-    constructor(options, code) {
++    constructor(options, code, phrases) {
+         super();
+         this.options = options;
+         this.code = code;
++        this.phrases = phrases;
+     }
+-    eq(other) { return other.code == this.code; }
++    eq(other) { return other.code == this.code && other.options == this.options && other.phrases == this.phrases; }
+     toDOM(view) {
+         let ph = placeholder$1(this.code);
+-        let desc = view.state.phrase("Control character") + " " + (Names[this.code] || "0x" + this.code.toString(16));
++        let desc = view.state.phrase("Control character") + " " + (Names[this.code] ? view.state.phrase(Names[this.code]) : "0x" + this.code.toString(16));
+         let custom = this.options.render && this.options.render(this.code, desc, ph);
+         if (custom)
+             return custom;
+@@ -10778,8 +10794,10 @@ const tooltipPlugin = /*@__PURE__*/ViewPlugin.fromClass(class {
+     }
+     maybeMeasure() {
+         if (this.manager.tooltips.length) {
+-            if (this.view.inView)
+-                this.view.requestMeasure(this.measureReq);
++            // Scroll observers run before the view measures its new visibility.
++            // Schedule active tooltips even when that previous value is false,
++            // so leaving or reentering a viewport cannot retain stale placement.
++            this.view.requestMeasure(this.measureReq);
+             if (this.inView != this.view.inView) {
+                 this.inView = this.view.inView;
+                 if (!this.inView)
+@@ -11474,6 +11492,13 @@ const openDialogEffect = /*@__PURE__*/StateEffect.define();
+ const closeDialogEffect = /*@__PURE__*/StateEffect.define();
+ function createDialog(view, config, result) {
+     let content = config.content ? config.content(view, () => done(null)) : null;
++    let generated = !content, label = document.createTextNode(""), submit;
++    function updateLabels() {
++        let text = typeof config.label == "function" ? config.label(view) : config.label || "";
++        label.nodeValue = text + (config.input ? ": " : "");
++        if (submit)
++            submit.textContent = typeof config.submitLabel == "function" ? config.submitLabel(view) : config.submitLabel || "OK";
++    }
+     if (!content) {
+         content = elt("form");
+         if (config.input) {
+@@ -11482,13 +11507,14 @@ function createDialog(view, config, result) {
+                 input.classList.add("cm-textfield");
+             if (!input.name)
+                 input.name = "input";
+-            content.appendChild(elt("label", (config.label || "") + ": ", input));
++            content.appendChild(elt("label", label, input));
+         }
+         else {
+-            content.appendChild(document.createTextNode(config.label || ""));
++            content.appendChild(label);
+         }
+         content.appendChild(document.createTextNode(" "));
+-        content.appendChild(elt("button", { class: "cm-button", type: "submit" }, config.submitLabel || "OK"));
++        submit = content.appendChild(elt("button", { class: "cm-button", type: "submit" }));
++        updateLabels();
+     }
+     let forms = content.nodeName == "FORM" ? [content] : content.querySelectorAll("form");
+     for (let i = 0; i < forms.length; i++) {
+@@ -11527,6 +11553,12 @@ function createDialog(view, config, result) {
+     return {
+         dom: panel,
+         top: config.top,
++        update: update => {
++            if (update.startState.facet(EditorState.phrases) != update.state.facet(EditorState.phrases)) {
++                panel.querySelector(".cm-dialog-close").setAttribute("aria-label", view.state.phrase("close"));
++                if (generated) updateLabels();
++            }
++        },
+         mount: () => {
+             if (focus) {
+                 if ("select" in focus)

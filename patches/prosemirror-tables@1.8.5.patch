@@ -1,0 +1,328 @@
+diff --git a/dist/index.cjs b/dist/index.cjs
+index 6c65eb7d57e207a8cd1f2a2ae3bb99507c405cef..804e5c535e51a08b243079294d3463b10ba51bac 100644
+--- a/dist/index.cjs
++++ b/dist/index.cjs
+@@ -1,3 +1,4 @@
++const { TableCellMoveStep } = require("./table-cell-move.cjs");
+ let prosemirror_state = require("prosemirror-state");
+ let prosemirror_model = require("prosemirror-model");
+ let prosemirror_view = require("prosemirror-view");
+@@ -1553,7 +1554,6 @@ function mergeCells(state, dispatch) {
+ 	if (dispatch) {
+ 		const tr = state.tr;
+ 		const seen = {};
+-		let content = prosemirror_model.Fragment.empty;
+ 		let mergedPos;
+ 		let mergedCell;
+ 		for (let row = rect.top; row < rect.bottom; row++) for (let col = rect.left; col < rect.right; col++) {
+@@ -1565,21 +1565,50 @@ function mergeCells(state, dispatch) {
+ 				mergedPos = cellPos;
+ 				mergedCell = cell;
+ 			} else {
+-				if (!isEmpty(cell)) content = content.append(cell.content);
+ 				const mapped = tr.mapping.map(cellPos + rect.tableStart);
+-				tr.delete(mapped, mapped + cell.nodeSize);
++				if (rect.bottom - rect.top === 1 && !isEmpty(cell)) {
++					// Keep existing text in place when joining adjacent cells. Copying
++					// it makes undo remove later edits from another participant.
++					tr.join(mapped);
++				} else if (!isEmpty(cell)) {
++					const removal = new prosemirror_transform.Transform(tr.doc).delete(mapped, mapped + cell.nodeSize).steps[0];
++					if (removal.from !== mapped || removal.to !== mapped + cell.nodeSize)
++						throw new RangeError("The cell removal changed its boundary.");
++					const target = mergedPos + rect.tableStart;
++					tr.step(new TableCellMoveStep(mapped, mapped + cell.nodeSize, target + tr.doc.nodeAt(target).nodeSize - 1, removal.slice));
++				} else tr.delete(mapped, mapped + cell.nodeSize);
+ 			}
+ 		}
+ 		if (mergedPos == null || mergedCell == null) return true;
++		if (isEmpty(mergedCell)) {
++			const position = mergedPos + rect.tableStart;
++			if (tr.doc.nodeAt(position).childCount > 1)
++				tr.delete(position + 1, position + 1 + mergedCell.content.size);
++		}
++		// Native canonical files use a hard break for each cell paragraph
++		// boundary. Replace both structural tokens in one original step so
++		// concurrent input stays on its side of the boundary through undo.
++		const position = mergedPos + rect.tableStart;
++		const paragraph = state.schema.nodes.tableParagraph, hardBreak = state.schema.nodes.hardBreak;
++		const merged = tr.doc.nodeAt(position);
++		if (paragraph && hardBreak && Array.from({ length: merged.childCount }, (_, index) => merged.child(index)).every(node => node.type === paragraph)) {
++			while (tr.doc.nodeAt(position).childCount > 1) {
++				const boundary = position + 1 + tr.doc.nodeAt(position).firstChild.nodeSize;
++				tr.replaceWith(boundary - 1, boundary + 1, hardBreak.create());
++			}
++		}
++		const widths = [];
++		for (let col = rect.left; col < rect.right; col++) {
++			const position = map.map[rect.top * map.width + col];
++			const cell = rect.table.nodeAt(position);
++			widths.push(cell.attrs.colwidth?.[col - map.findCell(position).left] || 0);
++		}
+ 		tr.setNodeMarkup(mergedPos + rect.tableStart, null, {
+ 			...addColSpan(mergedCell.attrs, mergedCell.attrs.colspan, rect.right - rect.left - mergedCell.attrs.colspan),
+-			rowspan: rect.bottom - rect.top
++			rowspan: rect.bottom - rect.top,
++			colwidth: widths.some(Boolean) ? widths : null
+ 		});
+-		if (content.size > 0) {
+-			const end = mergedPos + 1 + mergedCell.content.size;
+-			const start = isEmpty(mergedCell) ? mergedPos + 1 : end;
+-			tr.replaceWith(start + rect.tableStart, end + rect.tableStart, content);
+-		}
++
+ 		tr.setSelection(new CellSelection(tr.doc.resolve(mergedPos + rect.tableStart)));
+ 		dispatch(tr);
+ 	}
+diff --git a/dist/index.js b/dist/index.js
+index 5b4ac25594ba5722409332b1e5c812f108c9bf11..257c16bcff7f716cc6c143fa5f0906d23400fc70 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -1,3 +1,4 @@
++import { TableCellMoveStep } from "./table-cell-move.js";
+ import { NodeSelection, Plugin, PluginKey, Selection, SelectionRange, TextSelection } from "prosemirror-state";
+ import { Fragment, Slice } from "prosemirror-model";
+ import { Decoration, DecorationSet } from "prosemirror-view";
+@@ -1553,7 +1554,6 @@ function mergeCells(state, dispatch) {
+ 	if (dispatch) {
+ 		const tr = state.tr;
+ 		const seen = {};
+-		let content = Fragment.empty;
+ 		let mergedPos;
+ 		let mergedCell;
+ 		for (let row = rect.top; row < rect.bottom; row++) for (let col = rect.left; col < rect.right; col++) {
+@@ -1565,21 +1565,50 @@ function mergeCells(state, dispatch) {
+ 				mergedPos = cellPos;
+ 				mergedCell = cell;
+ 			} else {
+-				if (!isEmpty(cell)) content = content.append(cell.content);
+ 				const mapped = tr.mapping.map(cellPos + rect.tableStart);
+-				tr.delete(mapped, mapped + cell.nodeSize);
++				if (rect.bottom - rect.top === 1 && !isEmpty(cell)) {
++					// Keep existing text in place when joining adjacent cells. Copying
++					// it makes undo remove later edits from another participant.
++					tr.join(mapped);
++				} else if (!isEmpty(cell)) {
++					const removal = new Transform(tr.doc).delete(mapped, mapped + cell.nodeSize).steps[0];
++					if (removal.from !== mapped || removal.to !== mapped + cell.nodeSize)
++						throw new RangeError("The cell removal changed its boundary.");
++					const target = mergedPos + rect.tableStart;
++					tr.step(new TableCellMoveStep(mapped, mapped + cell.nodeSize, target + tr.doc.nodeAt(target).nodeSize - 1, removal.slice));
++				} else tr.delete(mapped, mapped + cell.nodeSize);
+ 			}
+ 		}
+ 		if (mergedPos == null || mergedCell == null) return true;
++		if (isEmpty(mergedCell)) {
++			const position = mergedPos + rect.tableStart;
++			if (tr.doc.nodeAt(position).childCount > 1)
++				tr.delete(position + 1, position + 1 + mergedCell.content.size);
++		}
++		// Native canonical files use a hard break for each cell paragraph
++		// boundary. Replace both structural tokens in one original step so
++		// concurrent input stays on its side of the boundary through undo.
++		const position = mergedPos + rect.tableStart;
++		const paragraph = state.schema.nodes.tableParagraph, hardBreak = state.schema.nodes.hardBreak;
++		const merged = tr.doc.nodeAt(position);
++		if (paragraph && hardBreak && Array.from({ length: merged.childCount }, (_, index) => merged.child(index)).every(node => node.type === paragraph)) {
++			while (tr.doc.nodeAt(position).childCount > 1) {
++				const boundary = position + 1 + tr.doc.nodeAt(position).firstChild.nodeSize;
++				tr.replaceWith(boundary - 1, boundary + 1, hardBreak.create());
++			}
++		}
++		const widths = [];
++		for (let col = rect.left; col < rect.right; col++) {
++			const position = map.map[rect.top * map.width + col];
++			const cell = rect.table.nodeAt(position);
++			widths.push(cell.attrs.colwidth?.[col - map.findCell(position).left] || 0);
++		}
+ 		tr.setNodeMarkup(mergedPos + rect.tableStart, null, {
+ 			...addColSpan(mergedCell.attrs, mergedCell.attrs.colspan, rect.right - rect.left - mergedCell.attrs.colspan),
+-			rowspan: rect.bottom - rect.top
++			rowspan: rect.bottom - rect.top,
++			colwidth: widths.some(Boolean) ? widths : null
+ 		});
+-		if (content.size > 0) {
+-			const end = mergedPos + 1 + mergedCell.content.size;
+-			const start = isEmpty(mergedCell) ? mergedPos + 1 : end;
+-			tr.replaceWith(start + rect.tableStart, end + rect.tableStart, content);
+-		}
++
+ 		tr.setSelection(new CellSelection(tr.doc.resolve(mergedPos + rect.tableStart)));
+ 		dispatch(tr);
+ 	}
+diff --git a/dist/table-cell-move.cjs b/dist/table-cell-move.cjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..7e466bdeb13c55664f95ce2c2e9cc242930bd9e2
+--- /dev/null
++++ b/dist/table-cell-move.cjs
+@@ -0,0 +1,82 @@
++const { Fragment, Slice } = require("prosemirror-model");
++const { Step, StepMap, StepResult } = require("prosemirror-transform");
++// A cell merge moves existing paragraphs. Keep their positions identifiable for
++// the maintained history/collab plugins instead of recording copied text.
++class CellMoveMap extends StepMap {
++  constructor(ranges, contentFrom, contentTo, target, inverted = false) {
++    super(ranges, inverted);
++    this.contentFrom = contentFrom; this.contentTo = contentTo; this.target = target;
++  }
++  moved(pos, assoc) {
++    return (pos > this.contentFrom || pos === this.contentFrom && assoc > 0) &&
++      (pos < this.contentTo || pos === this.contentTo && assoc < 0);
++  }
++  map(pos, assoc = 1) {
++    return this.moved(pos, assoc) ? this.target + pos - this.contentFrom : super.map(pos, assoc);
++  }
++  mapResult(pos, assoc = 1) {
++    return this.moved(pos, assoc) ? StepMap.empty.mapResult(this.target + pos - this.contentFrom) : super.mapResult(pos, assoc);
++  }
++  invert() {
++    return new CellMoveMap(this.ranges, this.target, this.target + this.contentTo - this.contentFrom, this.contentFrom, !this.inverted);
++  }
++}
++
++function coordinates(from, to, at, replaceTo) {
++  return [from, to, at, replaceTo].every(value => Number.isSafeInteger(value) && value >= 0) &&
++    from < to && at <= replaceTo && (replaceTo <= from || at >= to);
++}
++function isCell(node) { return node && ['cell', 'header_cell'].includes(node.type.spec.tableRole); }
++
++class TableCellMoveStep extends Step {
++  constructor(from, to, at, filler = Slice.empty, cell = null, replaceTo = at + (cell ? filler.size : 0)) {
++    super(); this.from = from; this.to = to; this.at = at; this.filler = filler; this.cell = cell; this.replaceTo = replaceTo;
++  }
++  get removedSize() { return this.to - this.from; }
++  get replacementSize() { return this.cell ? 0 : this.filler.size; }
++  get insertedSize() { return this.removedSize + (this.cell ? 2 : -2); }
++  get target() { return this.at + (this.from < this.at ? this.replacementSize - this.removedSize : 0); }
++  get source() { return this.from + (this.at < this.from ? this.insertedSize - (this.replaceTo - this.at) : 0); }
++  apply(doc) {
++    if (!coordinates(this.from, this.to, this.at, this.replaceTo)) return StepResult.fail('Invalid table content move.');
++    try {
++      const fragment = doc.slice(this.from + (this.cell ? 0 : 1), this.to - (this.cell ? 0 : 1));
++      const source = this.cell ? null : doc.nodeAt(this.from);
++      if (fragment.openStart || fragment.openEnd || !fragment.size ||
++          (!this.cell && (!isCell(source) || source.nodeSize !== this.removedSize)) ||
++          (this.cell && (!isCell(this.cell) || !doc.slice(this.at, this.replaceTo).eq(this.filler))))
++        return StepResult.fail('The table content move no longer matches its cells.');
++      const content = this.cell ? Fragment.from(this.cell.copy(fragment.content)) : fragment.content;
++      const removed = doc.replace(this.from, this.to, this.cell ? Slice.empty : this.filler);
++      const result = removed.replace(this.target, this.target + this.replaceTo - this.at, new Slice(content, 0, 0));
++      result.check(); return StepResult.ok(result);
++    } catch (error) { return StepResult.fail(String(error)); }
++  }
++  getMap() {
++    const changes = [[this.from, this.removedSize, this.replacementSize], [this.at, this.replaceTo - this.at, this.insertedSize]].sort((a, b) => a[0] - b[0]);
++    return new CellMoveMap(changes.flat(), this.from + (this.cell ? 0 : 1), this.to - (this.cell ? 0 : 1), this.target + (this.cell ? 1 : 0));
++  }
++  invert(doc) {
++    return new TableCellMoveStep(this.target, this.target + this.insertedSize, this.source, this.filler,
++      this.cell ? null : doc.nodeAt(this.from).copy(Fragment.empty), this.source + this.replacementSize);
++  }
++  map(mapping) {
++    const from = mapping.mapResult(this.from, 1), to = mapping.mapResult(this.to, -1);
++    const at = mapping.mapResult(this.at, 1), replaceTo = this.at === this.replaceTo ? at : mapping.mapResult(this.replaceTo, -1);
++    if (from.deletedAcross && to.deletedAcross || at.deletedAcross || !coordinates(from.pos, to.pos, at.pos, replaceTo.pos)) return null;
++    return new TableCellMoveStep(from.pos, to.pos, at.pos, this.filler, this.cell, replaceTo.pos);
++  }
++  toJSON() {
++    return { stepType: 'roveTableCellMove', from: this.from, to: this.to, at: this.at, replaceTo: this.replaceTo,
++      filler: this.filler.toJSON(), cell: this.cell && this.cell.toJSON() };
++  }
++  static fromJSON(schema, json) {
++    if (!coordinates(json.from, json.to, json.at, json.replaceTo)) throw new RangeError('Invalid table content move.');
++    const cell = json.cell ? schema.nodeFromJSON(json.cell) : null;
++    if (cell && (!isCell(cell) || cell.content.size)) throw new RangeError('Invalid table cell wrapper.');
++    return new TableCellMoveStep(json.from, json.to, json.at, Slice.fromJSON(schema, json.filler), cell, json.replaceTo);
++  }
++}
++Step.jsonID('roveTableCellMove', TableCellMoveStep);
++
++exports.TableCellMoveStep = TableCellMoveStep;
+diff --git a/dist/table-cell-move.js b/dist/table-cell-move.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..a160f687e7638e29b46ec129dc6e5048cb7c2e42
+--- /dev/null
++++ b/dist/table-cell-move.js
+@@ -0,0 +1,82 @@
++import { Fragment, Slice } from "prosemirror-model";
++import { Step, StepMap, StepResult } from "prosemirror-transform";
++// A cell merge moves existing paragraphs. Keep their positions identifiable for
++// the maintained history/collab plugins instead of recording copied text.
++class CellMoveMap extends StepMap {
++  constructor(ranges, contentFrom, contentTo, target, inverted = false) {
++    super(ranges, inverted);
++    this.contentFrom = contentFrom; this.contentTo = contentTo; this.target = target;
++  }
++  moved(pos, assoc) {
++    return (pos > this.contentFrom || pos === this.contentFrom && assoc > 0) &&
++      (pos < this.contentTo || pos === this.contentTo && assoc < 0);
++  }
++  map(pos, assoc = 1) {
++    return this.moved(pos, assoc) ? this.target + pos - this.contentFrom : super.map(pos, assoc);
++  }
++  mapResult(pos, assoc = 1) {
++    return this.moved(pos, assoc) ? StepMap.empty.mapResult(this.target + pos - this.contentFrom) : super.mapResult(pos, assoc);
++  }
++  invert() {
++    return new CellMoveMap(this.ranges, this.target, this.target + this.contentTo - this.contentFrom, this.contentFrom, !this.inverted);
++  }
++}
++
++function coordinates(from, to, at, replaceTo) {
++  return [from, to, at, replaceTo].every(value => Number.isSafeInteger(value) && value >= 0) &&
++    from < to && at <= replaceTo && (replaceTo <= from || at >= to);
++}
++function isCell(node) { return node && ['cell', 'header_cell'].includes(node.type.spec.tableRole); }
++
++class TableCellMoveStep extends Step {
++  constructor(from, to, at, filler = Slice.empty, cell = null, replaceTo = at + (cell ? filler.size : 0)) {
++    super(); this.from = from; this.to = to; this.at = at; this.filler = filler; this.cell = cell; this.replaceTo = replaceTo;
++  }
++  get removedSize() { return this.to - this.from; }
++  get replacementSize() { return this.cell ? 0 : this.filler.size; }
++  get insertedSize() { return this.removedSize + (this.cell ? 2 : -2); }
++  get target() { return this.at + (this.from < this.at ? this.replacementSize - this.removedSize : 0); }
++  get source() { return this.from + (this.at < this.from ? this.insertedSize - (this.replaceTo - this.at) : 0); }
++  apply(doc) {
++    if (!coordinates(this.from, this.to, this.at, this.replaceTo)) return StepResult.fail('Invalid table content move.');
++    try {
++      const fragment = doc.slice(this.from + (this.cell ? 0 : 1), this.to - (this.cell ? 0 : 1));
++      const source = this.cell ? null : doc.nodeAt(this.from);
++      if (fragment.openStart || fragment.openEnd || !fragment.size ||
++          (!this.cell && (!isCell(source) || source.nodeSize !== this.removedSize)) ||
++          (this.cell && (!isCell(this.cell) || !doc.slice(this.at, this.replaceTo).eq(this.filler))))
++        return StepResult.fail('The table content move no longer matches its cells.');
++      const content = this.cell ? Fragment.from(this.cell.copy(fragment.content)) : fragment.content;
++      const removed = doc.replace(this.from, this.to, this.cell ? Slice.empty : this.filler);
++      const result = removed.replace(this.target, this.target + this.replaceTo - this.at, new Slice(content, 0, 0));
++      result.check(); return StepResult.ok(result);
++    } catch (error) { return StepResult.fail(String(error)); }
++  }
++  getMap() {
++    const changes = [[this.from, this.removedSize, this.replacementSize], [this.at, this.replaceTo - this.at, this.insertedSize]].sort((a, b) => a[0] - b[0]);
++    return new CellMoveMap(changes.flat(), this.from + (this.cell ? 0 : 1), this.to - (this.cell ? 0 : 1), this.target + (this.cell ? 1 : 0));
++  }
++  invert(doc) {
++    return new TableCellMoveStep(this.target, this.target + this.insertedSize, this.source, this.filler,
++      this.cell ? null : doc.nodeAt(this.from).copy(Fragment.empty), this.source + this.replacementSize);
++  }
++  map(mapping) {
++    const from = mapping.mapResult(this.from, 1), to = mapping.mapResult(this.to, -1);
++    const at = mapping.mapResult(this.at, 1), replaceTo = this.at === this.replaceTo ? at : mapping.mapResult(this.replaceTo, -1);
++    if (from.deletedAcross && to.deletedAcross || at.deletedAcross || !coordinates(from.pos, to.pos, at.pos, replaceTo.pos)) return null;
++    return new TableCellMoveStep(from.pos, to.pos, at.pos, this.filler, this.cell, replaceTo.pos);
++  }
++  toJSON() {
++    return { stepType: 'roveTableCellMove', from: this.from, to: this.to, at: this.at, replaceTo: this.replaceTo,
++      filler: this.filler.toJSON(), cell: this.cell && this.cell.toJSON() };
++  }
++  static fromJSON(schema, json) {
++    if (!coordinates(json.from, json.to, json.at, json.replaceTo)) throw new RangeError('Invalid table content move.');
++    const cell = json.cell ? schema.nodeFromJSON(json.cell) : null;
++    if (cell && (!isCell(cell) || cell.content.size)) throw new RangeError('Invalid table cell wrapper.');
++    return new TableCellMoveStep(json.from, json.to, json.at, Slice.fromJSON(schema, json.filler), cell, json.replaceTo);
++  }
++}
++Step.jsonID('roveTableCellMove', TableCellMoveStep);
++
++export { TableCellMoveStep };

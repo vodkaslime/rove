@@ -1,0 +1,71 @@
+# Cross-workspace runtime ownership
+
+**Status:** In progress. Runtime and native terminal ownership pass source and independently installed Linux checks through original Workspace navigation. Native folder/recent-project navigation and actual GNOME chooser interaction now pass shared source/installed journeys; affected source/installed composition regressions also pass. Shared application persistence and native startup migration are implemented separately in [Application data](86-application-data.md). The full scope remains in [Product completion](09-product-completion.md).
+
+## Runtime behavior
+
+The original Workspace registry and Session controller create and reopen Sessions in distinct directories within one Host. `WorkspaceService.rootDir` reads the initiating Agent's recorded Session directory through Harness's existing initiator context. Calls without an initiator use the immutable launch directory. Selecting another conversation never changes a background Agent's recorded directory.
+
+The existing module service stores a repository for each directory. Each repository retains its own files, drafts, installation transactions, disabled state, serial operation queue and original Harness definition/run identities. Same-name modules in separate projects can run concurrently. Operations capture their repository and initiating Agent before waiting in the queue. A saved module retains its original Agent owner after selection changes. A stopped owner leaves its saved source available; it does not transfer a live definition to another Agent.
+
+Installed source-package registration belongs to its original Cordis owner. Its source is available in existing and subsequently accessed project repositories, while each project gets an independent activation and disabled state. Removing the registration stops and undefines its runs across those repositories through the original runner. Module files and drafts remain inspectable at their existing `.rove` paths.
+
+Dynamic module controls validate the exact Harness definition owner before applying project actions. Run, save, stop and remove use that Agent's existing initiator context. Successful activation records enabled state in the definition's project even if another conversation is selected. Registry shutdown drains all repositories and preserves asynchronous failure for file operations after disposal.
+
+Native display logs use the original live Session header's directory. Canonical history still belongs to the configured original persistence provider. Native cold-session lists expose its original cross-directory summaries rather than filtering everything to the launch directory. Reopening an ordinary Session uses its stored directory; original child ownership restrictions still apply.
+
+Opening an ordinary conversation restores its project's initial inventory once through the existing module repository. Later conversations in that project retain existing definitions and do not wait on ongoing module mutations. The first scan restores known templates and keeps other saved source available under the existing activation policy; the explicit rescan remains available. This also opens modules in a second project first visited after application restart.
+
+## Native terminal and layout ownership
+
+The native terminal plugin retains surfaces and unsaved layout memory per workspace directory through its existing Cordis owner. Original Workspace navigation changes the visible project's presentation without closing other projects' PTYs. Conversation changes within one directory retain the same terminal presentation. Explicit terminal close affects its exact process, while terminal-plugin disposal closes every project's retained shells.
+
+Terminal creation, layout reads and layout saves capture an explicit directory before crossing the native transport. A save finishing after navigation updates its original project's memory without replacing newer unsaved geometry. The original Settings namespace still owns shared revision conflicts and explicit replacement. Native IPC validates an explicit directory as absolute; omitted directories use the initiating Session. No additional navigation controller is introduced.
+
+`terminal.listSessions(directory?)` discovers the initiating Session's project by default; agentless calls use the launch directory. `terminal.sessionInfo(id)` and existing explicit-ID operations retain the exact terminal identity across selection changes. `TerminalInfo.workspaceRoot` records ownership separately from initial, restored, observed or reported working directories. Historical captures without this optional field remain readable.
+
+Output and directory history use version 2 of their existing original storage domains, retaining version 1 compatibility. Each record carries its workspace and tab identity with a fixed-length path-safe filename. Legacy tab-only records are copied into the launch project's ownership before deletion. Interrupted copies/deletions can be retried, preserving an existing scoped record. Startup migration completes before periodic writes; pruning checks each project's own saved layout and preserves records while that layout is invalid. See [Output restoration](75-terminal-output-restoration.md) for the storage behavior. Shared application storage migration and canonical native selection are described in [Application data](86-application-data.md).
+
+## Shared Host callbacks and views
+
+Harness's dynamic Host runner still mounts cooperative plugins under its original shared group. A direct Client Remote call remains a human operation with no fabricated Agent initiator. Dependency activation and global event callbacks also need not inherit a plugin author's initiator. No per-project runner, evaluator, lifecycle controller or implicit Agent propagation is introduced.
+
+`moduleViews.publish(view, directory?)` accepts an explicit absolute workspace directory. Without it, a Fiber's first publication uses the calling workspace and later publications retain that directory. An agentless first publication uses the launch directory. Plugins that publish after Client activation or from shared callbacks must supply their intended directory. Plugins publishing in several directories must specify it on each call. The original Fiber owns every published entry and retracts only entries it still owns.
+
+`moduleViews.remove(name, directory?)` removes from the explicit directory or the publisher's remembered directory. `moduleViews.list(directory?)` reads one project's current views. The `module/views` event carries that project's complete view set and directory. The native desktop reads the selected Session's directory before forwarding cards, so a background project's event cannot replace the selected project's cards. Generated API descriptions and the Workspace preset explain this contract.
+
+The directory parameter is presentation ownership, not a permission mechanism. Original file and shell providers continue to resolve operation policies from the supplied Session. Their deliberate writable temporary directories remain unchanged.
+
+## Runtime ownership checkpoint
+
+`packages/runtime/test/workspace-modules.test.ts` creates actual original Workspace/Session pairs. It covers same-name modules, one project's held queue while the other progresses, selection during queued work, independent run identities, drafts and source files, foreign-owner refusal, retained views, per-project display logs, package registration before the second repository exists, package cleanup across both projects and restart restoration. Direct calls pass through the original Connection/Gateway and Host runner; a handler confirms that the Client call remains agentless while publishing into an explicit directory. File-tool and subprocess checks use both Session directories, including refusal to write a sibling project outside Harness's writable temporary areas.
+
+The final runtime runs pass 86 tests: 52 covering the five ownership scenarios, modules, drafts, package export, dynamic plugins, permissions, terminal context, Remotes and child Agents; and 34 covering installation recovery and Sessions. Regression checks preserve asynchronous post-disposal failures and child-authored source delivery. The DynamicModules service declares the original Agent registry dependency required by its initiator calls.
+
+The desktop production build, desktop and CLI typechecks, generated API check, 4,946 Harness import checks and seven shell integration checks pass. All 32 desktop service tests and eight source Electron scenarios pass, covering module management, conversation recovery/switching, original Workspace navigation and native workspace switching/recovery. Module workspace and dark source-review screenshots were reviewed. This is regression qualification for the current desktop behavior; it does not establish seamless cross-workspace navigation. Logs and source hashes are recorded in `.artifacts/workspace-ownership/checkpoint.json`.
+
+At that checkpoint, the prepared runtime remained the prior qualified stateful Client build, with seed integrity SHA-256 `b1f24faf5fbac8f0dead013036ce3805184fe778bb044261f987f3ef5e659ef2`. No package preparation, installed Electron qualification, public release or real-model evaluation was performed for that runtime-only change.
+
+## Native terminal qualification
+
+The real-PTY runtime scenario creates two original Workspace/Session pairs, verifies scoped discovery and immutable ownership, restores a shell into a directory outside its owning project, switches selection while an explicit-directory allocation is pending, and operates original IDs after selection changes. Historical capture parsing retains both new ownership metadata and older records without it. The existing Session queue regression proves that opening another conversation does not wait on a held module mutation.
+
+Native history scenarios use the original storage and Settings providers. They cover same tab IDs in two projects, separate output and working directories, project-specific pruning, malformed-layout retention, version-1 adoption, interrupted copies/deletions, domain closure after failure, and preservation of an already-published scoped value on retry. Host history pruning now uses the same maintained layout parser as the Client, including invalid node kinds, tab arrays and view payloads.
+
+The ordinary navigation plugin uses the original Workspace registry, Session service and Workspace UI controller. Its Electron scenario crosses actual directories within one Host, retains shell variables, exact terminal IDs, unsaved splits, independent draft text and same-name module views, and checks the original shared Settings conflict flow. It delays a real layout-save response across navigation and verifies the original project's saved state on return. After application restart, it reopens the second project, restores saved terminal output and modules, and continues the canonical conversation.
+
+Checks pass 64 runtime tests, 35 desktop service tests, 18 CLI tests, the desktop build, desktop/CLI typechecks and generated API inspection. Sixteen distinct source Electron scenarios cover project navigation, layouts, directory/output restoration, all four stateful Client providers, module management, conversation recovery and terminal lifecycle. The delayed-save and shared-parser changes pass their final focused source runs. Eight independently installed Electron scenarios also pass: the four Client providers, module management, directory/output restoration and complete cross-directory navigation/restart. The final source and installed screenshots were reviewed.
+
+The fresh 224-package runtime passes offline preparation and executable startup checks. All 5,332 packed files and 224 source-declared package manifests match the final source/build, including the shared layout parser. The desktop now declares its existing `react-resizable-panels` version directly for native parsing; the lockfile change only adds that existing dependency to its importer. All 4,946 Harness source/artifact files and seven shell integration files pass their unchanged gates. The qualified runtime is promoted to `.desktop-build/runtime`, retaining the preceding runtime at `.desktop-build/runtime-core-services-qualified`. Its seed integrity SHA-256 is `6e3fb36344f053fc43963fdceef6ecfe2f27ef55f9a8a0f1d4680e3d7d26353c`. Evidence, earlier failures and source hashes are recorded in `.artifacts/workspace-terminals/checkpoint.json`.
+
+This checkpoint includes no full repository suite, new upstream compilation, public release or real-provider evaluation. It does not establish native directory-picker navigation, shared canonical persistence, arbitrary generated-plugin workspace awareness or full product completion.
+
+## Application data groundwork
+
+[Application data and native Workspace integration](86-application-data.md) adds explicit `dataHome` configuration and source verification of shared original providers across launch directories. Its canonical history importer targets private staging providers and retains original format and lease authority. Default desktop storage still uses the launch project until complete data migration and original native navigation are qualified together.
+
+## Remaining integration
+
+[Application data](86-application-data.md) implements stable desktop persistence through the original providers and retained-source migration. [Native navigation](38-workspace-switching.md) now routes healthy folder/recent-project actions through the original Workspace controller while explicit legacy import and startup recovery retain Host restart. The shared native navigation scenarios and actual GNOME chooser interaction pass in source and independently installed Linux runtimes; affected composition regressions also pass and the combined runtime is the prepared default.
+
+The native checkpoint covers recent-project selection and rapid preflight supersession. Broader reviewed Client module flows and delayed dependency activation across desktop project changes remain qualification work. Runtime Remote ownership checks do not imply that every generated plugin scopes its own global contributions to a workspace. Changed-source reconciliation and the full product goal remain open.

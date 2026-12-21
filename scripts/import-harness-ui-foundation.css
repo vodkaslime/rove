@@ -1,0 +1,160 @@
+/* Rove semantic foundation. Shared by the workbench and native management document.
+   ThemePresenter inline overrides retain precedence over these defaults. */
+html body {
+  --dsw-alias-bg-base: #fafaf8;
+  --dsw-alias-bg-layer-1: #f1f1ee;
+  --dsw-alias-bg-layer-2: #e5e6e0;
+  --dsw-alias-bg-layer-3: #ffffff;
+  --dsw-alias-bg-module-platform: #ecece8;
+  --dsw-alias-label-primary: #242620;
+  --dsw-alias-label-primary-inverted: #ffffff;
+  --dsw-alias-label-primary-foreground: #ffffff;
+  --dsw-alias-label-secondary: #575b51;
+  --dsw-alias-label-tertiary: #62665c;
+  --dsw-alias-label-caption: #62665c;
+  --dsw-alias-label-dimmed: #62665c;
+  --dsw-alias-border-l1: #dddfd6;
+  --dsw-alias-border-l2: #858b7b;
+  --dsw-alias-border-l3: #858b7b;
+  --dsw-alias-border-l4: #858b7b;
+  --dsw-alias-brand-primary: #52650e;
+  --dsw-alias-brand-text: #52650e;
+  --dsw-alias-interactive-bg-hover: #e7e9df;
+  --dsw-alias-interactive-bg-active: #dadfce;
+  --dsw-alias-button-primary-fill: #52650e;
+  --dsw-alias-button-primary-hover: #40520a;
+  --dsw-alias-button-info-fill: #52650e;
+  --dsw-alias-button-info-hover: #40520a;
+  --dsw-alias-state-business-primary: #52650e;
+  --dsw-alias-state-business-tertiary: #e9efda;
+  --dsw-specific-sidebar-fill: #f1f1ee;
+  --dsw-specific-input-major: #fafaf8;
+  --dsw-specific-menu: #ffffff;
+  --dsw-alias-state-success-primary: #2b7048;
+  --dsw-alias-state-error-primary: #b43f43;
+  --dsw-alias-state-warn-label: #8c5c23;
+  --dsw-alias-state-warn-primary: #9a6425;
+  --dsw-alias-state-warn-secondary: #c19c68;
+  --dsw-alias-state-warn-tertiary: #f6eddf;
+  --dsw-specific-sidebar-nav-item-active: #e0e5d6;
+  --dsw-specific-sidebar-nav-item-hover: #e8ebdf;
+  --dsw-alias-bg-mask-1: #080a0b80;
+  --dsw-mask-blur: none;
+  --rove-accent-soft: #e9efda;
+  --rove-focus: #6b7163;
+  --rove-selection: #dce6bc;
+  --rove-elevation: 0 8px 24px #11140e16, 0 2px 6px #11140e0c;
+  --rove-font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', 'Noto Sans CJK SC', sans-serif;
+  --rove-font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  --rove-radius: 4px;
+  --rove-radius-overlay: 6px;
+  --rove-terminal-selection: var(--rove-selection);
+  /* xterm's canvas color parser requires an opaque resolved color. */
+  --rove-terminal-selection-inactive: var(--dsw-alias-interactive-bg-active);
+  --rove-control-edge: var(--dsw-alias-border-l2);
+  font-family: var(--rove-font-ui);
+  font-size: 13px;
+  line-height: 1.5;
+  color-scheme: light;
+}
+html body[data-ds-dark-theme] {
+  --dsw-alias-bg-base: #0d0f10;
+  --dsw-alias-bg-layer-1: #141718;
+  --dsw-alias-bg-layer-2: #222728;
+  --dsw-alias-bg-layer-3: #1b1f20;
+  --dsw-alias-bg-module-platform: #181c1d;
+  --dsw-alias-label-primary: #e7ebe8;
+  --dsw-alias-label-primary-inverted: #151b08;
+  --dsw-alias-label-primary-foreground: #151b08;
+  --dsw-alias-label-secondary: #a5afa9;
+  --dsw-alias-label-tertiary: #97a19b;
+  --dsw-alias-label-caption: #97a19b;
+  --dsw-alias-label-dimmed: #97a19b;
+  --dsw-alias-border-l1: #2a3030;
+  --dsw-alias-border-l2: #68766d;
+  --dsw-alias-border-l3: #748178;
+  --dsw-alias-border-l4: #748178;
+  --dsw-alias-brand-primary: #d7f064;
+  --dsw-alias-brand-text: #d7f064;
+  --dsw-alias-interactive-bg-hover: #272e2c;
+  --dsw-alias-interactive-bg-active: #343e37;
+  --dsw-alias-button-primary-fill: #d7f064;
+  --dsw-alias-button-primary-hover: #e5fa8e;
+  --dsw-alias-button-info-fill: #d7f064;
+  --dsw-alias-button-info-hover: #e5fa8e;
+  --dsw-alias-state-business-primary: #d7f064;
+  --dsw-alias-state-business-tertiary: #29321c;
+  --dsw-specific-sidebar-fill: #141718;
+  --dsw-specific-input-major: #181c1d;
+  --dsw-specific-menu: #1b1f20;
+  --dsw-alias-state-success-primary: #88c5a2;
+  --dsw-alias-state-error-primary: #f19b96;
+  --dsw-alias-state-warn-label: #dfbd84;
+  --dsw-alias-state-warn-primary: #dfbd84;
+  --dsw-alias-state-warn-secondary: #8f784f;
+  --dsw-alias-state-warn-tertiary: #342e22;
+  --dsw-specific-sidebar-nav-item-active: #29312b;
+  --dsw-specific-sidebar-nav-item-hover: #202724;
+  --rove-accent-soft: #29321c;
+  --rove-focus: #a0aea3;
+  --rove-selection: #3c4b35;
+  --rove-elevation: 0 8px 24px #0004, 0 2px 6px #0002;
+  color-scheme: dark;
+}
+
+
+/* Shared tokens only: user modules and preview documents own their geometry. */
+html body {
+  --dsw-alias-state-success-label: var(--dsw-alias-state-success-primary);
+  --dsw-alias-state-success-tertiary: color-mix(in srgb, var(--dsw-alias-state-success-primary) 12%, var(--dsw-alias-bg-base));
+  --dsw-alias-state-error-label: var(--dsw-alias-state-error-primary);
+  --dsw-alias-state-error-tertiary: color-mix(in srgb, var(--dsw-alias-state-error-primary) 12%, var(--dsw-alias-bg-base));
+}
+
+/* Complete the original conversation, tool, file-viewer and overlay roles. */
+html body {
+  --dsw-alias-button-contrast-fill: var(--dsw-alias-label-primary);
+  --dsw-alias-button-elevated-fill: var(--dsw-alias-bg-layer-2);
+  --dsw-alias-button-floating-fill: var(--dsw-specific-menu);
+  --dsw-alias-button-floating-hover: var(--dsw-alias-interactive-bg-hover);
+  --dsw-alias-button-ghost-active-border: var(--rove-focus);
+  --dsw-alias-button-ghost-active-fill: var(--dsw-alias-bg-layer-2);
+  --dsw-alias-button-ghost-active-hover: var(--dsw-alias-interactive-bg-hover);
+  --dsw-alias-button-primary-dimmed: var(--dsw-alias-bg-layer-2);
+  --dsw-alias-button-tool-bar-fill: var(--dsw-alias-bg-layer-2);
+  --dsw-alias-button-tool-bar-hover: var(--dsw-alias-interactive-bg-hover);
+  --dsw-alias-button-tool-bar-fill-invisible: var(--dsw-alias-bg-layer-1);
+  --dsw-specific-bubble: var(--dsw-alias-bg-layer-2);
+  --dsw-specific-bubble-highlight: var(--rove-accent-soft);
+  --dsw-specific-selector: var(--dsw-alias-bg-layer-1);
+  --dsw-specific-tip: var(--dsw-specific-menu);
+  --dsw-specific-login-input: var(--dsw-alias-bg-base);
+  --dsw-specific-sidebar-nav-item-active-accent: var(--rove-accent-soft);
+  --dsw-elevation-prominent: var(--rove-elevation);
+}
+
+html body {
+  --dsw-font-family: var(--rove-font-ui);
+  --dsw-alias-bg-multi-select: var(--rove-accent-soft);
+  --dsw-alias-bg-overlay: var(--dsw-alias-bg-layer-2);
+  --dsw-alias-bg-mask-drop: color-mix(in srgb, var(--dsw-alias-bg-base) 90%, transparent);
+  --dsw-alias-border-l2-darkmode-thin: var(--dsw-alias-border-l1);
+  --dsw-alias-brand-primary-invert: var(--dsw-alias-label-primary-foreground);
+  --dsw-alias-interactive-bg-hover-accent: var(--rove-accent-soft);
+  --dsw-alias-interactive-bg-hover-solid: var(--dsw-alias-interactive-bg-hover);
+  --dsw-alias-label-primary-bluish: var(--dsw-alias-label-primary);
+  --dsw-alias-label-primary-dimmed: var(--dsw-alias-label-secondary);
+  --dsw-alias-link: var(--dsw-alias-brand-text);
+  --dsw-alias-markdown-citation: var(--dsw-alias-bg-layer-2);
+  --dsw-alias-markdown-code-block-banner: var(--dsw-alias-bg-layer-1);
+  --dsw-alias-markdown-code-block: var(--dsw-alias-bg-base);
+  --dsw-alias-markdown-code-segment-selected: var(--dsw-alias-bg-layer-3);
+  --dsw-alias-markdown-code-segment-unselected: var(--dsw-alias-bg-layer-1);
+  --dsw-alias-markdown-inline-code: var(--dsw-alias-bg-layer-2);
+  --dsw-alias-markdown-placeholder: var(--dsw-alias-bg-layer-1);
+  --dsw-alias-markdown-tag: var(--dsw-alias-bg-layer-2);
+  --dsw-alias-scrollbar-bg-l1: var(--dsw-alias-border-l2);
+  --dsw-alias-scrollbar-bg-l2: var(--dsw-alias-border-l2);
+  --dsw-alias-scrollbar-hover-l1: var(--dsw-alias-border-l3);
+  --dsw-alias-scrollbar-hover-l2: var(--dsw-alias-border-l3);
+}

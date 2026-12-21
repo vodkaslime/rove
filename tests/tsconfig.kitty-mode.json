@@ -1,0 +1,5 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "noEmit": true, "allowJs": true, "jsx": "react-jsx", "lib": ["ES2023", "DOM", "DOM.Iterable"] },
+  "include": ["./kitty-mode-desktop.spec.ts", "../apps/desktop/renderer/src/vite-env.d.ts"]
+}

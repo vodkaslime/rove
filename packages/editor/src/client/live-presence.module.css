@@ -1,0 +1,12 @@
+.people { display: grid; gap: 8px; margin-block: 16px; font-size: 12px; }
+.people input { width: 100%; min-width: 0; box-sizing: border-box; }
+.help { color: var(--dsw-alias-label-secondary); margin: 0 0 8px; line-height: 1.5; }
+.people ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.people li { display: flex; gap: 8px; align-items: baseline; min-width: 0; }
+.dot { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+.person { display: grid; gap: 3px; overflow-wrap: anywhere; }
+.person small { font-size: 11px; color: var(--dsw-alias-label-secondary); }
+:global(.rove-live-selection) { background: color-mix(in srgb, var(--rove-live-color) 20%, transparent); }
+:global(.rove-live-caret) { position: relative; display: inline; border-inline-start: 2px solid var(--rove-live-color); margin-inline-start: -1px; margin-inline-end: -1px; pointer-events: none; user-select: none; }
+:global(.rove-live-name) { position: absolute; inset-inline-start: -2px; bottom: 100%; padding: 2px 5px; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--rove-live-color); color: #101415; font: 500 10px/1.4 system-ui, sans-serif; border-radius: 3px 3px 3px 0; }
+:global(.rove-live-name)::before { content: attr(data-name); }

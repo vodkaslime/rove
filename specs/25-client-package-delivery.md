@@ -1,0 +1,33 @@
+# Client package delivery
+
+## User workflow
+
+Desktop developers can explicitly select a YAML or JSON Cordis entry list with `ROVE_PLUGIN_CONFIG`. Relative configuration paths resolve from the workspace; package references inside the file resolve from the file's own directory and Node dependency tree. The original Include reads and mounts those real Host entries. Rove does not automatically execute a configuration found in a workspace.
+
+The [Focus timer example](../examples/plugin-packages/README.md) loads two separate packages, shares the app's original UI primitives, and places an interactive timer beside the terminal. Relative file entries and installed bare-package entries both participate in the original Client graph. Settings lists the actual Host Loader entries, so a relative file entry is displayed under its configured path rather than an invented npm identity.
+
+Client startup displays a loading state. Package import, activation, and missing-service failures display their package and underlying diagnostics. Retry uses the shell's own page reload operation while its navigation guard remains in place. It retries resource or transport failures against the existing Host; edits to configuration and built artifacts require an app restart. Missing Client files and external dependency cycles fail Host composition with the original actionable errors.
+
+## Original module system and carrier
+
+The importer preserves upstream `dsh` package metadata and package identities. Generated package manifests join the source/artifact hash ledger. The Host composes the original `ClientModuleRegistry` over its actual Loader tree, including the original no-op Host entries for the renderer, settings base, and Client runner. It supplies `bootInjections(graph())` and `fetchBundle(request)` unchanged.
+
+The Electron shell carries `/plugins/` resources using `rove-plugin://app` and the existing Harness Node Host framed pipes. No listening server is opened. The original registry supplies exact revisioned bundles, source maps, content types, immutable bytes, GET/HEAD behavior, and unknown-resource/method refusal. The custom scheme does not carry application RPC, expose a filesystem, or introduce plugin evaluation. The page keeps its existing file origin and validated preload operations. Its script policy admits only the application plugin origin in addition to its existing sources.
+
+The Client executes the original boot injection facade, creates the original ClientModuleSystem with the real graph, and mounts graph entries through Cordis Loader. The application composes the services needed to establish its root and then mounts the remaining graph entries, waits for activation, and reports unresolved services. Concurrent imports settle before failed startup disposes the context. External dependency ordering, shared combo requests, lazy factory materialization, and dependency resolution remain upstream behavior.
+
+The original Web `seed.ts`, `platform.ts`, and loader status labels are imported with original package identities and recorded hashes. The seed now includes the full original UI primitive and docking libraries as well as React, Cordis, stores, and Slots. This shares package exports without adding an import API to temporary plugin source. Dockable plugin views are now integrated in [Workspace layouts](31-workspace-layouts.md).
+
+Rove still owns its root, retained-conversation adapters, and selected settings composition. Connection's original Client factory uses the existing native transport override. The original LocaleRuntime remains English-only. These two application-specific Client compositions are loaded from built-in artifacts; no unused HTTP authentication service or placeholder Host locale service is mounted. The graph-delivered original API Remotes assembly mounts its original generated descriptors. Installed packages can contribute additional Host namespaces and Client descriptors through the original Typert Loader and Gateway; see [Plugin Remotes and discovery](27-plugin-remotes-and-discovery.md). A descriptor alone does not provide its Host capability.
+
+## Verification and remaining work
+
+`packages/runtime/test/client-modules.test.ts` loads actual packages by bare name from an external configuration's Node tree, checks dependency ordering, serves real bundles over Fetch, checks HEAD and refusals, proves served bytes remain immutable across disk changes, exercises the original rebuild revision operation, and removes a package through its owning Include tree. Missing artifacts and cyclic external dependencies are activation failures.
+
+`tests/client-packages-desktop.spec.ts` launches real Electron with the local two-package example. It exercises the timer, native resource carrier, inventory, page reload, and disabled-state restart. It also checks a missing dependency, unavailable service, and transient bootstrap read failure followed by Retry. Existing plugin/settings scenarios cover dynamic Client execution on the new graph composition. Screenshots live at `.artifacts/rove-client-packages.png` and `.artifacts/rove-client-package-error.png`.
+
+Milestone validation passed on Linux: `pnpm typecheck`, `pnpm build`, `pnpm test` with 85 runtime and four desktop configuration tests, all 25 real Electron scenarios, the generated API gate, 2,860 pinned source/artifact/manifest hashes, and local documentation links. After the final startup-error text and button styling changes, desktop typechecking/build and all four package-delivery Electron scenarios passed again. The workspace and startup-error screenshots were visually reviewed. Model scenarios use local fixtures; these checks do not qualify real-model behavior or other release platforms.
+
+This completes the Client resource delivery prerequisite, with an explicit developer configuration path. Registry package installation, dependency acquisition, extension bundle layers and original journaled transactions are covered by [Managed plugin packages](26-managed-plugin-packages.md). Core bundle/profile/patch composition is covered by [Core profiles](28-core-profiles.md). Independent source-package authoring and export are covered by [Plugin authoring](29-plugin-authoring.md). Saved-module npm export is covered by [Module package export](37-module-package-export.md). Wider provider composition, drop-in upstream package compatibility, platform release checks, and real-model qualification remain in the [product completion plan](09-product-completion.md).
+
+Original Client development HMR and build watching are integrated in [Plugin development](32-plugin-development.md).

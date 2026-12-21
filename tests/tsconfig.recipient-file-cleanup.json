@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.recipient-recovery-package.json",
+  "include": [
+    "../apps/desktop/renderer/src/*.d.ts",
+    "../packages/editor/src/**/*.d.ts",
+    "../packages/editor/src/recipient/index.tsx",
+    "../packages/editor/test/recipient-file-cleanup.test.ts",
+    "./recipient-file-cleanup.spec.ts"
+  ]
+}

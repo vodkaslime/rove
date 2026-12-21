@@ -1,0 +1,17 @@
+{
+  "name": "@rove/harness-desktop-release",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Original Harness desktop release helpers used only by Rove build tooling.",
+  "exports": {
+    "./*": "./*"
+  },
+  "dependencies": {
+    "@electron/notarize": "2.5.0",
+    "app-builder-lib": "26.15.3",
+    "extract-zip": "^2.0.1",
+    "msgpackr": "2.0.4"
+  }
+}

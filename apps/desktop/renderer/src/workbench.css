@@ -1,0 +1,700 @@
+@import '../../../../vendor/harness-desktop/renderer/rove-foundation.css';
+
+/* Theme unclassed native controls; modules and Harness components own their styles. */
+@layer rove-module-controls {
+  :where(.workspace-plugin-pane :not([class])):where(button, input, select, textarea) {
+    font: inherit; font-size: 12px; line-height: 18px;
+  }
+  :where(.workspace-plugin-pane :not([class])):where(button, input:is([type="button"], [type="submit"], [type="reset"])) {
+    padding: 5px 9px; border: 0; border-radius: 4px;
+    background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary); cursor: pointer;
+  }
+  :where(.workspace-plugin-pane :not([class])):where(button, input:is([type="button"], [type="submit"], [type="reset"])):where(:hover:not(:disabled)) {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+  :where(.workspace-plugin-pane :not([class])):where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="hidden"], [type="button"], [type="submit"], [type="reset"]), select, textarea) {
+    min-width: 0; max-width: 100%; padding: 5px 8px;
+    border: 1px solid var(--dsw-alias-border-l2); border-radius: 4px;
+    background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary);
+  }
+  :where(.workspace-plugin-pane :not([class])):where(input[type="checkbox"], input[type="radio"], input[type="range"]) {
+    accent-color: var(--dsw-alias-brand-primary);
+  }
+  :where(.workspace-plugin-pane :not([class])):where(button, input, select, textarea):where(:disabled) {
+    cursor: default;
+  }
+}
+
+/* Controls share a compact geometry. Focus never adds an outside halo. */
+button, input, select, textarea { font-family: inherit; }
+button { font-weight: 500; }
+button:not(:disabled):active { filter: brightness(.94); }
+button:disabled { opacity: .45; }
+::selection { background: var(--rove-selection); color: var(--dsw-alias-label-primary); }
+input, textarea, [contenteditable="true"] { caret-color: var(--dsw-alias-label-primary); }
+input::placeholder, textarea::placeholder { color: var(--dsw-alias-label-secondary); opacity: 1; }
+.primary-action, .settings-dialog button[type="submit"], .module-review button[type="submit"] {
+  background: var(--dsw-alias-button-primary-fill); color: var(--dsw-alias-label-primary-foreground);
+}
+.primary-action:hover:not(:disabled), .settings-dialog button[type="submit"]:hover:not(:disabled) { background: var(--dsw-alias-button-primary-hover); }
+.workbench-icon { flex: 0 0 16px; vertical-align: middle; }
+.workbench-button, .topbar .config-button, .workspace-picker {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 26px; padding: 4px 7px; border: 0; border-radius: 4px;
+  background: transparent; color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 18px; font-weight: 500;
+}
+.workbench-button:hover:not(:disabled), .topbar .config-button:hover, .workspace-picker:hover {
+  background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary);
+}
+.workbench-button[aria-expanded="true"], .topbar .config-button[aria-expanded="true"] {
+  background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary);
+}
+.workbench-menu-label { display: flex; align-items: center; justify-content: space-between; gap: 28px; }
+.workbench-menu-label kbd { font: 10px/16px var(--rove-font-mono); color: var(--dsw-alias-label-secondary); }
+/* Original portaled menus, including model and permission selectors. */
+html body [role="menu"] { border-radius: 6px; background: var(--dsw-specific-menu); box-shadow: var(--rove-elevation); padding: 4px; }
+html body [role="menu"] :is([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]) {
+  min-height: 28px; padding: 4px 8px; border-radius: 3px; font-size: 12px; line-height: 20px;
+}
+html body [role="menu"] :is([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]):focus-visible {
+  background: var(--dsw-alias-interactive-bg-hover); outline: 1px solid var(--rove-focus); outline-offset: -1px;
+}
+:is(.module-create, .terminal-dialog, .settings-dialog, .module-review, .sessions-toolbar, .session-rename, .terminal-search-controls, .terminal-settings, .diagnostics-controls)
+  :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) {
+  min-height: 30px; padding: 5px 8px; border: 1px solid var(--dsw-alias-border-l2); border-radius: 4px;
+  background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); font-size: 12px; line-height: 18px;
+}
+:is(.module-create, .terminal-dialog, .settings-dialog, .module-review, .sessions-toolbar, .session-rename, .terminal-search-controls, .terminal-settings, .diagnostics-controls)
+  :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea):focus {
+  border-color: var(--rove-focus); outline: none; box-shadow: none;
+}
+:is(button, [role="tab"], summary):focus-visible { outline: 1px solid var(--rove-focus); outline-offset: -1px; }
+.primary-action:focus-visible { outline-color: var(--dsw-alias-label-primary-inverted); outline-offset: -3px; }
+.xterm-helper-textarea:focus-visible { outline: none; }
+
+/* Workbench chrome stays subordinate to its live content. */
+.work-area { container-type: inline-size; container-name: workbench; }
+.topbar { height: 40px; min-height: 40px; padding: 0 10px; gap: 10px; background: var(--dsw-alias-bg-layer-1); }
+.workspace-identity { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.workspace-identity > .workbench-menu { display: flex; min-width: 0; }
+.workspace-divider { margin: 0 4px; color: var(--dsw-alias-border-l3); font-size: 16px; font-weight: 400; }
+.workspace-picker { min-width: 0; max-width: 240px; color: var(--dsw-alias-label-primary); }
+.workspace-picker .workspace-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.workspace-layout-indicator { flex: none; color: var(--dsw-alias-label-secondary); }
+.topbar > .header-actions { flex-wrap: nowrap; gap: 3px; margin-left: auto; }
+.topbar .header-actions > [data-slot] { display: flex; align-items: center; gap: 3px; }
+.topbar .connection-control { max-width: 180px; padding: 4px 7px; font-size: 11px; background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary); }
+.settings-control button { min-width: 26px; min-height: 26px; }
+.agent-panel-separator { width: 3px; background: var(--dsw-alias-border-l1); border-inline: 1px solid var(--dsw-alias-bg-base); }
+.desktop-panels.stacked > .agent-panel-separator { width: auto; height: 3px; border-inline: 0; border-block: 1px solid var(--dsw-alias-bg-base); }
+.layout-save-status { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.terminal-tab-header { height: 32px; min-height: 32px; }
+/* Keep the whole open area of a tab bar as a drop target, not only the tab labels. */
+.terminal-tabs { flex: 1 1 auto; padding: 0; gap: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -ms-overflow-style: none; }
+.terminal-tabs::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.terminal-tab-tools { flex: 0 0 auto; }
+.terminal-tab { min-height: 31px; padding: 4px 10px; font-size: 12px; border: 0; border-right: 1px solid var(--dsw-alias-border-l1); border-bottom: 1px solid transparent; border-radius: 0; background: transparent; }
+.terminal-tab:only-child { flex-shrink: 1; min-width: 0; }
+.terminal-tab[aria-selected="true"] { border-bottom-color: var(--dsw-alias-brand-primary); background: var(--dsw-alias-bg-base); }
+.terminal-tabset:focus-within .terminal-tab[aria-selected="true"] { border-bottom-color: var(--dsw-alias-brand-primary); }
+.terminal-tab button { width: 24px; min-width: 24px; height: 24px; opacity: 1; border-radius: 3px; }
+.terminal-tab:hover button, .terminal-tab:focus-within button { opacity: 1; }
+.terminal-tab-indicator { width: 4px; height: 4px; }
+.terminal-tab-icon { width: 18px; height: 18px; flex: 0 0 18px; border-radius: 5px; color: var(--dsw-alias-label-tertiary); background: color-mix(in srgb, currentColor 10%, transparent); }
+.terminal-tab-icon .workbench-icon { width: 12px; height: 12px; }
+.terminal-tab[aria-selected="true"] .terminal-tab-icon { color: var(--dsw-alias-brand-text); background: color-mix(in srgb, var(--dsw-alias-brand-primary) 14%, transparent); }
+
+/* Editor-owned document tabs use the same flat strip as workspace tabs. Keep
+   this high-specificity bridge here because editor CSS modules are injected
+   after the renderer stylesheet in some plugin-loading paths. */
+[data-editor-toolbar] [role="tablist"] { align-self: stretch; min-height: 31px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -ms-overflow-style: none; }
+[data-editor-toolbar] [role="tablist"]::-webkit-scrollbar { display: none; width: 0; height: 0; }
+[data-editor-toolbar] [role="tablist"] > [data-selected] { min-height: 31px; border: 0; border-right: 1px solid var(--dsw-alias-border-l1); border-bottom: 1px solid transparent; border-radius: 0; background: transparent; }
+[data-editor-toolbar] [role="tablist"] > [data-selected="true"] { border-bottom-color: var(--dsw-alias-brand-primary); background: var(--dsw-alias-bg-base); }
+[data-editor-toolbar] [role="tablist"] > [data-selected] > [role="tab"] { min-height: 30px; border: 0; border-radius: 0; background: transparent; cursor: pointer; }
+
+.pane-toolbar { display: flex; flex: 0 0 auto; align-items: center; padding: 0 4px; gap: 1px; }
+.pane-toolbar > .workspace-add { margin-right: 0; }
+.pane-toolbar button { width: 24px; height: 24px; min-height: 24px; padding: 4px; margin: 0; color: var(--dsw-alias-label-secondary); background: transparent; }
+.pane-toolbar button:hover { background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary); }
+.terminal-pane { padding: 10px; }
+.terminal-divider.horizontal { width: 3px; border-inline: 1px solid var(--dsw-alias-bg-base); }
+.terminal-divider.vertical { height: 3px; border-block: 1px solid var(--dsw-alias-bg-base); }
+.terminal-process-status { min-height: 24px; padding: 0 6px; gap: 4px; font-size: 10px; }
+.terminal-process-status .workbench-button { min-height: 24px; height: 24px; padding: 3px 5px; }
+.terminal-context-actions { gap: 4px; }
+.terminal-process-status .selection-attachment { background: var(--rove-accent-soft); color: var(--dsw-alias-brand-text); padding: 3px 6px; }
+.terminal-process-status .terminal-interrupt { padding: 3px 6px; background: transparent; color: var(--dsw-alias-label-primary); }
+.terminal-commands { padding: 4px 8px; font-size: 11px; }
+.terminal-commands summary { color: var(--dsw-alias-label-secondary); }
+.terminal-context-heading button { background: transparent; color: var(--dsw-alias-label-secondary); }
+.terminal-context-heading button:hover { background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary); }
+.terminal-context-card { position: relative; border-radius: 4px; padding: 4px 8px; margin-bottom: 4px; }
+.original-conversation .terminal-context-card { border: 0; background: transparent; padding-inline: 0; }
+.terminal-context-card details { margin: 0; min-width: 0; }
+.terminal-context-summary { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; }
+.terminal-context-label { display: flex; align-items: baseline; gap: 6px; min-width: 0; overflow: hidden; }
+.terminal-context-label strong, .terminal-context-label small, .terminal-context-preview { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.terminal-context-card:has(.terminal-context-remove) .terminal-context-summary { padding-right: 48px; }
+.terminal-context-label strong { flex: 0 1 auto; }
+.terminal-context-label small { flex: 0 1 auto; color: var(--dsw-alias-label-secondary); }
+.terminal-context-preview { flex: 0 1 auto; margin-left: auto; color: var(--dsw-alias-label-secondary); }
+.terminal-context-body { position: relative; max-height: 180px; overflow: auto; padding-top: 6px; }
+.terminal-context-body pre { max-height: 112px; overflow: auto; }
+.terminal-context-remove { position: absolute; top: 3px; right: 4px; z-index: 1; padding: 3px 6px; background: transparent; color: var(--dsw-alias-label-secondary); }
+.terminal-context-remove:hover { background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary); }
+.workspace-status { min-height: 24px; padding: 0 10px; flex-wrap: nowrap; gap: 12px; background: var(--dsw-alias-bg-layer-1); font-size: 10px; }
+.workspace-location { display: flex; align-items: center; gap: 6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.workspace-location > svg { width: 13px; height: 13px; flex-basis: 13px; }
+.plugin-panel-control { width: auto; min-width: 0; margin-left: auto; }
+.plugin-panel-control div:has(> div > [data-cordis-badge]) { height: 22px; margin: 0; }
+.plugin-panel-control [data-cordis-badge] { height: 22px; min-height: 22px; padding: 2px 5px; gap: 7px; border-radius: 3px; font-size: 10px; color: var(--dsw-alias-label-secondary); }
+/* The pinned Harness panel measures a left-edge anchor; this footer opens inward. */
+.plugin-panel-control [data-cordis-panel] {
+  position: absolute; left: auto !important; right: 0; bottom: calc(100% + 8px) !important;
+  max-width: min(420px, calc(100cqw - 24px)); border-radius: 6px; box-shadow: var(--rove-elevation);
+}
+
+/* One companion surface, with the original composer and conversation state. */
+.agent-panel-content { container: agent-panel / size; }
+.agent-heading { height: 40px; flex: 0 0 40px; padding: 0 12px; gap: 10px; border-bottom: 1px solid var(--dsw-alias-border-l1); }
+.agent-heading h1 { display: flex; align-items: center; gap: 7px; min-width: 0; margin: 0; font-size: 12px; font-weight: 600; }
+.agent-heading h1 > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.agent-heading .header-actions { flex: none; }
+.agent-heading .header-actions { gap: 1px; flex-wrap: nowrap; }
+.agent-heading .workbench-button { padding: 5px; }
+.chat-pane { --dsw-alias-bg-base: var(--dsw-specific-sidebar-fill); }
+/* The Agent sidebar is narrower than Harness's full conversation surface. Keep
+   the original disclosure rows and process folding, but use a tighter local
+   rhythm so secondary context never visually outweighs the answer. */
+.chat-pane .original-conversation { --dsh-chat-flow-gap: 10px; }
+.original-conversation [data-composer-card] { border-radius: 6px; box-shadow: none; border: 1px solid var(--dsw-alias-border-l2); }
+.original-conversation [data-composer-card]:focus-within { border-color: var(--rove-focus); }
+/* Square icon controls must not inherit the text buttons' horizontal padding. */
+.original-conversation [data-composer-card] button:has(> svg:only-child) { padding: 0; }
+.original-conversation [data-composer-send] { border-radius: 5px; width: 28px; height: 28px; }
+/* Original approval takeover keeps its identity, detail scroller and decisions. */
+.original-conversation [data-approval-key] > div { border-radius: 6px; box-shadow: none; }
+.original-conversation [data-approval-key] [class$="_strip"] { padding: 7px 12px; font-size: 12px; }
+.original-conversation [data-approval-key] [data-approval-scroll] { padding: 10px 12px 0; }
+.original-conversation [data-approval-key] [class$="_actionRow"] { padding: 10px 12px; }
+.original-conversation [data-approval-key] button { min-height: 30px; height: 30px; padding: 5px 10px; border-radius: 4px; font-size: 12px; }
+.original-conversation [data-approval-key] button:focus-visible { outline: 1px solid var(--rove-focus); outline-offset: -1px; box-shadow: none; }
+.original-conversation [data-approval-key] button[class*="_primary"]:focus-visible { outline-color: var(--dsw-alias-label-primary-inverted); outline-offset: -3px; }
+.agent-status { margin: 6px 12px; padding: 5px 8px; border-radius: 4px; background: var(--rove-accent-soft); color: var(--dsw-alias-brand-text); font-size: 11px; }
+.sidebar-extension-actions { padding: 4px 12px; }
+.agent-welcome { display: none; margin-top: auto; padding: 24px 20px 16px; }
+.chat-pane:has(.original-conversation [data-phase="hero"]) .agent-welcome { display: block; }
+.agent-welcome > svg { color: var(--dsw-alias-label-secondary); margin-bottom: 8px; }
+.agent-welcome h2 { margin: 0 0 6px; font-size: 14px; font-weight: 550; letter-spacing: -.015em; }
+.agent-welcome p { margin: 0; max-width: 36ch; color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 1.65; }
+.model-onboarding { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 20px 12px; padding: 8px 0; border: 0; border-radius: 0; background: transparent; }
+.model-onboarding p { flex: 1 1 200px; margin: 0; color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 1.6; }
+.model-onboarding button { flex: none; padding: 5px 9px; color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-layer-2); }
+.chat-pane:has(.original-conversation [data-phase="hero"]) > .original-conversation { flex: 0 1 auto; min-height: 0; }
+/* Pinned Harness hero keeps its composer and workspace controls; Rove owns the introduction. */
+.original-conversation [data-phase="hero"] [class$="_headline"] { display: none; }
+/* The empty composer occupies only its content height. Its original outer
+   scrollport must let @/slash menus paint above it; draft text still has its
+   own bounded scroller. Active transcripts retain the original scrolling. */
+.chat-pane .original-conversation [data-phase="hero"] [data-conversation-scroll] { justify-content: flex-end; overflow: visible; }
+.original-conversation [data-phase="hero"] [class*="_composerHero"] { padding-bottom: 12px; }
+@container agent-panel (max-height: 480px) {
+  .chat-pane:has(.original-conversation [data-phase="hero"]) .agent-welcome { display: none; }
+  .chat-pane:has(.original-conversation [data-phase="hero"]) > .original-conversation { flex: 1; }
+  .original-conversation [data-composer-seat] { --dsh-composer-text-max-height: max(72px, calc(100cqh - 180px)); }
+}
+.background-conversation { margin: 6px 12px; padding: 7px 8px; text-align: left; font-size: 12px; background: var(--rove-accent-soft); color: var(--dsw-alias-brand-text); }
+.status-dot, .status-dot.busy { box-shadow: none; }
+
+/* Module management is a compact, searchable list with explicit form labels. */
+.modules-count { font-size: 10px; font-weight: 400; color: var(--dsw-alias-label-secondary); font-variant-numeric: tabular-nums; }
+.module-search { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; padding: 0 8px; height: 30px; border: 1px solid var(--dsw-alias-border-l2); border-radius: 4px; background: var(--dsw-specific-input-major); }
+.module-search > svg { width: 14px; height: 14px; flex-basis: 14px; color: var(--dsw-alias-label-secondary); }
+.module-search:focus-within { border-color: var(--rove-focus); }
+.module-search input { height: 28px; min-width: 0; padding: 4px 0; border: 0; border-radius: 0; background: transparent; font-size: 12px; }
+.module-search input:focus { outline: none; box-shadow: none; }
+.module-search button { padding: 3px 6px; background: transparent; color: var(--dsw-alias-label-secondary); }
+.module-create { display: grid; grid-template-columns: minmax(0, 1fr) minmax(110px, .8fr) minmax(0, 1.5fr) auto; align-items: end; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--dsw-alias-border-l1); }
+.module-create label { display: grid; gap: 4px; min-width: 0; font-size: 11px; color: var(--dsw-alias-label-secondary); }
+.module-create :is(input, select) { min-width: 0; width: 100%; }
+.module-create button { min-height: 30px; }
+.module-cards { display: flex; flex-direction: column; gap: 0; margin-top: 2px; }
+.module-card { padding: 10px 0; border: 0; border-bottom: 1px solid var(--dsw-alias-border-l1); border-radius: 0; background: transparent; }
+.module-card:last-child { border-bottom: 0; }
+.module-card header { gap: 10px; font-size: 12px; }
+.module-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.module-title svg { color: var(--dsw-alias-label-secondary); width: 14px; height: 14px; flex-basis: 14px; }
+.module-card strong { min-width: 0; overflow-wrap: anywhere; font-weight: 550; }
+.module-row-actions { display: flex; align-items: center; flex-shrink: 0; gap: 8px; }
+.module-row-actions > button { padding: 3px 7px; }
+.module-row-actions > button:hover:not(:disabled), .module-actions > button:hover:not(:disabled), .modules-empty button:hover { background: var(--dsw-alias-interactive-bg-hover); }
+.module-status { font-size: 10px; }
+.module-card p { line-height: 1.55; margin: 4px 0; color: var(--dsw-alias-label-secondary); }
+.module-card p[role="alert"] { color: var(--dsw-alias-state-error-primary); }
+.module-details { margin: 6px 0 0; font-size: 12px; }
+.module-details > summary { width: fit-content; padding: 2px 0; color: var(--dsw-alias-label-secondary); font-size: 11px; cursor: pointer; }
+.module-details > summary:hover { color: var(--dsw-alias-label-primary); }
+.module-details[open] > summary { margin-bottom: 8px; }
+.module-review-notice { padding: 7px 9px; border-radius: 4px; background: var(--rove-accent-soft); }
+.modules-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 20px 0; }
+.modules-empty > .workbench-icon { display: none; }
+.modules-empty strong { font-size: 12px; font-weight: 550; }
+.modules-empty p { max-width: 64ch; margin: 0; color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 1.6; }
+.modules-empty button { margin-top: 4px; }
+.draft-card { border-color: var(--dsw-alias-border-l2); border-radius: 4px; }
+.workspace-module-view { font-size: 12px; }
+.workspace-module-view h2 { font-size: 14px; font-weight: 550; }
+.workspace-module-view dl { font-variant-numeric: tabular-nums; }
+
+/* Native dialogs use the same control family and spacing as the workbench. */
+.settings-dialog, .module-review { padding: 20px; border-radius: 6px; background: var(--dsw-specific-menu); border-color: var(--dsw-alias-border-l2); }
+.settings-dialog::backdrop, .module-review::backdrop { background: var(--dsw-alias-bg-mask-1); }
+.settings-dialog h2, .module-review h2 { font-size: 16px; font-weight: 600; letter-spacing: -.02em; }
+.settings-dialog > header { margin-bottom: 16px; }
+.settings-dialog > header > div { min-width: 0; }
+.settings-dialog > header button { flex-shrink: 0; white-space: nowrap; padding: 4px 8px; background: transparent; color: var(--dsw-alias-label-secondary); }
+.settings-dialog > header button:hover { background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary); }
+.settings-dialog p { font-size: 12px; line-height: 1.6; }
+/* Original Settings stays slot-driven. Match its shell and control geometry
+   through the pinned presentation hooks, without replacing its components. */
+.settings-control [role="dialog"] {
+  height: min(640px, calc(100vh - 48px)); border-radius: 6px;
+  background: var(--dsw-specific-menu); box-shadow: var(--rove-elevation);
+}
+.settings-control [role="dialog"] > nav { width: 168px; min-height: 0; overflow-y: auto; padding: 16px 10px; gap: 14px; background: var(--dsw-alias-bg-layer-1); border-right: 1px solid var(--dsw-alias-border-l1); }
+.settings-control [role="dialog"] > nav > div:first-child { padding-inline: 8px; font-size: 14px; font-weight: 600; }
+.settings-control [role="dialog"] > nav button { height: 32px; padding: 6px 8px; font-size: 12px; line-height: 20px; border-radius: 4px; }
+.settings-control [role="dialog"] > div > div:first-child { height: 42px; padding: 10px 12px 4px; }
+.settings-control [role="dialog"] > div > div:first-child > button { flex-shrink: 0; }
+.settings-control [role="dialog"] :is(button:not([role="switch"]), input) { border-radius: 4px; font-size: 12px; }
+.settings-control [role="dialog"] h2 { font-size: 14px; font-weight: 600; }
+.settings-control [role="dialog"] p { font-size: 12px; }
+.settings-control [role="dialog"] :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea):focus { border-color: var(--rove-focus); outline: none; box-shadow: none; }
+.settings-control [role="dialog"] :is(button, summary):focus-visible { outline: 1px solid var(--rove-focus); outline-offset: -1px; box-shadow: none; }
+.settings-control [data-slot="settings.general.item"] :is([class$="_title"], [class$="_value"], [class$="_unit"]) { font-size: 12px; }
+.settings-control [data-slot="settings.general.item"] :is([class$="_row"], [class$="_group"]) { padding-block: 12px; border-bottom-color: var(--dsw-alias-border-l1); }
+.settings-control [data-slot="settings.general.item"] [class$="_stepper"] { height: 28px; border-radius: 4px; }
+.rove-palette-setting { padding-block: 14px 16px; border-bottom: 1px solid var(--dsw-alias-border-l1); }
+.rove-palette-setting-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.rove-palette-setting-heading > div { min-width: 0; }
+.rove-palette-setting strong { font-size: 12px; font-weight: 550; }
+.rove-palette-setting p { margin: 5px 0 0; color: var(--dsw-alias-label-secondary); line-height: 1.55; }
+.rove-palette-current { flex: none; color: var(--dsw-alias-label-secondary); font-size: 11px; }
+.rove-palette-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.rove-palette-card { position: relative; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 5px; background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); text-align: left; cursor: pointer; }
+.rove-palette-card:hover { border-color: var(--dsw-alias-border-l2); background: var(--dsw-alias-interactive-bg-hover); }
+.rove-palette-card[data-selected="true"] { border-color: var(--rove-focus); background: var(--rove-accent-soft); }
+.rove-palette-card:focus-visible { outline: 1px solid var(--rove-focus); outline-offset: -1px; }
+.rove-palette-swatch { display: grid; grid-template-columns: repeat(2, 14px); grid-template-rows: repeat(2, 14px); flex: none; overflow: hidden; width: 28px; height: 28px; border: 1px solid var(--dsw-alias-border-l2); border-radius: 4px; }
+.rove-palette-swatch i { display: block; width: 14px; height: 14px; }
+.rove-palette-card-copy { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+.rove-palette-card-copy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rove-palette-card-copy small { overflow: hidden; color: var(--dsw-alias-label-secondary); font-size: 10px; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+.rove-palette-check { flex: none; margin-left: auto; color: var(--dsw-alias-brand-text); font-size: 13px; }
+.rove-palette-error { color: var(--dsw-alias-state-error-primary); }
+.rove-palette-editor { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--dsw-alias-border-l1); }
+.rove-palette-editor-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.rove-palette-editor-heading > div { min-width: 0; }
+.rove-palette-editor-heading button { flex: none; padding: 3px 6px; background: transparent; color: var(--dsw-alias-label-secondary); }
+.rove-palette-editor-heading button:hover { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); }
+.rove-palette-editor-meta { display: grid; grid-template-columns: minmax(0, 1fr) minmax(130px, .55fr); gap: 8px; margin-top: 10px; }
+.rove-palette-editor-meta label { display: grid; gap: 4px; color: var(--dsw-alias-label-secondary); font-size: 11px; }
+.rove-palette-editor-meta input, .rove-palette-editor-meta select { min-width: 0; height: 28px; padding: 4px 7px; border: 1px solid var(--dsw-alias-border-l2); border-radius: 4px; background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); font-size: 12px; }
+.rove-palette-mode-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 10px; }
+.rove-palette-mode-grid fieldset { min-width: 0; margin: 0; padding: 8px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 4px; }
+.rove-palette-mode-grid legend { padding: 0 4px; color: var(--dsw-alias-label-secondary); font-size: 11px; }
+.rove-palette-color-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px; }
+.rove-palette-color-grid label { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; color: var(--dsw-alias-label-secondary); font-size: 10px; }
+.rove-palette-color-grid label span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rove-palette-color-grid input[type="color"] { flex: none; width: 20px; height: 18px; padding: 1px; border: 1px solid var(--dsw-alias-border-l2); border-radius: 3px; background: transparent; }
+.rove-palette-contrast { display: block; margin: 8px 0 0; color: var(--dsw-alias-state-warn-label); font-size: 10px; }
+.rove-palette-contrast.good { color: var(--dsw-alias-state-success-label); }
+.rove-palette-editor-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 10px; }
+.rove-palette-editor-actions button { min-height: 28px; padding: 4px 9px; border-radius: 4px; font-size: 11px; }
+.desktop-updates-setting { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding-block: 12px; border-bottom: 1px solid var(--dsw-alias-border-l1); }
+.desktop-updates-setting > div { flex: 1; min-width: 180px; }
+.desktop-updates-setting strong { font-size: 12px; font-weight: 500; }
+.desktop-updates-setting p { margin: 6px 0 0; color: var(--dsw-alias-label-secondary); }
+.desktop-updates-setting > button { flex: none; padding: 6px 10px; }
+.desktop-updates-setting > .error { flex-basis: 100%; color: var(--dsw-alias-state-error-primary); }
+.settings-control [role="dialog"] button[aria-haspopup="menu"] { min-height: 28px; height: 28px; padding: 4px 8px; }
+.settings-control [data-slot="settings.plugins.tab"] li:has(> button[aria-expanded]) { border-radius: 6px; transition: none; }
+.settings-control [data-slot="settings.plugins.tab"] li > button[aria-expanded] { padding: 10px 12px; }
+.settings-control [data-slot="settings.plugins.tab"] li > button[aria-expanded] [class$="_name"] { font-size: 12px; }
+.settings-control [data-slot="settings.plugins.tab"] li > button[aria-expanded] [class$="_description"] { font-size: 12px; }
+
+/* Pinned Models components retain their fields, validation and Host operations. */
+.settings-control [data-rove-models] { gap: 10px; }
+.settings-control [data-rove-models] [class$="_intro"] { font-size: 12px; line-height: 1.6; }
+.settings-control [data-rove-models] [class$="_rows"] { margin-top: 4px; gap: 0; }
+.settings-control [data-rove-models] [class$="_rows"]:empty { display: none; }
+.settings-control [data-rove-models] [class$="_rowCard"] { padding: 12px 0; border: 0; border-bottom: 1px solid var(--dsw-alias-border-l1); border-radius: 0; }
+.settings-control [data-rove-models] [class$="_rowName"] { font-size: 12px; overflow-wrap: anywhere; }
+.settings-control [data-rove-models] :is([class$="_editor"], [class$="_addCard"], [class$="_setupCard"]) { gap: 10px; padding: 12px; border-radius: 4px; }
+.settings-control [data-rove-models] :is([class$="_addCard"], [class$="_setupCard"]) [class$="_editor"] { padding: 0; }
+.settings-control [data-rove-models] [class$="_field"] { gap: 4px; }
+.settings-control [data-rove-models] [class$="_addButton"] { height: 32px; min-width: 160px; border-style: solid; border-radius: 4px; }
+.settings-control [data-rove-models] :is([class$="_primaryButton"], [class$="_secondaryButton"], [class$="_dangerButton"]) { height: 30px; padding-inline: 10px; }
+.settings-control [data-rove-models] [class$="_input"] { height: 30px; font-size: 12px; }
+.settings-control [data-rove-models] select { border-radius: 4px; }
+.settings-control [data-rove-models] :is(button, summary):focus-visible { outline: 1px solid var(--rove-focus); outline-offset: -1px; box-shadow: none; }
+
+/* Keep the original Settings sections readable in a small or zoomed window.
+   The same navigation becomes a scrollable row; content keeps its own scroll. */
+@media (max-width: 680px) {
+  .settings-control [role="dialog"] { flex-direction: column; }
+  .settings-control [role="dialog"] > nav { width: 100%; flex-direction: row; align-items: center; gap: 10px; padding: 8px 12px; border-right: 0; border-bottom: 1px solid var(--dsw-alias-border-l1); }
+  .settings-control [role="dialog"] > nav > div:first-child { flex: none; padding: 0; }
+  .settings-control [role="dialog"] > nav > div + div { flex: 1; min-width: 0; flex-direction: row; overflow-x: auto; scrollbar-width: thin; }
+  .settings-control [role="dialog"] > nav button { flex: none; }
+  .settings-control [role="dialog"] > div { min-height: 0; }
+  .rove-palette-grid, .rove-palette-mode-grid { grid-template-columns: minmax(0, 1fr); }
+  .rove-palette-editor-meta { grid-template-columns: minmax(0, 1fr); }
+}
+.module-review pre { padding: 12px; border-radius: 4px; font: 12px/1.65 var(--rove-font-mono); }
+/* Source scrolls independently; decisions and failures stay within reach. */
+.module-review.source-review[open] { display: flex; flex-direction: column; width: min(780px, calc(100vw - 32px)); max-width: calc(100vw - 32px); max-height: calc(100dvh - 32px); padding: 0; overflow: hidden; }
+.source-review.draft-review.has-current { width: min(1120px, calc(100vw - 32px)); }
+.source-review > .source-review-header { flex: none; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; padding: 16px 20px; border-bottom: 1px solid var(--dsw-alias-border-l1); }
+.source-review-header h2 { min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.source-review-header > span { color: var(--dsw-alias-label-secondary); font-size: 11px; }
+.source-review-body { min-height: 0; min-width: 0; padding: 16px 20px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.source-review-body > p { margin: 0 0 12px; color: var(--dsw-alias-label-secondary); line-height: 1.6; }
+.source-review-help { margin-bottom: 16px; font-size: 12px; }
+.source-review-help summary, .module-source-manifest summary { color: var(--dsw-alias-label-secondary); cursor: pointer; }
+.source-review-help p { line-height: 1.6; }
+.source-location { font-family: var(--rove-font-mono); }
+.source-review-footer { flex: none; padding: 12px 20px; border-top: 1px solid var(--dsw-alias-border-l1); max-height: 45dvh; overflow: auto; }
+.source-review-footer .module-actions { justify-content: flex-end; align-items: center; margin: 0; gap: 8px; }
+.source-review-footer .review-close { margin-right: auto; }
+.source-review-footer .error { margin: 0 0 12px; color: var(--dsw-alias-state-error-primary); }
+.source-review-name { display: grid; gap: 6px; max-width: 360px; margin-bottom: 12px; font-size: 12px; }
+.source-review-name input { width: 100%; min-width: 0; box-sizing: border-box; padding: 7px 9px; font: 12px var(--rove-font-mono); }
+.source-comparison > section, .module-source { min-width: 0; }
+.source-comparison h3 { margin: 0 0 12px; color: var(--dsw-alias-label-secondary); font-size: 12px; font-weight: 500; }
+.module-source h4 { margin: 0 0 6px; font: 11px var(--rove-font-mono); color: var(--dsw-alias-label-secondary); }
+.module-source section + section { margin-top: 16px; }
+.module-source pre { max-width: 100%; margin: 0; white-space: pre; overflow-wrap: normal; tab-size: 2; scrollbar-width: thin; scrollbar-color: var(--dsw-alias-border-l3) transparent; }
+.module-source-manifest { margin-top: 16px; font: 11px var(--rove-font-mono); }
+.module-source-manifest pre { margin-top: 8px; }
+@media (max-width: 760px) {
+  .source-comparison.has-current { grid-template-columns: minmax(0, 1fr); }
+  .source-review > .source-review-header, .source-review-body, .source-review-footer { padding-inline: 14px; }
+}
+.settings-dialog.connection-dialog > header { padding: 16px 20px; }
+.connection-dialog-content { padding: 0 20px 20px; }
+.model-profile-row, .model-current, .session-row { border-radius: 4px; }
+.model-profile-row.selected { border-color: var(--rove-focus); background: var(--rove-accent-soft); }
+.new-terminal-choice { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 5px; text-align: left; background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); }
+.new-terminal-choice:hover { background: var(--dsw-alias-interactive-bg-hover); }
+.new-terminal-choice > svg { color: var(--dsw-alias-brand-text); }
+.new-terminal-choice span { flex: 1; }
+.new-terminal-choice strong, .new-terminal-choice small { display: block; }
+.new-terminal-choice strong { font-size: 12px; font-weight: 550; }
+.new-terminal-choice small { margin-top: 2px; color: var(--dsw-alias-label-secondary); font-size: 11px; }
+.new-terminal-choice kbd { font: 10px var(--rove-font-mono); color: var(--dsw-alias-label-secondary); }
+.view-picker-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 18px; }
+.view-picker-heading h3 { margin: 0; font-size: 12px; font-weight: 550; }
+.terminal-dialog .view-picker-heading + input { margin-top: 10px; }
+.workspace-view-list li { padding: 10px 0; }
+.workspace-view-list li small { font: 10px/1.5 var(--rove-font-mono); }
+.workspace-view-list button { background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary); padding: 4px 8px; }
+
+@container workbench (max-width: 660px) {
+  .brand .brand-wordmark, .workspace-divider { display: none; }
+  .topbar .config-button > span:not(.module-notice):not(.agent-panel-activity) { display: none; }
+  .topbar { padding-inline: 8px; gap: 6px; }
+  .topbar .header-actions { gap: 2px; }
+  .workspace-picker { max-width: 180px; }
+  .module-notice { max-width: 65px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .module-create { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .module-create .module-description-field { grid-column: 1 / -1; }
+  .module-create button { justify-self: start; }
+}
+@container workbench (max-width: 400px) {
+  .workspace-picker { max-width: 120px; }
+  .topbar .connection-control { max-width: 80px; }
+  .workspace-status { gap: 6px; padding-inline: 8px; }
+  .module-row-actions { gap: 4px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .workbench-button, .topbar .config-button, .workspace-picker { transition: background-color 80ms ease-out, color 80ms ease-out; }
+}
+@media (forced-colors: active) {
+  .module-search:focus-within { border-color: Highlight; }
+  :is(input, textarea, select):focus-visible { outline: 1px solid Highlight; outline-offset: -1px; }
+  :is(button, [role="tab"], summary):focus-visible { outline-color: Highlight; }
+}
+
+/* Content families inherit the same vocabulary without targeting user views. */
+:is(.boot-screen, .settings-dialog, .module-review, .sessions-dialog, .modules-library) {
+  accent-color: var(--dsw-alias-brand-primary);
+  scrollbar-width: thin;
+  scrollbar-color: var(--dsw-alias-border-l3) transparent;
+}
+:is(.boot-screen, .settings-dialog, .module-review) :is(pre, code, kbd),
+:is(.session-time, .module-version, .diagnostic-heading time) { font-family: var(--rove-font-mono); }
+:is(.boot-screen, .settings-dialog, .module-review) :is(button, summary) { min-height: 24px; }
+:is(.boot-screen, .settings-dialog, .module-review) summary { padding-block: 3px; }
+:is(.module-review, .diagnostics-panel, .connection-dialog) pre { background: var(--dsw-alias-bg-base); }
+.module-review-notice { color: var(--dsw-alias-label-primary); }
+.terminal-search-controls button[aria-pressed="true"] {
+  outline: 1px solid var(--rove-focus); outline-offset: -1px;
+  color: var(--dsw-alias-brand-text); background: var(--rove-accent-soft);
+}
+/* Approval remains an attention state, separate from the brand signal. */
+.agent-panel-activity { outline: 1px solid var(--dsw-alias-state-warn-label); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.app-shell, .boot-screen, .settings-control) :is(button, input, progress) { transition: none; animation: none; }
+}
+@media (max-height: 640px) {
+  .settings-dialog, .module-review { max-height: calc(100dvh - 24px); }
+  .agent-welcome { padding-top: 12px; }
+}
+
+.agent-status { background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-secondary); }
+.agent-status[data-state="attention"] { background: var(--dsw-alias-state-warn-tertiary); color: var(--dsw-alias-state-warn-label); }
+.agent-status[data-state="failed"] { background: var(--dsw-alias-state-error-tertiary); color: var(--dsw-alias-state-error-primary); }
+
+/* The original trigger menu opens above the hero composer, over the introduction. */
+.chat-pane .original-conversation:has([data-phase="hero"]) { overflow: visible; position: relative; }
+.original-conversation [data-trigger-menu] { border-radius: 6px; box-shadow: var(--rove-elevation); border: 1px solid var(--dsw-alias-border-l1); }
+.original-conversation [data-trigger-menu] [role="option"] { border-radius: 3px; }
+
+/* Conversation history is a searchable list; chrome stays in place as results scroll. */
+.sessions-dialog[open] { display: flex; flex-direction: column; width: min(760px, calc(100vw - 32px)); height: min(720px, calc(100dvh - 32px)); max-height: calc(100dvh - 32px); padding: 0; overflow: hidden; }
+.sessions-dialog > header { flex: none; margin: 0; padding: 14px 18px; gap: 12px; border-bottom: 1px solid var(--dsw-alias-border-l1); }
+.sessions-dialog > header h2 { margin: 0; }
+.sessions-header-actions { display: flex; align-items: center; gap: 8px; }
+.sessions-header-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 28px; }
+.sessions-controls { flex: none; padding: 12px 18px 8px; border-bottom: 1px solid var(--dsw-alias-border-l1); }
+.sessions-toolbar { gap: 8px; flex-wrap: wrap; }
+.session-search-field { display: flex; align-items: center; gap: 6px; flex: 1 1 240px; min-width: 0; padding-left: 8px; border: 1px solid var(--dsw-alias-border-l2); border-radius: 4px; color: var(--dsw-alias-label-secondary); background: var(--dsw-alias-bg-base); }
+.session-search-field:focus-within { border-color: var(--rove-focus); }
+.sessions-dialog .sessions-toolbar .session-search-field input[type="search"] { border: 0; background: transparent; padding: 7px 8px 7px 0; box-shadow: none; outline: none; }
+.sessions-toolbar .conversation-search-mode { display: flex; gap: 6px; align-items: center; margin: 0; font-size: 11px; color: var(--dsw-alias-label-secondary); }
+.sessions-toolbar .conversation-search-mode select { min-width: 0; max-width: 180px; padding: 5px; font-size: 12px; }
+.session-search-help { margin-top: 6px; font-size: 11px; color: var(--dsw-alias-label-secondary); }
+.session-search-help summary { width: fit-content; cursor: pointer; }
+.session-search-help .session-help { margin: 4px 0; font-size: 12px; }
+.sessions-results { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 18px; }
+.sessions-results .session-list { gap: 0; margin: 0; }
+.sessions-results .session-row { border: 0; border-bottom: 1px solid var(--dsw-alias-border-l1); border-radius: 0; padding: 10px 4px; align-items: flex-start; }
+.sessions-results .session-row.current { background: var(--dsw-alias-interactive-bg-hover); box-shadow: inset 2px 0 var(--dsw-alias-brand-primary); }
+.sessions-results .session-select { padding: 4px 8px; gap: 4px; }
+.sessions-results .session-select strong { white-space: normal; overflow-wrap: anywhere; font-size: 13px; line-height: 1.5; font-weight: 550; }
+.sessions-results .session-select small { overflow-wrap: anywhere; font-size: 11px; }
+.sessions-results .session-id { font-family: var(--rove-font-mono); color: var(--dsw-alias-label-tertiary); }
+.sessions-results .session-snippet { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.sessions-results .workbench-menu { flex: none; }
+.sessions-footer { flex: none; padding: 10px 18px; border-top: 1px solid var(--dsw-alias-border-l1); color: var(--dsw-alias-label-secondary); font-size: 11px; }
+.event-details { margin-bottom: 12px; background: var(--dsw-alias-bg-base); border-color: var(--dsw-alias-border-l1); }
+.event-details > header { align-items: flex-start; }
+.event-details h3 { margin: 4px 0; font-size: 12px; font-weight: 550; }
+.event-details > header button { flex: none; }
+.event-details pre { font-family: var(--rove-font-mono); line-height: 1.6; }
+@media (max-width: 520px) {
+  .sessions-dialog > header { align-items: flex-start; flex-wrap: wrap; padding: 12px; }
+  .sessions-header-actions { margin-left: auto; }
+  .sessions-controls, .sessions-results { padding-inline: 12px; }
+  .sessions-footer { padding: 8px 12px; }
+}
+@media (forced-colors: active) {
+  .session-search-field:focus-within { border-color: Highlight; }
+  .sessions-results .session-row.current { border-left: 2px solid Highlight; }
+}
+
+/* -------------------------------------------------------------------------
+   Shared Rove surface polish
+
+   The workbench has several independently mounted pages (module library,
+   native dialogs, Settings contributions and diagnostics). Keep their chrome
+   on the same compact rhythm while leaving authored module views in control of
+   their own content.
+   ------------------------------------------------------------------------- */
+:is(.settings-dialog:not(.model-dialog):not(.connection-dialog), .module-review, .application-search) {
+  border-radius: var(--rove-overlay-radius);
+  box-shadow: var(--rove-elevation);
+}
+
+:is(.settings-dialog:not(.model-dialog):not(.connection-dialog), .module-review) > header {
+  min-height: 30px;
+  align-items: center;
+}
+
+:is(.settings-dialog:not(.model-dialog):not(.connection-dialog), .module-review) > header button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 58px;
+  min-height: var(--rove-control-height);
+  height: var(--rove-control-height);
+  box-sizing: border-box;
+  padding: 0 10px;
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: var(--rove-control-radius);
+  white-space: nowrap;
+}
+
+:is(.settings-dialog:not(.model-dialog):not(.connection-dialog), .module-review, .application-search, .terminal-settings, .diagnostics-panel)
+  :is(button, input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]), select) {
+  min-height: var(--rove-control-height);
+  box-sizing: border-box;
+  border-radius: var(--rove-control-radius);
+  line-height: 18px;
+}
+
+:is(.settings-dialog:not(.model-dialog):not(.connection-dialog), .module-review, .application-search, .terminal-settings, .diagnostics-panel)
+  :is(button, summary):focus-visible {
+  outline: 1px solid var(--rove-focus);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+
+/* Module library: stable navigation rows, one search treatment and a clear
+   action row. The detail pane remains content-first rather than a dashboard. */
+.modules-library { grid-template-columns: minmax(210px, 230px) minmax(0, 1fr); }
+.module-library-index { padding: 16px 10px 10px; }
+.module-library-index > header { padding: 0 8px 12px; }
+.module-library-index h1 { font-size: 17px; }
+.module-library-actions { gap: 4px; }
+.module-library-actions > button,
+.module-library-actions > .workbench-menu > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  min-height: 30px;
+  padding: 0;
+  border-radius: var(--rove-control-radius);
+}
+.module-library-index .module-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--rove-control-height);
+  margin: 0 4px 10px;
+  padding: 0 8px;
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: var(--rove-control-radius);
+  background: var(--dsw-alias-bg-base);
+}
+.module-library-index .module-search:focus-within { border-color: var(--rove-focus); }
+.module-library-index .module-search .workbench-icon { flex: none; color: var(--dsw-alias-label-tertiary); }
+.module-library-index .module-search input { flex: 1; height: 28px; min-height: 28px; padding: 4px 0; }
+.module-library-filters { gap: 4px; margin: 0 4px 10px; overflow-x: auto; scrollbar-width: none; }
+.module-library-filters button {
+  min-height: 28px; height: 28px; padding: 4px 8px; border: 1px solid transparent;
+  border-radius: var(--rove-control-radius);
+}
+.module-library-filters button[aria-pressed="true"] { border-color: var(--dsw-alias-border-l1); }
+.module-library-list { gap: 2px; }
+.module-library-list > button {
+  min-height: 44px; padding: 8px; border-radius: var(--rove-control-radius);
+}
+.module-library-list > button > .workbench-icon { flex: none; color: var(--dsw-alias-label-tertiary); }
+.module-library-list > button[aria-current="true"] > .workbench-icon { color: var(--dsw-alias-brand-text); }
+.module-library-secondary { margin-top: 12px; padding-top: 0; border-top: 0; }
+.module-library-secondary button { min-height: 30px; padding: 6px 8px; border-radius: var(--rove-control-radius); }
+.module-library-detail { padding: clamp(20px, 4vw, 36px); }
+.module-library-detail > h2 { margin: 10px 0; font-size: 22px; }
+.library-primary-actions { gap: 6px; margin: 20px 0 24px; }
+.library-primary-actions button,
+.module-lifecycle > button,
+.module-intent > button { min-height: var(--rove-control-height); padding: 5px 11px; }
+.module-intent { margin-top: 22px; gap: 10px; }
+.module-intent label { gap: 6px; }
+.module-intent textarea { min-height: 96px; padding: 10px; border-radius: var(--rove-control-radius); }
+
+/* Module cards retain compact rows but their action area no longer jumps in
+   height when a status or menu appears. */
+.module-card { padding-block: 12px; }
+.module-card > header.library-module-actions { min-height: 30px; margin: 0 0 7px; }
+.module-row-actions { gap: 6px; }
+.module-row-actions > button,
+.module-row-actions > .workbench-menu > button { min-height: 28px; height: 28px; padding: 4px 8px; }
+.module-details { margin-top: 8px; }
+.module-details > summary { min-height: 24px; }
+
+/* Terminal module settings: fields align to the same control baseline and
+   infrequent groups read as disclosures instead of stacked ad-hoc sections. */
+.terminal-settings { display: flex; flex-direction: column; gap: 8px; padding-block: 2px 8px; }
+.terminal-settings h2 { margin: 0; font-size: 16px; }
+.terminal-settings > p { margin: 0; line-height: 1.55; }
+.terminal-settings form { margin-top: 4px; }
+.terminal-settings label { gap: 5px; margin: 0; font-size: 12px; }
+.terminal-settings label:not(.terminal-checkbox) > input,
+.terminal-settings label:not(.terminal-checkbox) > select { height: var(--rove-control-height); padding: 5px 8px; }
+.terminal-settings > form > fieldset { display: flex; flex-direction: column; gap: 10px; }
+.terminal-settings > form > fieldset > small { display: block; margin-top: -5px; font-size: 11px; }
+.terminal-settings-grid { gap: 10px 14px; margin-top: 2px; }
+.terminal-settings .terminal-checkbox { min-height: 28px; gap: 8px; line-height: 18px; }
+.terminal-settings .terminal-checkbox input { width: 15px; height: 15px; min-height: 15px; margin: 0; }
+.terminal-settings-colors,
+.terminal-settings-help {
+  margin: 2px 0 0;
+  padding: 0 10px;
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: var(--rove-control-radius);
+  background: var(--dsw-alias-bg-layer-1);
+}
+.terminal-settings summary {
+  display: flex; align-items: center; min-height: 32px; padding: 6px 0;
+  color: var(--dsw-alias-label-primary); font-size: 12px;
+}
+.terminal-settings summary small { margin-left: auto; }
+.terminal-settings details[open] > summary { margin-bottom: 4px; }
+.terminal-settings details > p { margin: 0 0 10px; }
+.terminal-settings-colors .terminal-settings-grid { margin-bottom: 10px; }
+.terminal-settings-colors > button { margin: 0 0 10px; }
+.terminal-settings-actions { justify-content: flex-end; gap: 6px; margin-top: 2px; }
+.terminal-settings-actions button { min-height: var(--rove-control-height); padding: 5px 10px; }
+.terminal-settings-actions button[type="submit"] { background: var(--dsw-alias-button-primary-fill); color: var(--dsw-alias-label-primary-foreground); }
+
+/* Original Settings and app-owned settings sections share the same density. */
+.settings-control [role="dialog"] > nav { gap: 4px; padding: 14px 10px; }
+.settings-control [role="dialog"] > nav button {
+  display: flex; align-items: center; min-height: 32px; height: 32px; padding: 6px 9px;
+  border: 1px solid transparent; border-radius: var(--rove-control-radius);
+}
+.settings-control [role="dialog"] > nav button[aria-selected="true"],
+.settings-control [role="dialog"] > nav button[aria-current="true"] { border-color: var(--dsw-alias-border-l1); }
+.settings-control [role="dialog"] > div > div:first-child { height: 44px; padding: 10px 14px 4px; }
+.settings-control [role="dialog"] :is(button:not([role="switch"]), input:not([type="checkbox"]):not([type="radio"]), select, textarea) { min-height: var(--rove-control-height); border-radius: var(--rove-control-radius); }
+.settings-control [role="dialog"] :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) { padding: 5px 8px; }
+.settings-control [data-slot="settings.general.item"] :is([class$="_row"], [class$="_group"]) { padding-block: 10px; }
+.settings-control [data-slot="settings.general.item"] [class$="_stepper"] { height: 30px; }
+.settings-control [data-rove-models] :is([class$="_primaryButton"], [class$="_secondaryButton"], [class$="_dangerButton"]) { min-height: 30px; height: 30px; }
+.settings-control [data-rove-models] [class$="_input"] { height: 30px; }
+.settings-extensions { gap: 12px; margin-top: 18px; padding-top: 0; border-top: 0; }
+.rove-palette-setting { padding-block: 12px 16px; border-bottom: 0; }
+.rove-palette-editor { margin-top: 10px; padding: 12px; border-top: 0; border-radius: var(--rove-control-radius); background: var(--dsw-alias-bg-layer-1); }
+.desktop-updates-setting { padding-block: 10px; border-bottom: 0; }
+
+/* Diagnostics, global search and conversation history use the same toolbar
+   geometry, so switching between them does not change the interaction feel. */
+.diagnostics-panel { padding: 12px 20px 20px; }
+.diagnostics-panel h2 { margin-bottom: 8px; font-size: 18px; }
+.diagnostics-panel p { margin-block: 6px 12px; font-size: 12px; }
+.diagnostics-controls input, .diagnostics-controls select { height: var(--rove-control-height); padding: 5px 8px; border-radius: var(--rove-control-radius); }
+.diagnostics-controls button, .diagnostics-panel .error button { min-height: var(--rove-control-height); padding: 5px 10px; border-radius: var(--rove-control-radius); }
+.diagnostics-list { margin-top: 10px; }
+.diagnostics-list li { margin-bottom: 8px; padding: 10px; border-radius: 5px; }
+.application-search { padding: 16px; background: var(--dsw-specific-menu); }
+.application-search header { margin-bottom: 12px; }
+.application-search header button { min-height: var(--rove-control-height); height: var(--rove-control-height); padding: 5px 9px; border: 1px solid var(--dsw-alias-border-l1); border-radius: var(--rove-control-radius); }
+.application-search > input { height: 32px; padding: 6px 9px; border-radius: var(--rove-control-radius); background: var(--dsw-alias-bg-base); }
+.application-search-scope { padding: 8px 0; }
+.application-search-scope select { height: 30px; min-height: 30px; border: 1px solid var(--dsw-alias-border-l1); border-radius: var(--rove-control-radius); }
+.application-search [role="option"] { min-height: 42px; padding: 8px; border-radius: var(--rove-control-radius); }
+.sessions-header-actions button { min-height: var(--rove-control-height); height: var(--rove-control-height); }
+.sessions-dialog .conversation-search-mode select { height: var(--rove-control-height); min-height: var(--rove-control-height); padding: 5px 8px; }
+.session-search-field { min-height: var(--rove-control-height); border-radius: var(--rove-control-radius); }
+.sessions-dialog .sessions-toolbar .session-search-field input[type="search"] { min-height: 28px; height: 28px; }
+
+@media (max-width: 680px) {
+  .module-library-detail { padding: 20px 16px; }
+  .terminal-settings-grid { grid-template-columns: minmax(0, 1fr); }
+}

@@ -1,0 +1,72 @@
+name: Verify Harness imports
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/verify-harness.yml'
+      - '.gitignore'
+      - '.npmrc'
+      - 'scripts/**'
+      - 'tests/client-slot-catalog.test.mjs'
+      - 'apps/**'
+      - 'packages/**'
+      - 'vendor/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - 'tsconfig*.json'
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: rove
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.19.0'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '10.33.0'
+          package_json_file: rove/package.json
+          run_install: false
+      - name: Read the pinned revision
+        id: upstream
+        working-directory: rove
+        run: node --input-type=module -e 'import fs from "node:fs"; const { revision } = JSON.parse(fs.readFileSync("vendor/harness-import.json", "utf8")); if (!/^[a-f0-9]{40}$/.test(revision)) throw new Error("Invalid pinned revision"); console.log("revision=" + revision)' >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: deepseek-ai/deepseek-harness
+          ref: ${{ steps.upstream.outputs.revision }}
+          path: upstream
+          persist-credentials: false
+      - name: Install the integration toolchain
+        working-directory: rove
+        run: pnpm install --frozen-lockfile
+      - name: Rebuild and compare independent imports
+        working-directory: rove
+        run: pnpm harness:rebuild --source ../upstream --output .artifacts/harness-ci --check
+      - name: Verify shipped Slot contracts
+        working-directory: rove
+        run: node --test tests/client-slot-catalog.test.mjs
+      - name: Retain qualification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: harness-build-evidence
+          include-hidden-files: true
+          path: |
+            rove/.artifacts/harness-ci/report.json
+            rove/.artifacts/harness-ci/*/*.log

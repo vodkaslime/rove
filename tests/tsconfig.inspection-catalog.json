@@ -1,0 +1,18 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowJs": true,
+    "allowImportingTsExtensions": true,
+    "paths": {
+      "@deepseek-ai/dsh-util-values": ["./vendor/harness-util-values/lib/types/index.d.ts"]
+    },
+    "lib": ["ES2024", "DOM"]
+  },
+  "include": [
+    "../packages/runtime/test/inspection-catalog.test.ts",
+    "../packages/runtime/test/inspection-directory.test.ts",
+    "../packages/runtime/test/agent-presets.test.ts",
+    "../vendor/harness-tool-cordis/src/index.ts"
+  ]
+}

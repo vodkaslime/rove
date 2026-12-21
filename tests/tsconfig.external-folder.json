@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.block-suggestions.json",
+  "include": [
+    "../apps/desktop/renderer/src/*.d.ts",
+    "../packages/editor/src/**/*.d.ts",
+    "../packages/editor/test/external-folder-repair.test.ts",
+    "../packages/editor/test/fixtures/external-folder-repair-crash.ts",
+    "./external-folder-repair-desktop.spec.ts"
+  ]
+}

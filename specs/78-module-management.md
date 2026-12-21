@@ -1,0 +1,25 @@
+# Module management
+
+## User behavior
+
+The terminal and mounted module interfaces occupy the default workspace. **Modules** in the topbar opens source and lifecycle controls in a bottom panel; it starts collapsed on page or application startup. Host `moduleViews` cards open in workspace tabs just like Client `rove.workspace` entries. Existing saved layouts and explicitly closed views retain precedence.
+
+Closing the management panel keeps running plugins, visible views and terminal processes intact. Template form input survives closing and reopening within the page. Search filters project and installed modules, temporary plugins, drafts and other Host views by their displayed identities, descriptions and errors. It never changes runtime ownership. Opening the panel clears its old search so review items are visible.
+
+The topbar reports pending, invalid and failed drafts as items to review, and failed project or temporary runs separately. A new item does not open the panel or move keyboard focus. The original Cordis Plugin panel still owns cross-conversation activation approvals and temporary-plugin lifecycle controls. Closing a workspace view keeps its provider running; **Show module controls** on an unavailable view opens the panel so users can enable or inspect it.
+
+Opening Modules focuses its search field. Escape closes the panel and returns focus to the topbar button. Source and draft reviews use native modal dialogs, preserve focus inside the review, and return focus to their initiating button when dismissed. Their source colors follow the original theme. Async source inspection records its opener before disabling the button. Escape does not close an in-progress installation. Narrow terminal panes wrap footer actions so search, interrupt and context capture remain reachable.
+
+## Implementation and provenance
+
+These controls project the existing Host state and retained Client registries. The original Harness evaluators, guard rules, dependencies, scope ownership, approvals, lifecycle and persistence remain unchanged. Hiding the management section does not dispose its React owner. Existing `TerminalWorkspace` seen/hidden-view handling now includes Host cards when opening new views automatically.
+
+The desktop preload omits absent arguments when creating a terminal. JSON transport otherwise changes an explicit array `undefined` into `null`, which the original Host rejects as an invalid name. A supplied history argument without a name uses the existing ID default. Host validation and wire contracts are unchanged.
+
+The child-delivery regression exposed a repeated prompt-Fiber cleanup in the original local file-reference provider. A Cordis single-shot disposer returns `undefined` after prior disposal. The importer applies the same `Promise.resolve(fiber.dispose())` normalization already used for original Subagent scoped-tool cleanup, before the existing error handler and tracked pending task. The checked transformation covers source, emitted ESM and Host bundle. Search, prompts, release ordering and the original Agent scheduler remain in place; Diagnostics are not filtered.
+
+## Verification and remaining work
+
+The shared source/installed Electron scenario exercises the default terminal area, keyboard management controls, retained form input and real PTY state, automatic Host view opening, actual AgentLoop draft creation, notices, review/install, filtering without stopping providers, native focus containment and restoration, narrow footer actions, dark source review, view close/reopen, unavailable-view recovery and restart. Existing module, Client approval, child delivery, package, session, layout and terminal scenarios remain required regressions. A focused runtime case exercises cold child continuation and confirms clean file-reference prompt disposal while parent references remain available.
+
+Linux qualification passed all 305 repository tests without skips (260 runtime, 24 desktop Host, 18 CLI and three SDK parser), application typechecking, production builds and API/Harness/shell gates. Thirty distinct source Electron scenarios passed across the initial regression batch and focused follow-ups. Eight installed scenarios passed against a fresh 216-package runtime, including original registry transactions, child delivery, module export, installation recovery, file workflows, module management and zsh/fish command monitoring. The initial failures and fixture corrections remain recorded in `.artifacts/module-manager-checkpoint.json`. Source and installed screenshots were reviewed. All 5,138 non-manifest packed files, manifest identities and source-declared fields match; hidden shell startup files are included. The current importer matches both retained independently built upstream trees across 4,771 files, with exactly three imported-file changes for prompt cleanup; no fresh upstream compilation is claimed. This change does not establish arbitrary plugin/version compatibility, real-model authoring quality, other-platform support, public release readiness or the complete product goal. These remain in [Product completion](09-product-completion.md).

@@ -1,0 +1,33 @@
+# Client feature composition
+
+## User workflow
+
+Configure the original Client feature plugins through the same profile, bundle and patch layers that compose the Host. Source launches accept `ROVE_CONFIG_PATCH`; installed applications use **Desktop Plugins…** and the existing configuration editor. A bundle can disable an optional feature and contribute its replacement through the original slots. Removing the bundle restores the underlying application composition.
+
+The desktop bundle declares the original General, Models, Plugins and plugin-inventory settings pages; input triggers, commands, Skills and references; Subagents, approvals, questions, Plan, Goal and Schedule; permission and model-selection commands; and Tool, Trajectory, Workflow and attachment presentation. These packages use their original Client entry points and the Host-generated module graph. Rove no longer separately mounts those feature implementations in its bootstrap or Conversation adapter.
+
+For example, a bundle can disable `plan-ui` and register an interactive replacement in `conversation.input.plan`. Disabling `model-settings` removes the original Models settings page; it does not delete provider configuration or disable the Host adapters. Disabling a Client presentation does not disable the corresponding Host capability. Changes that also remove a required service must supply a replacement or disable its consumers.
+
+`permissions-ui` and `model-selection-ui` depend on `commands-ui`. The current native input and plugin-reference adapters require `input-triggers`. The bootstrap also requires Connection, Modules, Typert, Gateway, Remotes, the renderer and Settings. These dependencies remain explicit; disabling a required provider without replacing it is not a supported composition.
+
+## Original ownership
+
+The Host Loader decides which package entries are active. Harness's Client module system delivers their factories and dependency resources, and the original Client Loader creates and activates the entries. Startup waits for the app's Conversation services as well as the graph entries before auditing activation. A failed entry or unresolved required service prevents startup with its package name and missing-service information.
+
+The original Plugins settings entry now owns its page, configuration cards, inventory tabs and controllers. Rove contributes only the Saved profiles guidance and its General settings extension seat. The native editor binds command focus through a Cordis dependency scope so plain-text input remains usable when the Commands Client plugin is absent.
+
+Package installation and removal retain Harness's staged transaction and Host restart. They close existing terminal processes; this work does not add process survival or migrate arbitrary plugin memory. Ordinary interactions with the replacement view retain the live terminal. Restart preserves the selected composition and saved conversation, while the replacement component starts with fresh local state.
+
+## Qualification
+
+`tests/client-composition-scenarios.ts` runs against both source and independently installed runtimes. It first enters Plan mode with the default composition, then disables ten optional Client plugins and inserts a third-party planning control and status contribution. It checks the actual boot graph, missing original controls, retained Shell settings, real terminal I/O, real Agent HTTP requests and interactive replacement state. It restarts the app, checks the same composition, then restores the defaults and verifies original controls and Agent operation again. The installed case consumes an ordinary npm bundle through the original package manager after its author sources have been removed. Its second launch also uses the installed Electron application package and renderer, from a working directory outside the checkout, and checks the actual application path.
+
+Linux qualification passed the application build, desktop typechecking, generated API gate and all 4,836 imported-file hashes. Twenty-two source Electron scenarios and nine installed scenarios passed, covering feature replacement, settings, dynamic plugins, references, permissions, input, Skills, Plan/Goal, Schedule, Subagents, questions, attachments and workflows within their respective suites. The final replacement scenario passed again in both modes with a terminal output marker absent from the command echo; the installed run also verified the application package path outside the checkout. Replacement/restoration screenshots were reviewed.
+
+The fresh 217-package runtime passed offline preparation and external executable startup. All 5,204 packed non-manifest files and 217 source-declared manifest identities match the build. The Harness import manifest is unchanged from the qualified Models checkpoint; no new upstream build or full repository test run is claimed. The qualified runtime is promoted to `.desktop-build/runtime`, with the previous version retained at `.desktop-build/runtime-model-providers-qualified`. Evidence is in `.artifacts/client-composition-checkpoint.json`.
+
+The replacement scenarios have empty Host diagnostics and no captured page errors. The passing source input and Skills scenarios also printed control-stream pipe-unavailable diagnostics around application teardown; lifecycle attribution and cleanup remain follow-up work, so the entire suite's console output is not claimed clean. [Configurable Cordis plugin controls](83-cordis-ui-composition.md) subsequently corrects the native slash-action hint to follow the original live lexicon, with source and installed replacement/restoration checks. These scenarios use deterministic model responses and do not establish real-model authoring quality or non-Linux support.
+
+## Remaining composition work
+
+This change configures the feature entries listed above. [Configurable Chat presentation](82-chat-composition.md) and [Configurable Cordis plugin controls](83-cordis-ui-composition.md) subsequently move Chat and the project-aware Cordis panel to their original entries and verify replacement, restart and restoration. The terminal application root, Conversation controller and input adaptation, and Agent preset surfaces still have app-owned assembly. [Original application composition](84-application-composition.md) defines their remaining integration, including original Workspace dependencies and native terminal captures, selected-session navigation and durable project controls. Full application composition, arbitrary stateful core-provider replacement, public distribution and the rest of the product goal remain open in [Product completion](09-product-completion.md).

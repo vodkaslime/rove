@@ -1,0 +1,24 @@
+{
+  "name": "rove-plugin-workspace",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "rove-plugin build",
+    "dev": "rove-plugin dev"
+  },
+  "dependencies": {
+    "@rove-example/counter": "workspace:*"
+  },
+  "devDependencies": {
+    "@rove/cordis": "4.0.2",
+    "@rove/plugin-tools": "0.1.0-alpha.1",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "@rove/cordis": "file:.rove-sdk/rove-cordis-4.0.2.tgz",
+      "@rove/harness-typert-generator": "file:.rove-sdk/rove-harness-typert-generator-0.1.5-alpha.2.tgz"
+    }
+  }
+}

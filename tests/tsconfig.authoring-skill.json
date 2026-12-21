@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.inspection-catalog.json",
+  "include": [
+    "../packages/runtime/test/authoring-skill.test.ts",
+    "../packages/runtime/test/module-authoring-guide.test.ts"
+  ]
+}

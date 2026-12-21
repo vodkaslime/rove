@@ -1,0 +1,102 @@
+/* Rove-owned tab presentation. Keep this block after the upstream rules so the
+   fork can change the visual contract without changing the docking engine. */
+.tabStrip {
+  gap: 0;
+  align-items: stretch;
+  height: 32px;
+  padding: 0;
+  background: var(--dsw-alias-bg-layer-1);
+  border-bottom: 1px solid var(--dsw-alias-border-l1);
+}
+
+.stripTabs {
+  align-items: stretch;
+  min-height: 31px;
+  gap: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.stripTabs::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.tab {
+  min-width: 60px;
+  max-width: 230px;
+  height: 32px;
+  min-height: 31px;
+  padding: 4px 10px;
+  gap: 7px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 1.2;
+  border: 0;
+  border-right: 1px solid var(--dsw-alias-border-l1);
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  background: transparent;
+}
+
+.tab:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.tabActive {
+  color: var(--dsw-alias-label-primary);
+  background: var(--dsw-alias-bg-base);
+  border-bottom-color: var(--dsw-alias-brand-primary);
+}
+
+.tabTitle,
+.tabActive .tabTitle {
+  gap: 7px;
+  line-height: 1.2;
+  mask-image: none;
+}
+
+.tabClose {
+  top: 4px;
+  right: 3px;
+  width: 24px;
+  height: 24px;
+  opacity: 1;
+  pointer-events: auto;
+  border-radius: 3px;
+}
+
+.tabClose:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.addTab {
+  width: 28px;
+  height: 28px;
+  margin: 2px;
+  border-radius: 3px;
+}
+
+.slot {
+  width: 0;
+  height: 31px;
+}
+
+.slot::before {
+  width: 0;
+  height: 0;
+}
+
+.slotCaret::before {
+  width: 2px;
+  height: 20px;
+}
+
+.stripChrome {
+  height: 32px;
+  gap: 4px;
+  margin-left: 0;
+}

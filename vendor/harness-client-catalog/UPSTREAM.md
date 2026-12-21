@@ -1,0 +1,3 @@
+# Client Slot catalog tooling
+
+The original scripts/gen-client-catalog.ts and scripts/slot-walk.ts are imported from the pinned Harness revision. Only source globs, helper/output locations and generated maintenance instructions are adapted. The original declaration validation, registration discovery, owner/standard props, replacement notes, examples and report budget remain in use. scripts/generate-client-catalog.mjs writes the resulting catalog into the original runner source, emitted module and Client bundle, retaining upstream source hashes in harness-import.json. These are build tools; they add no runtime registry or evaluator.

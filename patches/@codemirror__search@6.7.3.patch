@@ -1,0 +1,122 @@
+diff --git a/dist/index.cjs b/dist/index.cjs
+index 259a3b11655bd16633fe80a99c53892adf01e645..d2feab47e32512c3eff77081164ec513c138f63c 100644
+--- a/dist/index.cjs
++++ b/dist/index.cjs
+@@ -338,10 +338,10 @@ const gotoLine = view$1 => {
+     let line = String(state$1.doc.lineAt(view$1.state.selection.main.head).number);
+     let { close, result } = view.showDialog(view$1, {
+         class: "cm-goto-line",
+-        label: state$1.phrase("Go to line"),
++        label: view => view.state.phrase("Go to line"),
+         input: { type: "text", name: "line", value: line },
+         focus: true,
+-        submitLabel: state$1.phrase("go"),
++        submitLabel: view => view.state.phrase("go"),
+     });
+     result.then(form => {
+         let match = form && /^([+-])?(\d+)?(:\d+)?(%)?$/.exec(form.elements["line"].value);
+@@ -1074,6 +1074,7 @@ class SearchPanel {
+             form: "",
+             "main-field": "true",
+             onchange: this.commit,
++            oninput: this.commit,
+             onkeyup: this.commit
+         });
+         this.replaceField = elt("input", {
+@@ -1084,6 +1085,7 @@ class SearchPanel {
+             name: "replace",
+             form: "",
+             onchange: this.commit,
++            oninput: this.commit,
+             onkeyup: this.commit
+         });
+         this.caseField = elt("input", {
+@@ -1146,6 +1148,7 @@ class SearchPanel {
+         }
+     }
+     keydown(e) {
++        if (e.isComposing || e.keyCode == 229) return;
+         if (view.runScopeHandlers(this.view, e, "search-panel")) {
+             e.preventDefault();
+         }
+@@ -1159,6 +1162,19 @@ class SearchPanel {
+         }
+     }
+     update(update) {
++        if (update.startState.facet(state.EditorState.phrases) != update.state.facet(state.EditorState.phrases)) {
++            for (let [field, name] of [[this.searchField, "Find"], [this.replaceField, "Replace"]]) {
++                field.placeholder = phrase(this.view, name);
++                field.setAttribute("aria-label", phrase(this.view, name));
++            }
++            for (let [name, label] of [["next", "next"], ["prev", "previous"], ["select", "all"], ["replace", "replace"], ["replaceAll", "replace all"]]) {
++                let button = this.dom.querySelector("button[name=" + name + "]");
++                if (button) button.textContent = phrase(this.view, label);
++            }
++            for (let [field, name] of [[this.caseField, "match case"], [this.reField, "regexp"], [this.wordField, "by word"]])
++                field.nextSibling.nodeValue = phrase(this.view, name);
++            this.dom.querySelector("button[name=close]").setAttribute("aria-label", phrase(this.view, "close"));
++        }
+         for (let tr of update.transactions)
+             for (let effect of tr.effects) {
+                 if (effect.is(setSearchQuery) && !effect.value.eq(this.query))
+diff --git a/dist/index.js b/dist/index.js
+index bb43a7a978038135be53ae379369fc55d023fe61..21236b683163ef441a0b3df2074cdfa3ff343f0a 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -336,10 +336,10 @@ const gotoLine = view => {
+     let line = String(state.doc.lineAt(view.state.selection.main.head).number);
+     let { close, result } = showDialog(view, {
+         class: "cm-goto-line",
+-        label: state.phrase("Go to line"),
++        label: view => view.state.phrase("Go to line"),
+         input: { type: "text", name: "line", value: line },
+         focus: true,
+-        submitLabel: state.phrase("go"),
++        submitLabel: view => view.state.phrase("go"),
+     });
+     result.then(form => {
+         let match = form && /^([+-])?(\d+)?(:\d+)?(%)?$/.exec(form.elements["line"].value);
+@@ -1072,6 +1072,7 @@ class SearchPanel {
+             form: "",
+             "main-field": "true",
+             onchange: this.commit,
++            oninput: this.commit,
+             onkeyup: this.commit
+         });
+         this.replaceField = elt("input", {
+@@ -1082,6 +1083,7 @@ class SearchPanel {
+             name: "replace",
+             form: "",
+             onchange: this.commit,
++            oninput: this.commit,
+             onkeyup: this.commit
+         });
+         this.caseField = elt("input", {
+@@ -1144,6 +1146,7 @@ class SearchPanel {
+         }
+     }
+     keydown(e) {
++        if (e.isComposing || e.keyCode == 229) return;
+         if (runScopeHandlers(this.view, e, "search-panel")) {
+             e.preventDefault();
+         }
+@@ -1157,6 +1160,19 @@ class SearchPanel {
+         }
+     }
+     update(update) {
++        if (update.startState.facet(EditorState.phrases) != update.state.facet(EditorState.phrases)) {
++            for (let [field, name] of [[this.searchField, "Find"], [this.replaceField, "Replace"]]) {
++                field.placeholder = phrase(this.view, name);
++                field.setAttribute("aria-label", phrase(this.view, name));
++            }
++            for (let [name, label] of [["next", "next"], ["prev", "previous"], ["select", "all"], ["replace", "replace"], ["replaceAll", "replace all"]]) {
++                let button = this.dom.querySelector("button[name=" + name + "]");
++                if (button) button.textContent = phrase(this.view, label);
++            }
++            for (let [field, name] of [[this.caseField, "match case"], [this.reField, "regexp"], [this.wordField, "by word"]])
++                field.nextSibling.nodeValue = phrase(this.view, name);
++            this.dom.querySelector("button[name=close]").setAttribute("aria-label", phrase(this.view, "close"));
++        }
+         for (let tr of update.transactions)
+             for (let effect of tr.effects) {
+                 if (effect.is(setSearchQuery) && !effect.value.eq(this.query))

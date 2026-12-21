@@ -1,0 +1,34 @@
+[
+  {
+    "name": "@deepseek-ai/dsh-session-reference",
+    "version": "0.1.5-alpha.2",
+    "file": "deepseek-ai-dsh-session-reference-0.1.5-alpha.2.tgz",
+    "integrity": "sha512-M+4nTAZmqOI7HJqJjQgG/V38tjtLhW98NPCav/5fb8mooFR9kN9ip0s/MzQFQ2SjhMepGAZtzKFYr5oktRL9DQ==",
+    "url": "https://registry.npmjs.org/@deepseek-ai/dsh-session-reference/-/dsh-session-reference-0.1.5-alpha.2.tgz",
+    "license": "MIT"
+  },
+  {
+    "name": "@deepseek-ai/dsh-client-ui-jobs",
+    "version": "0.1.5-alpha.2",
+    "file": "deepseek-ai-dsh-client-ui-jobs-0.1.5-alpha.2.tgz",
+    "integrity": "sha512-GG9TXnVUXY08BcyS1ADj+x1omrWREq/EzwnDoMHLc9ny9exVLdnODIVnLvrVhWQ0v9XpDF1a3mnYzF7HMELeEg==",
+    "url": "https://registry.npmjs.org/@deepseek-ai/dsh-client-ui-jobs/-/dsh-client-ui-jobs-0.1.5-alpha.2.tgz",
+    "license": "MIT"
+  },
+  {
+    "name": "@deepseek-ai/dsh-tool-str-replace-editor",
+    "version": "0.1.5-alpha.2",
+    "file": "deepseek-ai-dsh-tool-str-replace-editor-0.1.5-alpha.2.tgz",
+    "integrity": "sha512-vTlwxn0cU7N9VVavhA48fszQWN3TY9iNFXe4LDz/mIsNwsseNxIsHdpLJVi3QCt3Nrr/cXZQdgy+PHBruG6nEg==",
+    "url": "https://registry.npmjs.org/@deepseek-ai/dsh-tool-str-replace-editor/-/dsh-tool-str-replace-editor-0.1.5-alpha.2.tgz",
+    "license": "MIT"
+  },
+  {
+    "name": "@deepseek-ai/dsh-skill-badge",
+    "version": "0.1.5-alpha.2",
+    "file": "deepseek-ai-dsh-skill-badge-0.1.5-alpha.2.tgz",
+    "integrity": "sha512-bgulkw7Q96s5YkX5cOIiZ2UcRS8mm5mmrwl0J1ifFsk5ktNjTLWMjFAGpUyqFJ4lAxaqWQQAeCX/h9KTTpumQQ==",
+    "url": "https://registry.npmjs.org/@deepseek-ai/dsh-skill-badge/-/dsh-skill-badge-0.1.5-alpha.2.tgz",
+    "license": "MIT"
+  }
+]

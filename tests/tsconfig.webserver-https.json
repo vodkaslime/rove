@@ -1,0 +1,5 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "allowImportingTsExtensions": true },
+  "include": ["../vendor/harness-host-webserver/src/index.ts"]
+}

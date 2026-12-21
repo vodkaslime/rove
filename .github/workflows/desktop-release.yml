@@ -1,0 +1,231 @@
+name: Qualify desktop release
+
+on:
+  pull_request:
+    paths-ignore: ['specs/**', 'README.md', 'CONTRIBUTING.md']
+  push:
+    branches: [main, master]
+    paths-ignore: ['specs/**', 'README.md', 'CONTRIBUTING.md']
+  workflow_dispatch:
+    inputs:
+      previous_tag:
+        description: Earlier Rove release tag to qualify application and SDK upgrades
+        type: string
+        default: ''
+      update_origin:
+        description: Optional HTTPS update origin; leave empty for manual downloads
+        type: string
+        default: ''
+      window_previous_tag:
+        description: Optional earlier release with multiwindow support and an update feed; requires update_origin
+        type: string
+        default: ''
+  workflow_call:
+    inputs:
+      previous_tag:
+        type: string
+        default: ''
+      update_origin:
+        type: string
+        default: ''
+      window_previous_tag:
+        type: string
+        default: ''
+      publication:
+        type: boolean
+        default: false
+    outputs:
+      artifact:
+        value: ${{ jobs.linux.outputs.artifact }}
+      version:
+        value: ${{ jobs.linux.outputs.version }}
+      tag:
+        value: ${{ jobs.linux.outputs.tag }}
+      prerelease:
+        value: ${{ jobs.linux.outputs.prerelease }}
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 240
+    outputs:
+      artifact: ${{ steps.release.outputs.artifact }}
+      version: ${{ steps.release.outputs.version }}
+      tag: ${{ steps.release.outputs.tag }}
+      prerelease: ${{ steps.release.outputs.prerelease }}
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - name: Validate the selected upgrade coverage
+        env:
+          WINDOW_PREVIOUS_TAG: ${{ inputs.window_previous_tag || '' }}
+          RELEASE_UPDATE_ORIGIN: ${{ inputs.update_origin || '' }}
+        run: |
+          if [[ -n "$WINDOW_PREVIOUS_TAG" && -z "$RELEASE_UPDATE_ORIGIN" ]]; then
+            echo 'Multiwindow automatic-upgrade qualification requires update_origin.' >&2
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.19.0'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '10.33.0'
+          run_install: false
+      - name: Prepare the Linux desktop environment
+        run: |
+          mkdir -p "$RUNNER_TEMP/rove" "$RUNNER_TEMP/rove-runtime" .artifacts/release-ci
+          chmod 700 "$RUNNER_TEMP/rove-runtime"
+          echo "TMPDIR=$RUNNER_TEMP/rove" >> "$GITHUB_ENV"
+          echo "XDG_RUNTIME_DIR=$RUNNER_TEMP/rove-runtime" >> "$GITHUB_ENV"
+          sudo apt-get update
+          sudo apt-get install -y mutter xwayland dbus-x11 libgl1-mesa-dri libgtk-3-0 libnss3 libasound2 libgbm1 libxss1 libsecret-1-0 zsh fish openssh-server
+          sudo mkdir -p /run/sshd
+          # The runner supplies PowerShell; absence must not turn required journeys into skips.
+          powershell_executable="$(command -v pwsh)"
+          test -n "$powershell_executable"
+          echo "ROVE_TEST_PWSH=$powershell_executable" >> "$GITHUB_ENV"
+      - run: pnpm install --frozen-lockfile
+      - name: Read and verify release identity
+        id: release
+        env:
+          PUBLICATION: ${{ inputs.publication || false }}
+        run: |
+          args=()
+          if [[ "$PUBLICATION" == true ]]; then args+=(--publication); fi
+          node scripts/release-delivery.mjs version "${args[@]}" >> "$GITHUB_OUTPUT"
+      - name: Verify and build source
+        run: |
+          pnpm build
+          pnpm typecheck
+          pnpm test
+          pnpm test:packaging
+          pnpm test:platform
+          pnpm test:release
+          pnpm exec tsc -p tests/tsconfig.release.json
+      - name: Download an explicit predecessor
+        if: inputs.previous_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PREVIOUS_TAG: ${{ inputs.previous_tag }}
+        run: |
+          mkdir .artifacts/release-ci/previous-downloads
+          gh release download --dir .artifacts/release-ci/previous-downloads \
+            --pattern '*linux*' --pattern 'rove-create-plugin-*' \
+            --pattern 'release*.json' --pattern SHA256SUMS -- "$PREVIOUS_TAG"
+          node scripts/release-publication.mjs restore-linux .artifacts/release-ci/previous-downloads \
+            .artifacts/release-ci/previous --tag "$PREVIOUS_TAG"
+      - name: Prepare the predecessor's bundled remote Host
+        if: inputs.previous_tag != ''
+        id: remote_previous
+        env:
+          PREVIOUS_TAG: ${{ inputs.previous_tag }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { appendFile, writeFile } from 'node:fs/promises'
+          import { prepareRemoteHostPredecessor } from './scripts/release-delivery.mjs'
+          const result = await prepareRemoteHostPredecessor('.artifacts/release-ci/previous',
+            '.artifacts/release-ci/remote-previous', { tag: process.env.PREVIOUS_TAG })
+          await writeFile('.artifacts/release-ci/remote-predecessor.json', JSON.stringify(result, null, 2) + '\n')
+          await appendFile(process.env.GITHUB_OUTPUT, `directory=${result.directory}\n`)
+          NODE
+      - name: Prepare application and SDK
+        run: |
+          node scripts/prepare-desktop-runtime.mjs .desktop-build/runtime-ci
+          pnpm sdk:pack .artifacts/release-ci/sdk
+      - name: Select or download the explicit multiwindow predecessor
+        if: inputs.window_previous_tag != ''
+        id: window_source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PREVIOUS_TAG: ${{ inputs.previous_tag || '' }}
+          WINDOW_PREVIOUS_TAG: ${{ inputs.window_previous_tag }}
+        run: |
+          directory=.artifacts/release-ci/previous
+          if [[ "$WINDOW_PREVIOUS_TAG" != "$PREVIOUS_TAG" ]]; then
+            directory=.artifacts/release-ci/window-previous
+            mkdir "$directory-downloads"
+            gh release download --dir "$directory-downloads" \
+              --pattern '*linux*' --pattern 'rove-create-plugin-*' \
+              --pattern 'release*.json' --pattern SHA256SUMS -- "$WINDOW_PREVIOUS_TAG"
+            node scripts/release-publication.mjs restore-linux "$directory-downloads" "$directory" --tag "$WINDOW_PREVIOUS_TAG"
+          fi
+          echo "directory=$directory" >> "$GITHUB_OUTPUT"
+      - name: Verify the multiwindow predecessor bundle
+        if: inputs.window_previous_tag != ''
+        id: window_previous
+        env:
+          WINDOW_PREVIOUS_TAG: ${{ inputs.window_previous_tag }}
+          WINDOW_PREVIOUS_DIRECTORY: ${{ steps.window_source.outputs.directory }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { appendFile, chmod, copyFile, mkdir } from 'node:fs/promises'
+          import { resolve } from 'node:path'
+          import { verifyRelease } from './scripts/release-delivery.mjs'
+          const directory = process.env.WINDOW_PREVIOUS_DIRECTORY
+          const release = await verifyRelease(directory, { tag: process.env.WINDOW_PREVIOUS_TAG })
+          if (release.platform !== 'linux' || release.architecture !== 'x64' || !release.updateFeed) {
+            throw new Error('The multiwindow predecessor must be a Linux x64 release with an update feed.')
+          }
+          const image = release.files.find(file => file.name === `rove-${release.version}-linux-x86_64.AppImage`)
+          if (!image) throw new Error('The verified predecessor has no Linux x64 AppImage.')
+          const executableDirectory = '.artifacts/release-ci/window-executable'
+          await mkdir(executableDirectory)
+          const executable = resolve(executableDirectory, image.name)
+          await copyFile(resolve(directory, image.name), executable)
+          await chmod(executable, 0o755)
+          await appendFile(process.env.GITHUB_OUTPUT, `image=${executable}\n`)
+          NODE
+      - name: Package the selected update configuration
+        env:
+          RELEASE_UPDATE_ORIGIN: ${{ inputs.update_origin || '' }}
+        run: |
+          unset ROVE_DESKTOP_UPDATE_ORIGIN
+          if [[ -n "$RELEASE_UPDATE_ORIGIN" ]]; then export ROVE_DESKTOP_UPDATE_ORIGIN="$RELEASE_UPDATE_ORIGIN"; fi
+          node scripts/package-desktop.mjs .desktop-build/runtime-ci .desktop-build/packaging-ci
+      - name: Qualify the exact release bytes
+        env:
+          PREVIOUS_TAG: ${{ inputs.previous_tag || '' }}
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
+          WINDOW_PREVIOUS_IMAGE: ${{ steps.window_previous.outputs.image }}
+          REMOTE_PREVIOUS_DIRECTORY: ${{ steps.remote_previous.outputs.directory }}
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          args=()
+          if [[ -n "$PREVIOUS_TAG" ]]; then args+=(--previous .artifacts/release-ci/previous --previous-tag "$PREVIOUS_TAG"); fi
+          if [[ -n "$WINDOW_PREVIOUS_IMAGE" ]]; then args+=(--window-predecessor "$WINDOW_PREVIOUS_IMAGE"); fi
+          if [[ -n "$REMOTE_PREVIOUS_DIRECTORY" ]]; then args+=(--previous-remote-host "$REMOTE_PREVIOUS_DIRECTORY"); fi
+          dbus-run-session -- mutter --headless --virtual-monitor 1440x900 --wayland --wayland-display rove-release-ci -- \
+            node scripts/qualify-release.mjs \
+            .desktop-build/runtime-ci .desktop-build/packaging-ci \
+            ".artifacts/release-ci/sdk/rove-create-plugin-$RELEASE_VERSION.tgz" \
+            .artifacts/release-ci/qualification --require-wayland --powershell "$ROVE_TEST_PWSH" "${args[@]}"
+      - name: Retain qualified application and SDK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.release.outputs.artifact }}
+          path: .artifacts/release-ci/qualification/release/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - name: Retain qualification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rove-linux-x64-evidence
+          include-hidden-files: true
+          path: |
+            .artifacts/release-ci/qualification/qualification.json
+            .artifacts/release-ci/qualification/evidence/**
+            .artifacts/release-ci/remote-predecessor.json
+            test-results/**
+          if-no-files-found: warn
+          retention-days: 14

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self' data:">
+    <title id="page-title"></title>
+    <link rel="stylesheet" href="plugin-manager.css">
+  </head>
+  <body>
+    <script src="rove-appearance.js"></script>
+    <main>
+      <header>
+        <div>
+          <h1 id="title"></h1>
+          <p id="description"></p>
+        </div>
+        <div class="manager-actions"><button id="refresh" class="quiet" type="button"></button><button id="open-core-profile" class="quiet" type="button">Core configuration</button></div>
+      </header>
+      <form id="install-form">
+        <label id="package-label" for="package-spec"></label>
+        <div class="install-row">
+          <input id="package-spec" name="package-spec" autocomplete="off" placeholder="@scope/plugin@1.2.3" required>
+          <button id="install" type="submit"></button>
+        </div>
+      </form>
+      <button id="install-archive" class="quiet" type="button">Install from file…</button>
+      <p class="archive-help">Choose a plugin .tgz package to install or replace a local plugin. The app keeps its own copy.</p>
+      <p id="status" role="status" aria-live="polite"></p>
+      <p id="progress-read-error" role="alert" hidden></p>
+      <section id="package-progress" aria-label="Package operation" hidden>
+        <h2 id="progress-title"></h2>
+        <div class="progress-summary"><strong id="progress-phase" aria-live="polite"></strong><span id="progress-time"></span></div>
+        <progress id="progress-bar" aria-label="Package operation in progress"></progress>
+        <p id="progress-hint"></p>
+        <details id="progress-details"><summary>Package manager output</summary><pre id="progress-output" tabindex="0" aria-label="Package manager output"></pre></details>
+        <button id="copy-progress" class="quiet" type="button" data-progress-action>Copy details</button>
+      </section>
+      <section aria-labelledby="installed-heading">
+        <h2 id="installed-heading"></h2>
+        <ul id="plugins"></ul>
+        <p id="empty"></p>
+      </section>
+      <section id="core-profile" aria-labelledby="core-profile-heading">
+        <h2 id="core-profile-heading">Core configuration</h2>
+        <p>Advanced YAML overrides for this Host. Changes apply to all its workspaces. Applying checks the configuration and restarts the workspace, closing terminals and discarding temporary plugins.</p>
+        <p id="profile-path"></p>
+        <label for="profile-source">Core configuration YAML</label>
+        <textarea id="profile-source" spellcheck="false" autocomplete="off" rows="12" disabled aria-describedby="profile-help"></textarea>
+        <p id="profile-help">Use a YAML patch list. An empty list (<code>[]</code>) uses bundle defaults. Edit <code>config</code> to replace a row’s configuration; disable and insert rows to replace a provider. Drafts remain while Rove is open.</p>
+        <p id="profile-state" aria-live="polite"></p>
+        <div id="profile-error" role="alert" hidden><p id="profile-error-summary"></p><details><summary>Error details</summary><pre id="profile-error-details" tabindex="0"></pre></details></div>
+        <div class="profile-actions"><button id="profile-apply" type="button" disabled>Apply and restart</button><button id="profile-reload" class="quiet" type="button">Reload saved configuration</button></div>
+        <div id="profile-discard-confirm" hidden><p>Discard your unsaved edits and load the saved configuration?</p><div class="profile-actions"><button id="profile-keep" class="quiet" type="button">Keep editing</button><button id="profile-discard" type="button">Discard edits and reload</button></div></div>
+      </section>
+    </main>
+    <script src="plugin-manager.js"></script>
+  </body>
+</html>

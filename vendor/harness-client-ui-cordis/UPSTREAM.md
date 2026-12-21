@@ -1,0 +1,5 @@
+# Harness Cordis UI integration
+
+Source: deepseek-ai/deepseek-harness, commit b2e3b2a0125854567a4a5fcba75782e42fe84901, packages/extensions/ui-cordis.
+
+The original plugin owns inventory, approvals, run cards, business-view slots and @plugin references. In the Electron carrier its stop/remove/run actions use the existing native project-aware endpoints so saved enablement remains durable, and native project/session events invalidate that same inventory. Other carriers retain the original actions. The English panel hint names Rove's existing location. Status labels use the existing secondary-text alias instead of the low-contrast caption alias; checked transformations cover source CSS, emitted CSS and the original Client factory. Failed Run cards also retain the original tool-result error when failed activation supplies no successful run identifier; the checked status adapter covers source, emitted ESM and the Client factory. Other checked transformations cover source, emitted ESM and the Client bundle. Registry, runner, approval, ownership and disposal algorithms are unchanged. See ../harness-import.json and ../../specs/83-cordis-ui-composition.md.

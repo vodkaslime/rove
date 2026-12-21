@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 2,
+  "name": "searchable-status",
+  "version": "0.1.0",
+  "description": "A small status view that contributes to Rove's unified search.",
+  "entry": "index.js",
+  "clientEntry": "client.js",
+  "scope": "global",
+  "source": "local",
+  "capabilities": []
+}

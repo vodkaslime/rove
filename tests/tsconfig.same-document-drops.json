@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.table-widths.json",
+  "include": [
+    "../apps/desktop/renderer/src/*.d.ts",
+    "../packages/editor/src/**/*.d.ts",
+    "../packages/editor/src/client/index.ts",
+    "../packages/editor/src/client/document-panel.tsx",
+    "../packages/editor/test/same-document-transfer.test.ts",
+    "../packages/editor/test/same-document-noop.test.ts",
+    "./window-content-drop-desktop.spec.ts",
+    "./document-drag-desktop.spec.ts",
+    "./source-selection-drop-desktop.spec.ts",
+    "./canvas-content-drop-desktop.spec.ts"
+  ]
+}

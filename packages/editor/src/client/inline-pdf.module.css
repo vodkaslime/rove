@@ -1,0 +1,21 @@
+.preview { display: block; width: 100%; max-width: 42rem; min-width: 0; margin: .4rem 0; border: 1px solid var(--rove-border, #7774); border-radius: 4px; overflow: hidden; container-type: inline-size; font: 12px/1.4 system-ui, sans-serif; color: inherit; }
+.toolbar { display: flex; align-items: center; gap: 4px; min-height: 32px; padding: 2px 4px; background: #8881; white-space: nowrap; }
+.toolbar > span:first-child { margin-right: auto; opacity: .65; font-size: 10px; letter-spacing: .08em; }
+.toolbar button { flex: 0 0 26px; min-width: 26px; min-height: 26px; padding: 0 5px; font-size: 18px; }
+.toolbar input { width: 3.5rem; flex: 0 1 3.5rem; min-width: 20px; padding: 2px 4px; text-align: center; font: inherit; color: inherit; background: transparent; border: 1px solid #8885; border-radius: 3px; }
+.toolbar > span { flex-shrink: 0; }
+@container (max-width: 220px) {
+  .toolbar > span:first-child { display: none; }
+  .toolbar { justify-content: center; font-size: 11px; }
+  .toolbar input { width: 2.5rem; flex-basis: 2.5rem; padding-inline: 2px; }
+}
+.toolbar button, .status button { color: inherit; background: transparent; border: 0; cursor: pointer; border-radius: 3px; }
+.toolbar button:disabled { opacity: .3; cursor: default; }
+.toolbar button:hover:enabled, .status button:hover { background: #8882; }
+.preview :is(button,input):focus-visible { outline: 1px solid currentColor; outline-offset: -2px; }
+.page { position: relative; width: 100%; min-height: 100px; background: #8881; }
+.canvas { width: 100%; }
+.canvas[data-ready=false] { visibility: hidden; }
+.canvas canvas { display: block; width: 100%; height: auto; }
+.status { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 8px; padding: 16px; text-align: center; overflow-wrap: anywhere; }
+.status button { text-decoration: underline; text-underline-offset: 3px; padding: 4px 8px; }

@@ -1,0 +1,9 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "noEmit": true, "allowJs": true, "lib": ["ES2024", "DOM"] },
+  "include": [
+    "../packages/runtime/test/conversation-event-search.test.ts",
+    "../packages/runtime/test/conversation-event-remotes.test.ts",
+    "../apps/desktop/test/conversation-event-http.test.ts"
+  ]
+}

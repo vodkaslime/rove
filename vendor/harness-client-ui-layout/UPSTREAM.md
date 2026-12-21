@@ -1,0 +1,5 @@
+# Harness Layout integration
+
+Source: deepseek-ai/deepseek-harness, commit b2e3b2a0125854567a4a5fcba75782e42fe84901, packages/client/ui-layout.
+
+The original entry owns the Layout store, main-panel lookup and withdrawal reconciliation, navigation cancellation, theme presentation and standard root slots. A checked adaptation adds the ordinary layout.frame slot and passes the original frame props to its occupant. The original AppFrame is the default contribution and waits for its actual UiSession dependency through Cordis injection; Rove supplies its terminal-first frame through the same slot registry. No second store, navigation controller or renderer is added. Source, emitted ESM, declarations and the Client bundle are adapted together by scripts/import-harness-layout.mjs. Source and independently installed Linux frame replacement is qualified; remaining native-capability packaging and its evidence are tracked in the application composition specification. See ../harness-import.json and ../../specs/84-application-composition.md.

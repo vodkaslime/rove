@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "target": "ES2024", "module": "NodeNext", "moduleResolution": "NodeNext",
+    "strict": true, "skipLibCheck": true
+  },
+  "files": [],
+  "references": [{ "path": "./packages/conversation-events/tsconfig.json" }, { "path": "./packages/editor/tsconfig.remote.json" }]
+}

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 2,
+  "name": "media-player",
+  "version": "0.1.0",
+  "description": "Audio, video and moments worth keeping. Connected to your modules and Agent.",
+  "entry": "index.js",
+  "clientEntry": "client.js",
+  "scope": "global",
+  "source": "local",
+  "capabilities": [
+    "media.read",
+    "media.playback",
+    "settings.read",
+    "settings.write",
+    "agent.tools",
+    "search.provide",
+    "view.publish"
+  ],
+  "icon": "media"
+}

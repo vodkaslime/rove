@@ -1,0 +1,41 @@
+# Plugin settings and static inventory
+
+## User workflow
+
+**Settings** opens Harness's original settings shell. **General** contains Appearance, Font size, and existing workspace settings contributions. **Plugins** contains the original **Plugin configuration** and **Plugin list** tabs. The navigation and close control remain visible while the selected page scrolls. The original shell restores focus to its trigger on close and retains its connection status and reconnect action.
+
+The Shell card configures the Bash provider's command timeout and per-stream output cap. The Agent loop card configures the maximum number of parallel-safe tool calls in one group. Cards stage edits until **Save**, preserve drafts across plugin-tab switches, support **Discard**, and stage **Reset to default** without immediately writing. Invalid text blocks saving; Host validation failures retain editable drafts. Settings use the original revision-fenced writes and persist across restarts. Shell changes apply to the next command resolved by that provider, and parallelism changes apply to the next tool group. These settings do not change the visible interactive terminal or Rove's separate direct-argv `terminal.run` service.
+
+**Plugin list** reads the real Host Loader entries, including their module names, entry IDs, effective enablement, and live lifecycle phase. Search matches module names and entry IDs. Rows expand to show full identities and status; read failure offers **Retry**. This is the original read-only snapshot view. It does not become an enable/disable editor or merge the dynamic registry into the static list. Dynamic approvals, versions, run controls, and project persistence remain in [Global plugin panel](23-global-plugin-panel.md).
+
+**Open configuration file** uses the original pathless settings operation. The Host prepares its own settings document and invokes Harness's native text-file opener. Failure remains visible with the action available for retry. This operation does not accept an arbitrary path from the page.
+
+**Diagnostics** is an application section in the same original shell. It displays captured Host warnings and errors separately from the inventory's live lifecycle state. See [Host diagnostics](56-host-diagnostics.md) for capture, filters, clear and workspace ownership.
+
+## Host composition
+
+The Host now mounts its application providers, tools, and desktop transport services as actual entries in Harness's Cordis Loader. Stable IDs and module names belong to those entries. Rove-owned services use Loader's supported `cordis:` builtins; imported Harness providers resolve by their real package names from the runtime package. `mountEntries` only sequences the original `loader.create` calls and waits for `loader.await`. It adds no second plugin registry, evaluator, lifecycle, or failure state.
+
+The importer explicitly installs Loader's original optional `node-addon-require-builtin` peer because this Host composition uses bare-package resolution. The original native helper obtains Node's module loader; its upstream classification and import behavior are unchanged. The dependency lockfile records the resolved native package and platform artifacts. The app does not supply a substitute internal-loader interface or require `--expose-internals`.
+
+The original Host `plugin-inventory` service reads that Loader tree on each request. Its generated Typert contribution and Client Remote descriptor provide `pluginInventory` through the original Gateway. Installed packages may add their own namespaces as described in [Plugin Remotes and discovery](27-plugin-remotes-and-discovery.md). The original Agent preset roster now supplies its real composition groups; see [Agent presets](42-agent-presets.md). Internal child Fibers follow their original owners and are not synthesized as extra Loader entries.
+
+Core application entries now come from the original bundle/profile/patch flow described in [Core profiles](28-core-profiles.md). [Client package delivery](25-client-package-delivery.md) adds explicitly selected local entry lists and original Client dependency delivery. Registry installation, extension bundle layers and transactional upgrades are implemented in [Managed plugin packages](26-managed-plugin-packages.md). The visual profile editor and broader stateful-provider reload qualification remain pending.
+
+## Client composition and extension
+
+The importer retains the original `ui-settings-general`, `ui-settings-plugins`, `ui-settings-plugin-inventory`, and Host inventory sources and artifacts at the existing pinned Harness revision. Original ESM components, controllers, dictionaries, and CSS are exposed through the existing `./ui/*` convention. The general-settings shell and inventory entry point are mounted unchanged.
+
+Rove's `plugin-settings.ts` supplies the original Plugins-section registration and tab-ledger wiring for the providers actually composed by this app. It uses the original `PluginsSettingsSection`, `ConfigurablePluginsTabController`, Bash, AgentLoop and WebSearch controllers, and card components. [Web search](45-web-search.md) mounts the actual DeepSeek provider and credential Remotes; its card follows credential changes and disappears when that provider is disabled. Subagent model-selection controls remain separate work. No placeholder session or credential service is installed to satisfy the full upstream entry point.
+
+The original shell owns `settings.section`; General owns `settings.general.item`. Rove contributes an ordinary General row owning the existing `rove.settings` child slot. The Plugins section owns `settings.plugins.tab`, and its configurable tab owns `settings.plugin.item`, keyed by Host settings namespace. The original tab controller displays the intersection of served namespaces and registered cards. A namespace without a card, or a card without its Host namespace, does not produce an empty configuration shell. Client plugins may bind the original `settingsScope` service and contribute their own cards; their scopes and registrations retract with their owning Fiber.
+
+## Evidence and limits
+
+`packages/runtime/test/plugin-settings.test.ts` reads the real inventory through the generated transport, disables/re-enables/removes an actual Loader entry, and checks both service availability and inventory phase. It changes shell settings through the same transport and checks actual output spilling and timeout termination, stale-write refusal, invalid values, and reset behavior. A scripted model drives the real AgentLoop through serial and parallel groups after changing the concurrency setting.
+
+`tests/plugin-settings-desktop.spec.ts` launches real Electron. It verifies staged editing, invalid-value retention, discard, tab-local drafts and search, persisted settings, reset, searchable module identities, retry after a transport failure, keyboard tab navigation, and focus restoration. A generated Client plugin contributes a keyed settings card, changes appearance through `settingsScope`, and removes its contribution on stop. Its card for an unserved namespace remains absent. On Linux, an executable fixture replaces only the external `xdg-open` application and verifies the original Host document preparation/open path, visible open failure, and retry. Screenshots are saved as `.artifacts/rove-plugin-inventory.png` and `.artifacts/rove-plugin-configuration.png`.
+
+Milestone validation passed: `pnpm typecheck`, `pnpm build`, `pnpm test` with 82 runtime and four desktop configuration tests, the generated API gate, all 2,674 pinned source/artifact hashes, and all 21 real Electron scenarios on Linux. Desktop model tests use local fixtures. The inventory screenshot was visually reviewed at the minimum 1000-by-680 window size; configuration and workspace screenshots were also reviewed.
+
+The static inventory is refreshed on mount or retry, as upstream implements it. Subagent model selection, the visual core-profile editor, broader accessibility, platform release qualification, and real-model quality remain in the [product completion plan](09-product-completion.md). Agent preset selection and management are described in [Agent presets](42-agent-presets.md). Core profile composition itself is implemented as described in [Core profiles](28-core-profiles.md).

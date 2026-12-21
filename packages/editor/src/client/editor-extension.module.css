@@ -1,0 +1,17 @@
+.dialog[open] { width: min(640px, calc(100vw - 32px)); max-width: calc(100vw - 32px); height: fit-content; }
+.dialog:has([data-extension-rich]) { width: min(1100px, calc(100vw - 32px)); height: min(850px, calc(100dvh - 40px)); }
+.dialog:has(.textReview) { width: min(960px, calc(100vw - 32px)); }
+.dialog header strong { min-width: 0; overflow-wrap: anywhere; }
+.dialog header button { flex: 0 0 30px; }
+.dialog > input { width: 100%; box-sizing: border-box; }
+.path { color: var(--dsw-alias-label-secondary); font-size: 12px; overflow-wrap: anywhere; }
+.providers { display: grid; gap: 4px; max-height: 42vh; overflow: auto; margin: 12px 0; }
+.providers button { display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: start; padding: 10px; white-space: normal; }
+.providers button > span { display: grid; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.providers button > small { flex-shrink: 0; }
+.providers small, .export small { color: var(--dsw-alias-label-secondary); font-size: 12px; }
+.message, .textReview pre, .export pre { white-space: pre-wrap; overflow-wrap: anywhere; overflow: auto; max-height: 45vh; }
+.textReview pre, .export pre { font: 12px/1.6 var(--rove-font-mono, monospace); tab-size: 4; }
+.export { display: grid; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+.dialog footer { flex-wrap: wrap; }
+@media (max-width: 600px) { .dialog[open] { width: calc(100vw - 24px); max-width: calc(100vw - 24px); } }

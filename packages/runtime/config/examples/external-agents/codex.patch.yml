@@ -1,0 +1,7 @@
+# Host provider only. The original provider starts the packaged Codex app-server
+# on demand and uses Codex's native configuration. Add a tool to an Agent preset.
+- insert:
+    - id: subagent-codex
+      name: '@deepseek-ai/dsh-subagent-codex'
+      config:
+        permissionMode: never

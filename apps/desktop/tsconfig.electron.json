@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "electron",
+    "outDir": "dist/electron",
+    "noEmit": false,
+    "moduleResolution": "NodeNext"
+  },
+  "include": ["electron/**/*.ts", "electron/**/*.cts"]
+}

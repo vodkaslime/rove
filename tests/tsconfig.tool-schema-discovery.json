@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.inspection-catalog.json",
+  "include": [
+    "../packages/runtime/test/tool-schema-discovery.test.ts",
+    "../vendor/harness-tool-cordis/src/providers.ts"
+  ]
+}

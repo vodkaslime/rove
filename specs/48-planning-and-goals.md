@@ -1,0 +1,39 @@
+# Planning and persistent goals
+
+## Plan workflow
+
+Workspace and Shell presets compose Harness's original Plan mode. Enter `/plan` to select it, or `/plan <request>` to select it and ask the agent to plan a task. The original Plan chip appears beside the composer controls; clicking it or sending `/plan off` leaves planning. Plan guidance asks the model to inspect first, avoid implementation, resolve decisions and present a complete plan through `exit_plan_mode`.
+
+The original review card takes over the composer. **Approve** accepts the plan and permits leaving Plan mode at the next accepted model step. **Refuse** keeps planning; **Chat about it** dismisses the review so the agent can discuss it. Cancelling the task or losing the answerer does not approve the plan. The regular editor remains mounted under the original composer overlay, and the app keeps Cancel task available outside it. Review controls wrap within the narrow sidebar.
+
+Plan mode belongs to the selected Agent composition and is reconstructed from canonical Session history. Changing conversations does not transfer its state. A user selection remains pending until an accepted pre-step records `plan/mode`; the original projection includes that pending selection. The tool catalog stays stable across mode changes. Plan guidance does not change file/shell access policies: the separate permission selector and original providers continue to enforce operations.
+
+The interactive CLI uses the [same question adapter](47-user-questions.md#interactive-cli) to print the complete Markdown plan and the original approval labels. Enter `/question REQUEST approve` to approve, `/question REQUEST refuse [feedback]` to keep planning with optional feedback, or `/question REQUEST discuss` to dismiss the review. Approval accepts no additional text. The original `planReviewOf` identifies the approval option by its declared label, not its position. The original Plan tool still decides whether the returned answer permits leaving Plan mode; the CLI does not maintain separate planning state. `/questions` redisplays pending plans. Cancellation, EOF and quitting never imply approval.
+
+## Goal workflow
+
+Use `/goal <objective>` to start a persistent objective in the current conversation. The original driver schedules continuation in that same Agent after its current turn settles. It retains the original round limit, competition with ordinary queued input, exact goal/revision checks and tool authority rules. The model can inspect, create and update goals through `get_goal`, `create_goal` and `update_goal`.
+
+The original Goal bar displays the objective and state above the composer. **Pause goal** pauses the objective and cancels the current execution; **Resume goal** explicitly arms continuation again. **Edit goal** changes the objective, and **Clear goal** removes it. Clearing a goal is separate from cancelling an already running turn. Completed goals leave the bar while their events and results remain in conversation history. The original `/goal`, `/goal edit <objective>`, `/goal pause`, `/goal resume` and `/goal clear` commands are also available.
+
+Cancelling an automatic goal round pauses the goal. A model-initiated pause lets the current turn finish and explain its result, but the model cannot resume a human-paused goal. Delegated children cannot create goals using delegated authority. Model-reported blocking during automatic continuation retains the original minimum of three goal rounds; exhausting the configured round budget blocks and disarms continuation.
+
+Durable phase and process-local activation are distinct. Reopening a conversation restores its goal but does not automatically arm execution. An active goal restored without activation offers Resume; a paused goal remains paused. Normal app shutdown cancels active Rove tasks, so an admitted automatic goal round is paused through that existing cancellation path. Editing, pausing, clearing and completion remain canonical events rather than app-owned parallel state.
+
+## Composition and caller attribution
+
+The importer includes the original `plan-mode`, `goal`, `goal-round-driver`, `command-goal`, `tool-goal`, `client-ui-plan` and `client-ui-goal` packages. Only the existing package namespace and emitted UI export adaptations apply. The Plan group, service isolation and guidance come from the pinned upstream Cordis preset. Goal state and its driver are shared Host services; command/tool consumers belong to each preset. The desktop seats the original Plan control and Goal dock using the original Session scopes and Conversation projections.
+
+Native Remote requests enter through the application pipe outside Agent execution; generated arguments resolve explicit owners. They do not join an Agent registry's drain lifetime, as documented in [Stateful Host provider lifetimes](88-host-provider-lifetimes.md). Native slash commands retain their resolved Agent while clearing initiating attribution through the original `AgentRegistry.withoutInitiator`. This preserves the original distinction between a user's Pause gesture and an Agent's `update_goal`: attributing all native requests to the selected Agent would suppress the original driver cancellation on human Pause. Model tool execution retains its original initiator. No Goal scheduler, Plan state machine, question protocol or permission behavior is replaced.
+
+## Verification and limits
+
+`packages/runtime/test/planning.test.ts` exercises actual AgentLoop requests: Plan guidance and stable tool catalogs, preset/session isolation, permission independence, refusal/dismissal/approval, absent answerers and restart; Goal creation, same-session continuation, revision checks, native command cancellation, model pause, child authority, model resumption refusal, three-round blocking, round limits and active-but-disarmed recovery.
+
+`tests/planning-scenarios.ts` runs through source and independently installed Electron. It covers Plan review refusal, dismissal, task cancellation, switching away and returning, approval and restart; Goal pause aborting a held HTTP model request, edit, session isolation, paused restart, resume, task cancellation, model completion, clear and durable recovery. It checks review button bounds and records `.artifacts/rove-plan-review*.png` and `.artifacts/rove-goal-controls*.png`.
+
+The permission regression exposed a restart failure involving an unreleased settings lock. A separate deterministic desktop test reproduced lost workspace selection when repeated quit requests bypassed an in-progress shutdown. The app now prevents subsequent quit requests until its existing Host/settings drain finishes. `tests/shutdown-desktop.spec.ts` holds the original settings lock while admitting a selection, issues repeated quit requests, releases the competing writer, and verifies the selected conversation was saved and the lock released. The original settings provider and lock protocol remain unchanged.
+
+Linux validation passed 182 application tests (170 runtime, two CLI and ten desktop Host), typechecking, the API gate and 4,012 imported hashes. Nine distinct source Electron scenarios passed across this workflow and its interaction/plugin regressions. A fresh 184-package offline seed passed the managed registry transaction and Plan/Goal scenarios. Source and installed screenshots were visually reviewed.
+
+These workflows use local model fixtures and do not qualify live-model planning quality or non-Linux releases. CLI process tests now cover refusal with feedback, discussion, explicit approval, task cancellation and Plan-mode recovery after restart, including actual terminal input. Without an answerer the original tool retains Plan mode. Installed CLI qualification is recorded with [Structured user questions](47-user-questions.md). Other product requirements remain in [Product completion](09-product-completion.md).

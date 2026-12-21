@@ -1,0 +1,3 @@
+# Harness desktop release helpers
+
+Source: apps/desktop/scripts at the revision in ../harness-import.json. The macOS code-signing, signature verification, notarization, pnpm CAS rewrite and Windows SafeNet/NSIS signing implementations are copied unchanged apart from replacing the DSH_DESKTOP_ environment prefix with ROVE_DESKTOP_. The package-target resolver is extracted with its original supported macOS/Windows targets and native-host requirements. TypeScript helpers retain their source and are emitted as ESM by the importer. This build-only package does not enter the application or SDK dependency closure. No DeepSeek release identity, credentials, update destination or publishing command is included.

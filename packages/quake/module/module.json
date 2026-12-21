@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 2,
+  "name": "quake",
+  "version": "0.1.0",
+  "description": "A brief shake across your workspace, from any module.",
+  "entry": "index.js",
+  "clientEntry": "client.js",
+  "scope": "global",
+  "source": "local",
+  "capabilities": [
+    "settings.read",
+    "settings.write",
+    "view.publish"
+  ],
+  "icon": "quake"
+}

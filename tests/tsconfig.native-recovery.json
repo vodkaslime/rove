@@ -1,0 +1,18 @@
+{
+  "extends": "./tsconfig.continuous-presentation.json",
+  "include": [
+    "../apps/desktop/renderer/src/*.d.ts",
+    "../packages/editor/src/**/*.d.ts",
+    "../packages/editor/src/client/index.ts",
+    "../packages/editor/test/document-comments.test.ts",
+    "../packages/editor/test/document-panes.test.ts",
+    "../packages/editor/test/document-comment-drafts.test.ts",
+    "./document-scale-desktop.spec.ts",
+    "./document-recovery-desktop.spec.ts",
+    "./document-source-desktop.spec.ts",
+    "./document-panes-desktop.spec.ts",
+    "./document-shared-panes-desktop.spec.ts",
+    "./document-comments-desktop.spec.ts",
+    "./live-recovery-desktop.spec.ts"
+  ]
+}

@@ -1,0 +1,195 @@
+# Desktop services compose after the base Host bundle.
+- insert:
+    - id: connection
+      name: "@deepseek-ai/dsh-client-connection"
+
+    - id: typert
+      name: "@deepseek-ai/dsh-typert-registry"
+
+    - id: gateway
+      name: "@deepseek-ai/dsh-api-gateway"
+
+    - id: remotes
+      name: "@deepseek-ai/dsh-api-remotes"
+
+    - id: settings
+      name: "@deepseek-ai/dsh-settings-file"
+      config:
+        path: !!js ctx.roveLaunch.settingsPath
+
+    - id: theme
+      name: "@deepseek-ai/dsh-client-ui-theme"
+
+    - id: settings-controller
+      name: "@deepseek-ai/dsh-api-settings-controller"
+
+    - id: client-renderer
+      name: "@deepseek-ai/dsh-client-ui-renderer"
+
+    - id: layout-ui
+      name: "@deepseek-ai/dsh-client-ui-layout"
+
+    - id: desktop-client
+      name: "@rove/desktop-client"
+
+    - id: desktop-frame
+      name: "@rove/desktop"
+
+    - id: desktop-terminal
+      name: "@rove/desktop-terminal"
+
+    - id: editor-capabilities
+      name: "@rove/editor"
+
+    - id: kitty-mode
+      name: "@rove/kitty-mode"
+
+    - id: quake
+      name: "@rove/quake"
+
+    - id: party-popper
+      name: "@rove/party-popper"
+
+    - id: memos
+      name: "@rove/memo"
+
+    - id: media-player
+      name: "@rove/media"
+
+    - id: mail
+      name: "@rove/mail"
+
+    - id: desktop-integration
+      name: "@rove/desktop-integration"
+
+    - id: conversation-events
+      name: "@rove/conversation-events"
+
+    - id: client-settings
+      name: "@deepseek-ai/dsh-client-ui-settings"
+
+    - id: model-settings
+      name: "@deepseek-ai/dsh-client-ui-settings-models"
+
+    - id: client-runner
+      name: "@deepseek-ai/dsh-cordis-client-runner"
+
+    - id: typert-loader
+      name: "@deepseek-ai/dsh-typert-loader"
+
+    - id: client-modules
+      name: "@deepseek-ai/dsh-client-modules"
+
+    - id: attachment-store
+      name: "@deepseek-ai/dsh-attachment-local"
+      config:
+        dshHome: !!js ctx.roveLaunch.dataHome
+
+    - id: workspace-registry
+      name: "@deepseek-ai/dsh-workspace"
+
+    - id: workspace-controller
+      name: "@deepseek-ai/dsh-api-workspace-controller"
+
+    - id: directory-picker
+      name: "@deepseek-ai/dsh-host-directory-picker-native"
+
+    - id: workspace-ui
+      name: "@deepseek-ai/dsh-client-ui-workspace"
+
+    - id: default-model
+      name: "@deepseek-ai/dsh-agent-default-model"
+      config:
+        provider: "rove"
+        model: !!js ctx.roveLaunch.profile?.model ?? 'unconfigured'
+
+    - id: file-upload
+      name: "@deepseek-ai/dsh-client-file-upload"
+
+    - id: session-controller
+      name: "@deepseek-ai/dsh-api-session-controller"
+
+    - id: ui-session
+      name: "@deepseek-ai/dsh-client-ui-session"
+
+    - id: conversation-ui
+      name: "@deepseek-ai/dsh-client-ui-conversation"
+
+    - id: agent-preset-ui
+      name: "@deepseek-ai/dsh-client-ui-agent-preset"
+
+    - id: workspace-files
+      name: "@deepseek-ai/dsh-api-workspace-files"
+
+    - id: client-resources
+      name: "@deepseek-ai/dsh-client-resources"
+
+    - id: sidebar-documentpreview
+      name: "@deepseek-ai/dsh-client-ui-sidebar-documentpreview"
+
+    - id: deliverables
+      name: "@deepseek-ai/dsh-client-ui-deliverables"
+
+    # Feature presentation follows the same Host/Client graph as installed plugins.
+    - id: settings-general
+      name: "@deepseek-ai/dsh-client-ui-settings-general"
+
+    - id: plugin-inventory-ui
+      name: "@deepseek-ai/dsh-client-ui-settings-plugin-inventory"
+
+    - id: input-triggers
+      name: "@deepseek-ai/dsh-client-ui-input-trigger"
+
+    - id: commands-ui
+      name: "@deepseek-ai/dsh-client-ui-commands"
+
+    - id: skills-ui
+      name: "@deepseek-ai/dsh-client-ui-skill"
+
+    - id: references-ui
+      name: "@deepseek-ai/dsh-client-ui-reference"
+
+    - id: subagents-ui
+      name: "@deepseek-ai/dsh-client-ui-subagent"
+
+    - id: approval-ui
+      name: "@deepseek-ai/dsh-client-ui-approval"
+
+    - id: questions-ui
+      name: "@deepseek-ai/dsh-client-ui-user-questions"
+
+    - id: plan-ui
+      name: "@deepseek-ai/dsh-client-ui-plan"
+
+    - id: goal-ui
+      name: "@deepseek-ai/dsh-client-ui-goal"
+
+    - id: schedule-ui
+      name: "@deepseek-ai/dsh-client-ui-schedule"
+
+    - id: permissions-ui
+      name: "@deepseek-ai/dsh-client-ui-permission-presets"
+
+    - id: model-selection-ui
+      name: "@deepseek-ai/dsh-client-ui-model-selection"
+
+    - id: tool-ui
+      name: "@deepseek-ai/dsh-client-ui-tool"
+
+    - id: trajectory-ui
+      name: "@deepseek-ai/dsh-client-ui-trajectory"
+
+    - id: chat-ui
+      name: "@deepseek-ai/dsh-client-ui-chat"
+
+    - id: cordis-ui
+      name: "@deepseek-ai/dsh-client-ui-cordis"
+
+    - id: workflow-ui
+      name: "@deepseek-ai/dsh-client-ui-workflow-run"
+
+    - id: attachments-ui
+      name: "@deepseek-ai/dsh-client-ui-attachment"
+
+    - id: plugin-settings-ui
+      name: "@deepseek-ai/dsh-client-ui-settings-plugins"

@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.block-suggestions.json",
+  "include": [
+    "../apps/desktop/renderer/src/*.d.ts",
+    "../packages/editor/src/**/*.d.ts",
+    "../packages/editor/src/client/document-panel.tsx",
+    "../packages/editor/src/client/index.ts",
+    "../packages/editor/test/document-drag-peers.test.ts",
+    "./window-content-drop-desktop.spec.ts"
+  ]
+}

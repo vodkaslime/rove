@@ -1,0 +1,2 @@
+name: Persistent shell
+description: Keep shell state across Agent turns with Harness's persistent Bash or PowerShell tool, interactive sessions and visible terminal context.

@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "name": "workspace-clock",
+  "version": "0.1.0",
+  "description": "A small clock written as an editable Cordis module.",
+  "entry": "index.js",
+  "scope": "global",
+  "source": "local",
+  "capabilities": ["view.publish", "timer"]
+}

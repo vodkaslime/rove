@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.continuous-presentation.json",
+  "include": [
+    "../apps/desktop/renderer/src/*.d.ts",
+    "../packages/editor/src/**/*.d.ts",
+    "../packages/editor/src/client/index.ts",
+    "../packages/editor/test/markdown-markers.test.ts",
+    "../packages/editor/test/markdown-definitions.test.ts",
+    "../packages/editor/test/markdown-containers.test.ts",
+    "./markdown-markers-desktop.spec.ts",
+    "./document-scale-desktop.spec.ts",
+    "./markdown-container-presentation-desktop.spec.ts",
+    "./markdown-reading-desktop.spec.ts",
+    "./window-content-drop-desktop.spec.ts"
+  ]
+}

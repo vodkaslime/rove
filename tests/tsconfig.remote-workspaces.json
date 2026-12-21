@@ -1,0 +1,41 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "lib": [
+      "ES2023",
+      "DOM",
+      "DOM.Iterable"
+    ]
+  },
+  "include": [
+    "../apps/desktop/renderer/src/vite-env.d.ts",
+    "./remote-workspaces-desktop.spec.ts",
+    "./remote-clients-desktop.spec.ts",
+    "./remote-client-agents-desktop.spec.ts",
+    "./remote-client-crash-desktop.spec.ts",
+    "./remote-client-crash-managed.spec.ts",
+    "./remote-client-crash-packaged.spec.ts",
+    "./browser-draft-crash-desktop.spec.ts",
+    "./browser-draft-crash-managed.spec.ts",
+    "./browser-draft-crash-packaged.spec.ts",
+    "./remote-client-management-desktop.spec.ts",
+    "./remote-client-management-packaged.spec.ts",
+    "./remote-core-configuration-desktop.spec.ts",
+    "./remote-plugin-management-desktop.spec.ts",
+    "./remote-plugin-startup-repair-desktop.spec.ts",
+    "./remote-management-closure-desktop.spec.ts",
+    "./remote-management-closure-packaged.spec.ts",
+    "./remote-conversation-deletion-desktop.spec.ts",
+    "./remote-conversation-deletion-packaged.spec.ts",
+    "./remote-host-stop-desktop.spec.ts",
+    "./ssh-connections-desktop.spec.ts",
+    "./ssh-project-desktop.spec.ts",
+    "./remote-file-download-desktop.spec.ts",
+    "./remote-saved-connections-desktop.spec.ts",
+    "./remote-module-export-desktop.spec.ts",
+    "./remote-connection-lifecycle-desktop.spec.ts",
+    "./remote-management-packaged.spec.ts"
+  ]
+}

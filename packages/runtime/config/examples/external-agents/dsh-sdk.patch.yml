@@ -1,0 +1,10 @@
+# An independent original Harness CLI with an isolated home. Configure that
+# runtime's model/credentials explicitly through env or its native settings.
+- insert:
+    - id: subagent-dsh-sdk
+      name: '@deepseek-ai/dsh-subagent-dsh-sdk'
+      config:
+        dshHome: !!js ctx.roveLaunch.rootDir + '/.rove/external-harness'
+        profile: sdk
+        provider: deepseek-official
+        model: deepseek-v4-flash

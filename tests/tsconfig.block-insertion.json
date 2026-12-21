@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.block-suggestions.json",
+  "include": [
+    "../apps/desktop/renderer/src/*.d.ts", "../packages/editor/src/**/*.d.ts",
+    "../packages/editor/test/markdown-block-menu.test.ts",
+    "./markdown-block-insertion-desktop.spec.ts"
+  ]
+}

@@ -1,0 +1,3 @@
+import { modelMigrationScenario } from './model-migration-scenarios.js'
+if (!process.env.ROVE_TEST_EXECUTABLE) throw new Error('ROVE_TEST_EXECUTABLE must identify the packaged desktop executable')
+modelMigrationScenario(true, process.env.ROVE_TEST_EXECUTABLE)

@@ -1,0 +1,1 @@
+window.roveAppearance.applyInitial()

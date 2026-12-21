@@ -1,0 +1,33 @@
+.rove-editor-ui.bn-root[data-color-scheme] {
+  font-family: system-ui, sans-serif;
+  --bn-ui-base-z-index: 100;
+  --bn-colors-editor-text: var(--dsw-alias-label-primary);
+  --bn-colors-editor-background: var(--dsw-alias-bg-base);
+  --bn-colors-menu-text: var(--dsw-alias-label-primary);
+  --bn-colors-menu-background: var(--dsw-alias-bg-base);
+  --bn-colors-hovered-text: var(--dsw-alias-label-primary);
+  --bn-colors-hovered-background: var(--dsw-alias-interactive-bg-hover);
+  --bn-colors-selected-text: var(--dsw-alias-label-primary);
+  --bn-colors-selected-background: var(--dsw-alias-interactive-bg-active);
+  --bn-colors-border: var(--dsw-alias-border-l1);
+  --bn-colors-side-menu: var(--dsw-alias-label-secondary);
+  --bn-border-radius: 4px;
+}
+
+/* Keep floated descendants out of the document's scrollable overflow. In
+ * particular, focusing/scrolling a long nested palette must not scroll the
+ * workbench underneath it and invalidate the original editor selection. */
+.rove-editor-ui.bn-root:not(.bn-container) {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 100vw;
+  height: 0;
+  z-index: var(--bn-ui-base-z-index);
+}
+
+/* A portal escapes panes, but still needs to fit a small desktop window. */
+.rove-editor-ui.bn-root .bn-formatting-toolbar {
+  box-sizing: border-box;
+  max-width: calc(100vw - 16px);
+  flex-wrap: wrap;
+}

@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.module-view-focus.json",
+  "include": [
+    "../apps/desktop/renderer/src/*.d.ts",
+    "./module-view-focus-desktop.spec.ts",
+    "./module-library-desktop.spec.ts"
+  ]
+}

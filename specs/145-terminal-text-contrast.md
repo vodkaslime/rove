@@ -1,0 +1,41 @@
+# Terminal text contrast
+
+**Status:** Implemented in the frozen `0.1.0-alpha.10-dev.9` candidate with passing independent build, focused Settings tests and types. Actual source and independently installed desktop rendering, shell continuity, page reload and restart now pass with the unchanged contrast implementation in [current dev.10](146-startup-failure-recovery.md#successor-delivery). Portable/AppImage and complete delivery qualification remain in progress. All dev.8/dev.9 sources and artifacts remain retained, neither is promoted, and the prepared default remains alpha.9.
+
+## User outcome
+
+Colored terminal text should remain readable when the application changes between light and dark themes. PowerShell desktop screenshots in [PowerShell delivery](144-powershell-sdk-delivery.md) exposed yellow, green and pale input tokens against a white background. The terminal previously changed its background while leaving xterm's minimum text contrast at its default of 1.
+
+**Settings → Terminal → Minimum text contrast** now defaults to 4.5 and accepts values from 1 to 21 in steps of 0.1, matching xterm's precision. Choosing 1 preserves original colors; higher values ask the terminal renderer to adjust foreground colors against their displayed backgrounds. Saving applies to running and future terminals without changing shell processes, environment, commands or captured output. Restore defaults returns the value to 4.5. Existing saved settings without this field adopt the default while retaining their other preferences.
+
+## Existing owners
+
+Use the installed xterm library's `minimumContrastRatio` option. The original Harness Settings schema, file provider, revision checks and Client mirror own persistence and updates. The existing terminal preference subscription supplies the option to xterm, and the existing theme subscription supplies background changes. No additional color transform, renderer, process owner or plugin runtime is introduced.
+
+The setting is a text rendering preference, not a claim of whole-application accessibility conformance. xterm retains its own treatment of dim text, background-like glyphs and decorations. Shells and plugins still determine the underlying output and escape sequences. The recorded low-contrast dev.8 screenshots remain valid evidence for that earlier candidate.
+
+## Required verification
+
+- Exercise Settings with a saved pre-field configuration, invalid bounds/types, explicit original-color and higher-contrast choices, restart persistence and reset without losing existing font/cursor choices.
+- Measure actual rendered ANSI, truecolor and explicit-background text independently of xterm's color algorithm. Verify light and dark themes, default 4.5, explicit 7 and original colors at 1.
+- Keep the same shell PID and environment through preference changes, theme changes and page reload. Verify a new pane adopts the preference and a fresh application launch restores the saved setting.
+- Run the actual source, independently installed, relocated portable and AppImage workflows; review screenshots and retained numeric observations. Keep the existing search/preferences and PowerShell workflows valid.
+- Complete matching application/SDK/Host delivery before promoting this source. Preserve the full [product completion plan](09-product-completion.md), including real-model quality, public distribution and native platform work.
+
+The shared desktop scenario is `tests/terminal-contrast-scenarios.ts`; Host migration/persistence coverage lives in `apps/desktop/test/terminal-preferences.test.ts`. Evidence belongs under `.artifacts/terminal-readability/`. A prepared scenario or successful compilation alone does not establish rendered readability.
+
+## Preparation evidence
+
+An independent dev.9 snapshot has 6,556 source inputs and 6,865 files after compilation. Frozen offline dependency installation and the production build pass. Both focused Settings cases pass without skips, covering old configuration, original-color persistence, reset, invalid values and revision refusal. Renderer, contrast/preferences scenario and release scenario type programs pass. The existing import gates verify 5,058 Harness records, eight shell/license records and generated APIs. Both selected Wayland/PowerShell preflight refusal cases pass. The matching SDK archive passes its complete independent creation, same-version upgrade, migration, cancellation/retry, failed-build repair, relocation and export workflow, including actual dev.8-to-dev.9 author upgrade, in 77.7 seconds. The 234-package runtime passes offline installation and executable preparation.
+
+Matching manual-download and configured-update AppImage and portable packaging now pass. For each variant the original contents verifier compares all 234 manifests, 5,548 non-manifest package files, 257 seed files and 712 remote Host files with zero differences. The manual portable archive has 831 files; the configured archive has 832, including its update configuration. The matching application/SDK bundles pass staging and independent verification of five manual assets and six configured assets. Evidence is `{manual,configured}-contents.json` and `release-{manual,configured}-{stage,verify}.log` under `.artifacts/terminal-readability/`. This verifies the packaged inputs and delivery files; actual rendered-output and full release execution remain unqualified. The configured variant uses the local qualification-only `.invalid` update origin. Neither bundle is a public release or a promoted default.
+
+All 6,859 frozen dev.8 candidate files still match their retained inventory while its configured/manual release coordinator runs. The main checkout's retained desktop build is not rebuilt. No dev.9 Electron case has run yet; the shared compositor is reserved for the active complete release. The new rendered-color test measures actual CSS colors for ANSI, truecolor and explicit-background output independently of xterm's algorithm. Its compilation does not establish a passing graphical result. The independent dev.9 candidate retains its preparation-time documentation and source inventories; this later progress record does not change its application or packaged inputs.
+
+Independent focused-test inputs are prepared outside the repository. All 831 extracted portable files, symlinks and modes match the completed manual package, and the executable AppImage copy retains its verified archive hash. `focused-carrier-inputs.json` records their exact locations. The prepared `run-focused-carriers.py` uses the existing source, installed, portable and AppImage scenarios sequentially after the complete preceding release finishes. Its syntax check passes; the runner has not executed and supplies no graphical qualification by itself.
+
+## Actual successor rendering
+
+The dev.10 source desktop scenario passes in 18.1 seconds with the same contrast implementation. Default light-theme ANSI yellow and green measure 5.2906 and 4.5609 respectively; original colors measure 1.2420 and 1.6143. With the requested value 7, the lowest measured sample is 7.0047 in the light theme and 7.0585 in the dark theme. Truecolor and explicit backgrounds, live preference/theme changes, retained shell identity and environment, page reload, new panes, reset and restart all pass. Light, original-color and dark screenshots were reviewed. Exact observations and screenshots are retained under `.artifacts/startup-recovery/source-focused-results/terminal-contrast-desktop--a811d--changes-reload-and-restart/evidence/`.
+
+The independently installed dev.10 contrast case also passes in 46.4 seconds, including matching minimum sample ratios, retained shell environment, reload, reset and restart. Its reviewed light/dark screenshots and exact observations are under `.artifacts/startup-recovery/managed-remaining-results/terminal-contrast-managed--b5f60--changes-reload-and-restart/evidence/`. This qualifies source and installed rendering for dev.10; packaged journeys and complete matching release still need their own results. The retained dev.9 focused runner remains unused; successor delivery preserves its acceptance requirements without executing or promoting the intermediate candidate.

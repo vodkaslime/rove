@@ -1,0 +1,22 @@
+{
+  "extends": "./tsconfig.discussion-layout.json",
+  "include": [
+    "../apps/desktop/renderer/src/*.d.ts",
+    "../packages/editor/src/**/*.d.ts",
+    "./private-markdown-web-desktop.spec.ts",
+    "./markdown-web-desktop.spec.ts",
+    "./markdown-comments-desktop.spec.ts",
+    "./markdown-structured-suggestions-desktop.spec.ts",
+    "./markdown-container-insertion-desktop.spec.ts",
+    "./markdown-content-insertion-desktop.spec.ts",
+    "./markdown-table-media-desktop.spec.ts",
+    "./discussion-layout-desktop.spec.ts",
+    "./document-comments-desktop.spec.ts",
+    "./document-panes-desktop.spec.ts",
+    "./document-shared-panes-desktop.spec.ts",
+    "./document-block-suggestions-desktop.spec.ts",
+    "./source-panes-desktop.spec.ts",
+    "./markdown-container-presentation-desktop.spec.ts",
+    "../packages/editor/test/markdown-containers.test.ts"
+  ]
+}

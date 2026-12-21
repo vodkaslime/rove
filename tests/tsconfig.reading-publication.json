@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.block-suggestions.json",
+  "include": [
+    "../apps/desktop/renderer/src/*.d.ts",
+    "../packages/editor/src/**/*.d.ts",
+    "../packages/editor/src/client/document-panel.tsx",
+    "../packages/editor/test/document-publication.test.ts",
+    "./document-publication-desktop.spec.ts"
+  ]
+}

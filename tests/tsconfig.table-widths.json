@@ -1,0 +1,18 @@
+{
+  "extends": "./tsconfig.table-media.json",
+  "include": [
+    "../apps/desktop/renderer/src/*.d.ts",
+    "../packages/editor/src/**/*.d.ts",
+    "../packages/editor/src/client/document-panel.tsx",
+    "../packages/editor/src/client/index.ts",
+    "../packages/editor/test/markdown-table-widths.test.ts",
+    "./markdown-table-widths-desktop.spec.ts",
+    "./markdown-structured-suggestions-desktop.spec.ts",
+    "./markdown-table-media-desktop.spec.ts",
+    "./markdown-table-writing-desktop.spec.ts",
+    "./markdown-tables-desktop.spec.ts",
+    "./markdown-export-desktop.spec.ts",
+    "./document-portability-desktop.spec.ts",
+    "./canvas-content-drop-desktop.spec.ts"
+  ]
+}

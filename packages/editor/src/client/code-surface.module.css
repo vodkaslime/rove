@@ -1,0 +1,21 @@
+.surface { --rove-editor-keyword: color-mix(in srgb, var(--dsw-alias-label-primary) 65%, var(--dsw-alias-brand-primary)); }
+.surface :focus-visible { outline: 1px solid var(--dsw-alias-label-secondary); outline-offset: -1px; }
+.surface :global(.cm-content[contenteditable=true]):focus-visible,
+.surface[data-document-writing-surface] :global(.cm-content[aria-readonly=true]):focus-visible { outline: none; }
+/* Reading retains selection and keyboard access without an insertion cursor.
+   A stationary focus rail identifies the pane without outlining the page. */
+.surface[data-document-writing-surface] :global(.cm-content[aria-readonly=true]) { caret-color: transparent; }
+.surface[data-document-writing-surface] :global(.cm-editor:has(.cm-content[aria-readonly=true]) .cm-cursorLayer) { display: none; }
+.surface[data-document-writing-surface] :global(.cm-editor:has(.cm-content[aria-readonly=true]:focus-visible))::after { content: ''; position: absolute; inset-block: 8px; inset-inline-start: 0; width: 2px; background: var(--dsw-alias-label-secondary); pointer-events: none; z-index: 2; }
+/* A loaded reading image keeps its original-image action available on hover or
+   keyboard focus, without reserving an empty control row beneath every image. */
+.surface[data-document-writing-surface] :global(.cm-editor:has(.cm-content[aria-readonly=true]) .rove-markdown-image:has(> .rove-markdown-media-status[hidden])) { position: relative; }
+.surface[data-document-writing-surface] :global(.cm-editor:has(.cm-content[aria-readonly=true]) .rove-markdown-image:has(> .rove-markdown-media-status[hidden]) > .rove-markdown-image-frame) { min-height: 26px; }
+.surface[data-document-writing-surface] :global(.cm-editor:has(.cm-content[aria-readonly=true]) .rove-markdown-image:has(> .rove-markdown-media-status[hidden]) > .rove-markdown-media-actions) { position: absolute; inset-block-start: 12px; inset-inline-start: 4px; z-index: 1; }
+.surface[data-document-writing-surface] :global(.cm-editor:has(.cm-content[aria-readonly=true]) .rove-markdown-image:has(> .rove-markdown-media-status[hidden]) .rove-markdown-media-original:not([hidden])) { display: grid; place-items: center; width: 26px; height: 26px; max-width: none; padding: 0; border: 1px solid var(--dsw-alias-border-l1); border-radius: 3px; background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); font-size: 0; }
+.surface[data-document-writing-surface] :global(.cm-editor:has(.cm-content[aria-readonly=true]) .rove-markdown-image:has(> .rove-markdown-media-status[hidden]) .rove-markdown-media-original:not([hidden]))::before { content: ''; width: 14px; height: 14px; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.5' d='M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5'/%3E%3C/svg%3E") center / contain no-repeat; }
+.surface :global(.cm-textfield) { color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-base); border: 1px solid var(--dsw-alias-border-l1); border-radius: 3px; padding: 3px 6px; width: auto; max-width: 100%; box-sizing: border-box; }
+.surface :global(.cm-button) { background-image: none; background-color: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); border: 1px solid var(--dsw-alias-border-l1); border-radius: 3px; min-height: 24px; font: inherit; text-transform: none; }
+.surface :global(.cm-panel) { font-size: 12px; }
+.surface :global(.cm-search label) { display: inline-flex; align-items: center; gap: 4px; margin: 0 4px; white-space: nowrap; color: inherit; font: inherit; }
+.surface :global(.cm-search input[type=checkbox]) { width: auto; padding: 0; }

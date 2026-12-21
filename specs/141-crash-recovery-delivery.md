@@ -1,0 +1,39 @@
+# Desktop crash recovery delivery
+
+**Status:** Retained `0.1.0-alpha.10-dev.6` candidate; its configured qualifier failed in the installed stage with 21 passing cases and one package-management failure. Matching delivery continues in [dev.7](142-plugin-delivery.md), including the corrected SDK license and published-plugin qualification. The prepared alpha.9 default is unchanged. This candidate combines the remote-client work with the subsequent crash correction; it does not inherit qualification of earlier application bytes.
+
+## User outcome
+
+The installed application retains unsent local and remote text drafts after an abrupt desktop process exit. Reconnecting the affected desktop retires its abandoned remote terminals and restores saved output and directories in fresh shells. Another desktop continues using its original shells and shared plugins. The remote Host retains its original Harness lifetime.
+
+The candidate includes the existing management, conversation deletion, independent-client and history-import changes from [Remote client delivery](139-remote-client-delivery.md), together with [Desktop crash recovery](140-desktop-crash-recovery.md). Runners, authorization, composition and package transactions remain Harness-owned.
+
+## Qualification and artifact ownership
+
+Build a fresh desktop, standalone SDK, offline runtime and bundled remote Host with matching version metadata. Freeze the application inputs before qualification. Preserve alpha.9, the earlier dev.5 artifacts and their failed runs. Do not mix a later README or application build into the source inventory of an earlier archive.
+
+The complete release qualifier includes both local and remote process-loss journeys in source, independent installation, relocated portable and actual AppImage stages. The remote journey uses a Host and plugin dependency closure from the independently installed application in managed and packaged cases. It checks actual shell process identities, owner cleanup, separate desktop drafts, saved output/directory restoration, continued shared-plugin use and no model requests. The local journey checks two drafts and retirement of submitted text. Neither case inserts a test-only browser flush.
+
+Retain all existing release checks: exact package/archive contents, SDK author creation and upgrade from alpha.9, remote Host candidate rejection/rollback and upgrade from the retained dev.4 package, native workspace restoration, package/core operations, remote multi-client workflows and desktop version upgrades. Configured-update delivery additionally covers automatic AppImage replacement with default/custom profiles and multiple windows. Manual-download packaging and qualification remain a separate variant.
+
+## Preceding evidence
+
+The dev.5 complete qualifier passes contents, remote Host and SDK checks, then fails one Wayland restoration case after 26 passing desktop cases. Diagnostic runs establish that the compositor initially maximizes the test windows and finishes unmaximize resizing asynchronously. Corrected setup establishes the requested normal rectangle; final checks observe actual visible bounds as well as cached normal bounds. Focused X11 and Wayland cases and test types pass against unchanged dev.5 application bytes.
+
+The corrected dev.5 complete attempt fails its source/archive comparison because `@rove/desktop-integration/README.md` already documents subsequent crash behavior. Its report identifies that single differing packed file; prepared/package/portable/remote-Host checks report no other differences. This is retained as a failed run, not bypassed or relabeled. Dev.6 delivers the current implementation and documentation together instead of repacking the earlier version in place.
+
+Independent crash source and installed evidence remains in the preceding specification. Its passes do not replace this version's complete release verification.
+
+## Current evidence
+
+The independent snapshot under `.artifacts/crash-recovery-delivery/source-candidate` contains 6,872 source and built files with retained inventories. Its frozen offline installation, production build, desktop/CLI types, runtime API check, 5,058 Harness import hashes and seven shell hashes pass. Both remote owner-cleanup cases and two release-preflight cases pass. The 234-package offline runtime and matching SDK archive are prepared.
+
+Four focused source cases pass on the original 1440×900 compositor: local and remote desktop process loss, X11 restoration and Wayland restoration. Recovery screenshots were reviewed. Both independently installed local and remote crash journeys pass in 2.2 minutes. The remote case reopens both desktops through their installed application paths and launches its separate Host and fixture dependencies from that installation. All three installed recovery screenshots were reviewed. Configured-update packaging has completed with matching AppImage and portable archives and a release manifest. The separate manual-download AppImage and portable archives are also prepared, and all five staged application/SDK/Host assets pass integrity verification. Complete release qualification remains pending; the checkpoint records exact artifacts and logs. All 224 retained dev.5 desktop artifacts remain unchanged.
+
+The first complete configured run passes exact contents (234 packages, 5,564 non-manifest files, 832 portable files and 712 remote Host files), remote Host upgrade/rejection/recovery from dev.4, and independent SDK creation and upgrade from alpha.9. All 29 source desktop scenarios pass in 27.9 minutes, including local/remote process loss, remote management and independent clients, X11/Wayland restoration and concurrent Agents. The independently installed stage finishes with 21 passes and one failure in 28.5 minutes; the command exits 1 before portable, AppImage and automatic-update stages. The separate manual-download package uses the same frozen application and prepared runtime. Supplemental published-plugin carrier checks are tracked in [Harness package compatibility](60-harness-package-compatibility.md), outside this snapshot's original test inputs.
+
+The installed package-management case fails after removing its fixture package: the next direct Remote request reports `The Client page is closed`. The installer has completed its Host restart, while the native Client reload is asynchronous, as in the original Harness desktop. The existing missing-view and ready-terminal checks previously followed direct configuration reads. The maintained test moves those same checks before the reads, without changing assertions or deadlines, and can select the frozen source application explicitly. It now retains the temporary installation on failure. Release test types pass; the corrected package lifecycle subsequently passes against unchanged application bytes in 2.5 minutes. The following compatibility case is interrupted by SIGTERM, while its isolated signal-traced retry passes; [dev.7 delivery](142-plugin-delivery.md) records that separate evidence and the unresolved interruption. The original failure log and error context remain retained; the test change is outside the frozen candidate.
+
+## Remaining acceptance
+
+Retain the failed configured qualifier and verify the focused Client-readiness correction and published-plugin supplements against these unchanged application bytes. [Dev.7](142-plugin-delivery.md) carries forward complete configured/manual release qualification with the corrected SDK; the outstanding dev.6 manual run and configured rerun are superseded. Only completed matching delivery may replace the prepared default. Public release hosting, native macOS/Windows validation, real-model creation/repair quality, broader compatibility and all remaining requirements in [Product completion](09-product-completion.md) remain active.

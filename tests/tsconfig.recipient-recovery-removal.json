@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.recipient-source-locations.json",
+  "include": [
+    "../apps/desktop/renderer/src/*.d.ts",
+    "../packages/editor/src/**/*.d.ts",
+    "../packages/editor/src/recipient/index.tsx",
+    "../packages/editor/test/recipient-recovery.test.ts",
+    "../packages/editor/test/recipient-recovery-removal.test.ts",
+    "./recipient-recovery-removal.spec.ts",
+    "./recipient-recovery-package.spec.ts",
+    "./recipient-file-cleanup.spec.ts",
+    "./recipient-offline-editing.spec.ts"
+  ]
+}

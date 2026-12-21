@@ -1,0 +1,31 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowJs": true,
+    "jsx": "react-jsx",
+    "lib": [
+      "ES2023",
+      "DOM",
+      "DOM.Iterable"
+    ]
+  },
+  "include": [
+    "../apps/desktop/renderer/src/vite-env.d.ts",
+    "./author-guidance-desktop.spec.ts",
+    "./author-guidance-managed.spec.ts",
+    "./author-guidance-packaged.spec.ts",
+    "./slots-theme-desktop.spec.ts",
+    "./client-desktop.spec.ts",
+    "../packages/runtime/test/slot-discovery.test.ts",
+    "./event-inspection-desktop.spec.ts",
+    "./client-service-desktop.spec.ts",
+    "./client-service-managed.spec.ts",
+    "./client-service-packaged.spec.ts",
+    "./event-inspection-managed.spec.ts",
+    "./event-inspection-packaged.spec.ts",
+    "./host-reference-desktop.spec.ts",
+    "./host-reference-managed.spec.ts",
+    "./host-reference-packaged.spec.ts"
+  ]
+}

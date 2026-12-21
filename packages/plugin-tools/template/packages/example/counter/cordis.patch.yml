@@ -1,0 +1,3 @@
+- insert:
+    - id: example-counter
+      name: '@rove-example/counter'

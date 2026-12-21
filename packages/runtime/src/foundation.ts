@@ -1,0 +1,13 @@
+import type {} from '@deepseek-ai/dsh-tool-fs'
+import type {} from '@deepseek-ai/dsh-fs-observation-policy'
+import type {} from '@deepseek-ai/dsh-tool-fs-search'
+import type {} from '@deepseek-ai/dsh-spill-local'
+import type {} from '@deepseek-ai/dsh-tool-bash'
+import type {} from '@deepseek-ai/dsh-shell-env'
+import type {} from '@deepseek-ai/dsh-jobs-local'
+import type {} from '@deepseek-ai/dsh-tool-jobs'
+import type {} from '@deepseek-ai/dsh-web'
+import type {} from '@deepseek-ai/dsh-web-fetch-http'
+import type {} from '@deepseek-ai/dsh-tool-web'
+import type {} from '@deepseek-ai/dsh-lsp'
+

@@ -1,0 +1,20 @@
+{
+  "name": "@rove/harness-plugin-build",
+  "version": "0.1.0-alpha.10-dev.40",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": "^22.19.0 || >=24"
+  },
+  "exports": {
+    ".": "./client.js",
+    "./watch": "./watch.js",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "tsdown": "^0.22.2",
+    "lightningcss": "^1.32.0",
+    "execa": "^10.0.0"
+  }
+}

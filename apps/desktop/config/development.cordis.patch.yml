@@ -1,0 +1,11 @@
+# Explicit source-plugin development only; never part of the managed profile.
+- id: client-modules
+  inject: [webServer]
+- insert:
+    - id: development-webserver
+      name: '@deepseek-ai/dsh-host-webserver'
+      config:
+        host: '127.0.0.1'
+        port: 0
+    - id: client-hmr
+      name: '@deepseek-ai/dsh-client-hmr'

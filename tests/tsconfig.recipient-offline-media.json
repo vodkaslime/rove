@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.recipient.json",
+  "include": [
+    "../apps/desktop/renderer/src/*.d.ts",
+    "../packages/editor/src/**/*.d.ts",
+    "../packages/editor/src/recipient/index.tsx",
+    "../packages/editor/test/recipient-saved-copy.test.ts",
+    "./recipient-offline-media.spec.ts"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.block-suggestions.json",
+  "include": [
+    "../apps/desktop/renderer/src/*.d.ts",
+    "../packages/editor/src/**/*.d.ts",
+    "../packages/editor/test/external-link-repair.test.ts",
+    "./external-link-repair-desktop.spec.ts"
+  ]
+}

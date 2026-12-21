@@ -1,0 +1,14 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowJs": true,
+    "lib": ["ES2024", "DOM"]
+  },
+  "include": [
+    "../packages/runtime/test/model-timeout.test.ts",
+    "../packages/runtime/test/model-configuration.test.ts",
+    "../packages/runtime/test/model-routing.test.ts",
+    "../packages/runtime/test/cancellation.test.ts"
+  ]
+}

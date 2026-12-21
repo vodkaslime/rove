@@ -1,0 +1,13 @@
+# The interactive CLI uses the same Session model-selection owner as Desktop.
+# Connection supplies file-upload admission; no HTTP server or Client is mounted.
+- insert:
+    - id: connection
+      name: "@deepseek-ai/dsh-client-connection"
+    - id: typert
+      name: "@deepseek-ai/dsh-typert-registry"
+    - id: workspace-registry
+      name: "@deepseek-ai/dsh-workspace"
+    - id: file-upload
+      name: "@deepseek-ai/dsh-client-file-upload"
+    - id: session-controller
+      name: "@deepseek-ai/dsh-api-session-controller"

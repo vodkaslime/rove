@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "target": "ES2024", "module": "ESNext", "moduleResolution": "Bundler",
+    "strict": true, "skipLibCheck": true, "composite": true, "noEmitOnError": true,
+    "declaration": true, "declarationMap": true, "sourceMap": true,
+    "inlineSources": true, "jsx": "react-jsx", "types": ["node", "react"]
+  }
+}

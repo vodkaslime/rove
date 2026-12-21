@@ -1,0 +1,47 @@
+{
+  "name": "@rove/cli",
+  "version": "0.1.0-alpha.10-dev.40",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "rove": "dist/main.js"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./config/automation.cordis.patch.yml"
+    }
+  },
+  "scripts": {
+    "dev": "tsx src/main.ts",
+    "start": "node dist/main.js",
+    "build": "tsc --noEmit false --outDir dist",
+    "typecheck": "tsc --noEmit",
+    "test": "pnpm run build && node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@deepseek-ai/cordis": "workspace:*",
+    "@rove/runtime": "workspace:*",
+    "@rove/cli-workspace": "workspace:*",
+    "node-pty": "1.2.0-beta.15",
+    "@deepseek-ai/dsh-user-approval": "workspace:*",
+    "@deepseek-ai/dsh-user-questions": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-user-questions": "workspace:*",
+    "@deepseek-ai/dsh-cmdline": "workspace:*",
+    "@rove/harness-launcher": "workspace:*",
+    "@deepseek-ai/dsh-sdk-app": "workspace:*",
+    "@deepseek-ai/dsh-acp-app": "workspace:*",
+    "@deepseek-ai/dsh-sdk-jsonrpc-server": "workspace:*",
+    "@deepseek-ai/dsh-acp": "workspace:*",
+    "@deepseek-ai/dsh-attachment-local": "workspace:*",
+    "@deepseek-ai/dsh-settings-file": "workspace:*",
+    "@deepseek-ai/dsh-agent-default-model": "workspace:*",
+    "@deepseek-ai/dsh-api-session-controller": "workspace:*",
+    "@deepseek-ai/dsh-session-projection": "workspace:*",
+    "@deepseek-ai/dsh-client-locale": "workspace:*",
+    "@rove/harness-desktop": "workspace:*"
+  },
+  "files": [
+    "dist",
+    "config"
+  ]
+}

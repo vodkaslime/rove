@@ -1,0 +1,18 @@
+.dialog .destination { display: flex; gap: 10px; align-items: end; padding: 12px 16px; margin: 0; border-bottom: 1px solid var(--dsw-alias-border-l1); }
+.dialog .destination label { display: grid; gap: 5px; flex: 1; min-width: 0; margin: 0; }
+.destination input { width: 100%; min-width: 0; box-sizing: border-box; color: inherit; background: transparent; border: 1px solid var(--dsw-alias-border-l1); border-radius: 4px; padding: 6px 8px; font: inherit; }
+.destination > button { flex: none; }
+.content { min-width: 0; padding: 4px 16px 12px; }
+.content > details { padding: 10px 0; }
+.content summary { cursor: pointer; }
+.content pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; }
+.versions { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-inline-end: 1px solid var(--dsw-alias-border-l1); }
+.dialog .versions nav { flex: 1; min-width: 0; min-height: 0; border: 0; }
+.pages { display: flex; flex: none; gap: 6px; padding: 8px; border-top: 1px solid var(--dsw-alias-border-l1); }
+.pages button { flex: 1; min-width: 0; }
+@media (max-width: 720px) {
+  .dialog .destination { flex-wrap: wrap; }
+  .destination label { flex-basis: 100%; }
+  .versions { flex-direction: row; border-inline-end: 0; border-bottom: 1px solid var(--dsw-alias-border-l1); }
+  .pages { flex-direction: column; border-top: 0; border-inline-start: 1px solid var(--dsw-alias-border-l1); }
+}

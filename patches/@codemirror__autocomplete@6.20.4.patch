@@ -1,0 +1,380 @@
+diff --git a/dist/index.cjs b/dist/index.cjs
+index c8c25ded8ca438516cb1fb83c1f6b61477e4187f..d5b323f3abd6c8c8182eab74d566cd048fb15712 100644
+--- a/dist/index.cjs
++++ b/dist/index.cjs
+@@ -442,6 +442,23 @@ function defaultPositionInfo(view$1, list, option, info, space, tooltip) {
+ }
+ 
+ const setSelectedEffect = state.StateEffect.define();
++function renderCompletionLabel(completion, state, _view, match, labelElt = document.createElement("span")) {
++    labelElt.replaceChildren();
++    labelElt.className = "cm-completionLabel";
++    let label = (typeof completion.displayLabel == "function" ? completion.displayLabel(state) : completion.displayLabel) || completion.label, off = 0;
++    for (let j = 0; j < match.length;) {
++        let from = match[j++], to = match[j++];
++        if (from > off)
++            labelElt.appendChild(document.createTextNode(label.slice(off, from)));
++        let span = labelElt.appendChild(document.createElement("span"));
++        span.appendChild(document.createTextNode(label.slice(from, to)));
++        span.className = "cm-completionMatchedText";
++        off = to;
++    }
++    if (off < label.length)
++        labelElt.appendChild(document.createTextNode(label.slice(off)));
++    return labelElt;
++}
+ function optionContent(config) {
+     let content = config.addToOptions.slice();
+     if (config.icons)
+@@ -457,23 +474,7 @@ function optionContent(config) {
+             position: 20
+         });
+     content.push({
+-        render(completion, _s, _v, match) {
+-            let labelElt = document.createElement("span");
+-            labelElt.className = "cm-completionLabel";
+-            let label = completion.displayLabel || completion.label, off = 0;
+-            for (let j = 0; j < match.length;) {
+-                let from = match[j++], to = match[j++];
+-                if (from > off)
+-                    labelElt.appendChild(document.createTextNode(label.slice(off, from)));
+-                let span = labelElt.appendChild(document.createElement("span"));
+-                span.appendChild(document.createTextNode(label.slice(from, to)));
+-                span.className = "cm-completionMatchedText";
+-                off = to;
+-            }
+-            if (off < label.length)
+-                labelElt.appendChild(document.createTextNode(label.slice(off)));
+-            return labelElt;
+-        },
++        render: renderCompletionLabel,
+         position: 50
+     }, {
+         render(completion) {
+@@ -567,6 +568,19 @@ class CompletionTooltip {
+         let cState = update.state.field(this.stateField);
+         let prevState = update.startState.field(this.stateField);
+         this.updateTooltipClass(update.state);
++        if (update.startState.facet(state.EditorState.phrases) != update.state.facet(state.EditorState.phrases)) {
++            this.list.setAttribute("aria-label", update.state.phrase("Completions"));
++            // Localized display labels belong to the original options. Keep
++            // their identity, selected descendant and list scroll position.
++            for (let item of this.list.children) {
++                let index = /-(\d+)$/.exec(item.id), option = index && cState.open.options[+index[1]];
++                if (option && typeof option.completion.displayLabel == "function") {
++                    let label = item.querySelector(".cm-completionLabel");
++                    if (label)
++                        renderCompletionLabel(option.completion, update.state, this.view, option.match, label);
++                }
++            }
++        }
+         if (cState != prevState) {
+             let { options, selected, disabled } = cState.open;
+             if (!prevState.open || prevState.open.options != options) {
+@@ -592,6 +606,15 @@ class CompletionTooltip {
+     }
+     positioned(space) {
+         this.space = space;
++        // A fitted popup can shrink without changing its selected option.
++        // Keep that option reachable through the original list scroll owner.
++        let width = this.list.clientWidth, height = this.list.clientHeight;
++        if (width != this.listWidth || height != this.listHeight) {
++            this.listWidth = width;
++            this.listHeight = height;
++            let selected = this.list.querySelector('[aria-selected="true"]');
++            if (selected && height) scrollIntoView(this.list, selected);
++        }
+         if (this.info)
+             this.view.requestMeasure(this.placeInfoReq);
+     }
+@@ -1138,6 +1161,7 @@ const completionPlugin = view.ViewPlugin.fromClass(class {
+     constructor(view) {
+         this.view = view;
+         this.debounceUpdate = -1;
++        this.destroyed = false;
+         this.running = [];
+         this.debounceAccept = -1;
+         this.pendingStart = false;
+@@ -1190,7 +1214,25 @@ const completionPlugin = view.ViewPlugin.fromClass(class {
+                     this.composing = 3 /* CompositionState.ChangedAndMoved */;
+             }
+     }
++    destroy() {
++        this.destroyed = true;
++        clearTimeout(this.debounceUpdate);
++        clearTimeout(this.debounceAccept);
++        this.debounceUpdate = this.debounceAccept = -1;
++        this.pendingStart = false;
++        for (let query of this.running) {
++            let listeners = query.context.abortListeners;
++            query.context.abortListeners = null;
++            for (let handler of listeners || []) {
++                try { handler(); }
++                catch (e) { view.logException(query.context.state, e); }
++            }
++        }
++        this.running.length = 0;
++    }
+     startUpdate() {
++        if (this.destroyed)
++            return;
+         this.debounceUpdate = -1;
+         this.pendingStart = false;
+         let { state } = this.view, cState = state.field(completionState);
+@@ -1212,11 +1254,15 @@ const completionPlugin = view.ViewPlugin.fromClass(class {
+                 this.scheduleAccept();
+             }
+         }, err => {
++            if (pending.context.aborted)
++                return;
+             this.view.dispatch({ effects: closeCompletionEffect.of(null) });
+             view.logException(this.view.state, err);
+         });
+     }
+     scheduleAccept() {
++        if (this.destroyed)
++            return;
+         if (this.running.every(q => q.done !== undefined))
+             this.accept();
+         else if (this.debounceAccept < 0)
+@@ -1226,6 +1272,8 @@ const completionPlugin = view.ViewPlugin.fromClass(class {
+     // or, if appropriate, restart the query.
+     accept() {
+         var _a;
++        if (this.destroyed)
++            return;
+         if (this.debounceAccept > -1)
+             clearTimeout(this.debounceAccept);
+         this.debounceAccept = -1;
+@@ -1276,7 +1324,7 @@ const completionPlugin = view.ViewPlugin.fromClass(class {
+             if (state && state.tooltip && this.view.state.facet(completionConfig).closeOnBlur) {
+                 let dialog = state.open && view.getTooltip(this.view, state.open.tooltip);
+                 if (!dialog || !dialog.dom.contains(event.relatedTarget))
+-                    setTimeout(() => this.view.dispatch({ effects: closeCompletionEffect.of(null) }), 10);
++                    setTimeout(() => { if (!this.destroyed) this.view.dispatch({ effects: closeCompletionEffect.of(null) }); }, 10);
+             }
+         },
+         compositionstart() {
+@@ -1286,7 +1334,7 @@ const completionPlugin = view.ViewPlugin.fromClass(class {
+             if (this.composing == 3 /* CompositionState.ChangedAndMoved */) {
+                 // Safari fires compositionend events synchronously, possibly
+                 // from inside an update, so dispatch asynchronously to avoid reentrancy
+-                setTimeout(() => this.view.dispatch({ effects: startCompletionEffect.of(false) }), 20);
++                setTimeout(() => { if (!this.destroyed) this.view.dispatch({ effects: startCompletionEffect.of(false) }); }, 20);
+             }
+             this.composing = 0 /* CompositionState.None */;
+         }
+diff --git a/dist/index.d.cts b/dist/index.d.cts
+index 5c9885e9e12d0c7e0e34a3de334d25ec610de61f..c36b2d1bffcec7c4339b1d2c1c610c8a8a1a8f2f 100644
+--- a/dist/index.d.cts
++++ b/dist/index.d.cts
+@@ -14,12 +14,14 @@ interface Completion {
+     */
+     label: string;
+     /**
+-    An optional override for the completion's visible label. When
++    An optional override for the completion's visible label. A function
++    is evaluated with the current state and refreshed in place when its
++    phrase dictionary changes. Matching and insertion still use `label`. When
+     using this, matched characters will only be highlighted if you
+     provide a [`getMatch`](https://codemirror.net/6/docs/ref/#autocomplete.CompletionResult.getMatch)
+     function.
+     */
+-    displayLabel?: string;
++    displayLabel?: string | ((state: EditorState) => string);
+     /**
+     Overrides the text that is used to sort completions. Will
+     default to `label` if not given.
+diff --git a/dist/index.d.ts b/dist/index.d.ts
+index 5c9885e9e12d0c7e0e34a3de334d25ec610de61f..c36b2d1bffcec7c4339b1d2c1c610c8a8a1a8f2f 100644
+--- a/dist/index.d.ts
++++ b/dist/index.d.ts
+@@ -14,12 +14,14 @@ interface Completion {
+     */
+     label: string;
+     /**
+-    An optional override for the completion's visible label. When
++    An optional override for the completion's visible label. A function
++    is evaluated with the current state and refreshed in place when its
++    phrase dictionary changes. Matching and insertion still use `label`. When
+     using this, matched characters will only be highlighted if you
+     provide a [`getMatch`](https://codemirror.net/6/docs/ref/#autocomplete.CompletionResult.getMatch)
+     function.
+     */
+-    displayLabel?: string;
++    displayLabel?: string | ((state: EditorState) => string);
+     /**
+     Overrides the text that is used to sort completions. Will
+     default to `label` if not given.
+diff --git a/dist/index.js b/dist/index.js
+index c37c3c8404541b1c31218269773e98008145cd4d..0b110223badb0f70f7e33a24784b22ead3f5f16c 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -1,4 +1,4 @@
+-import { Annotation, StateEffect, EditorSelection, codePointAt, codePointSize, fromCodePoint, Facet, combineConfig, StateField, Prec, Transaction, Text, MapMode, RangeValue, RangeSet, CharCategory } from '@codemirror/state';
++import { Annotation, EditorState, StateEffect, EditorSelection, codePointAt, codePointSize, fromCodePoint, Facet, combineConfig, StateField, Prec, Transaction, Text, MapMode, RangeValue, RangeSet, CharCategory } from '@codemirror/state';
+ import { Direction, logException, showTooltip, EditorView, ViewPlugin, getTooltip, Decoration, WidgetType, keymap } from '@codemirror/view';
+ import { syntaxTree, indentUnit } from '@codemirror/language';
+ 
+@@ -440,6 +440,23 @@ function defaultPositionInfo(view, list, option, info, space, tooltip) {
+ }
+ 
+ const setSelectedEffect = /*@__PURE__*/StateEffect.define();
++function renderCompletionLabel(completion, state, _view, match, labelElt = document.createElement("span")) {
++    labelElt.replaceChildren();
++    labelElt.className = "cm-completionLabel";
++    let label = (typeof completion.displayLabel == "function" ? completion.displayLabel(state) : completion.displayLabel) || completion.label, off = 0;
++    for (let j = 0; j < match.length;) {
++        let from = match[j++], to = match[j++];
++        if (from > off)
++            labelElt.appendChild(document.createTextNode(label.slice(off, from)));
++        let span = labelElt.appendChild(document.createElement("span"));
++        span.appendChild(document.createTextNode(label.slice(from, to)));
++        span.className = "cm-completionMatchedText";
++        off = to;
++    }
++    if (off < label.length)
++        labelElt.appendChild(document.createTextNode(label.slice(off)));
++    return labelElt;
++}
+ function optionContent(config) {
+     let content = config.addToOptions.slice();
+     if (config.icons)
+@@ -455,23 +472,7 @@ function optionContent(config) {
+             position: 20
+         });
+     content.push({
+-        render(completion, _s, _v, match) {
+-            let labelElt = document.createElement("span");
+-            labelElt.className = "cm-completionLabel";
+-            let label = completion.displayLabel || completion.label, off = 0;
+-            for (let j = 0; j < match.length;) {
+-                let from = match[j++], to = match[j++];
+-                if (from > off)
+-                    labelElt.appendChild(document.createTextNode(label.slice(off, from)));
+-                let span = labelElt.appendChild(document.createElement("span"));
+-                span.appendChild(document.createTextNode(label.slice(from, to)));
+-                span.className = "cm-completionMatchedText";
+-                off = to;
+-            }
+-            if (off < label.length)
+-                labelElt.appendChild(document.createTextNode(label.slice(off)));
+-            return labelElt;
+-        },
++        render: renderCompletionLabel,
+         position: 50
+     }, {
+         render(completion) {
+@@ -565,6 +566,19 @@ class CompletionTooltip {
+         let cState = update.state.field(this.stateField);
+         let prevState = update.startState.field(this.stateField);
+         this.updateTooltipClass(update.state);
++        if (update.startState.facet(EditorState.phrases) != update.state.facet(EditorState.phrases)) {
++            this.list.setAttribute("aria-label", update.state.phrase("Completions"));
++            // Localized display labels belong to the original options. Keep
++            // their identity, selected descendant and list scroll position.
++            for (let item of this.list.children) {
++                let index = /-(\d+)$/.exec(item.id), option = index && cState.open.options[+index[1]];
++                if (option && typeof option.completion.displayLabel == "function") {
++                    let label = item.querySelector(".cm-completionLabel");
++                    if (label)
++                        renderCompletionLabel(option.completion, update.state, this.view, option.match, label);
++                }
++            }
++        }
+         if (cState != prevState) {
+             let { options, selected, disabled } = cState.open;
+             if (!prevState.open || prevState.open.options != options) {
+@@ -590,6 +604,15 @@ class CompletionTooltip {
+     }
+     positioned(space) {
+         this.space = space;
++        // A fitted popup can shrink without changing its selected option.
++        // Keep that option reachable through the original list scroll owner.
++        let width = this.list.clientWidth, height = this.list.clientHeight;
++        if (width != this.listWidth || height != this.listHeight) {
++            this.listWidth = width;
++            this.listHeight = height;
++            let selected = this.list.querySelector('[aria-selected="true"]');
++            if (selected && height) scrollIntoView(this.list, selected);
++        }
+         if (this.info)
+             this.view.requestMeasure(this.placeInfoReq);
+     }
+@@ -1136,6 +1159,7 @@ const completionPlugin = /*@__PURE__*/ViewPlugin.fromClass(class {
+     constructor(view) {
+         this.view = view;
+         this.debounceUpdate = -1;
++        this.destroyed = false;
+         this.running = [];
+         this.debounceAccept = -1;
+         this.pendingStart = false;
+@@ -1188,7 +1212,25 @@ const completionPlugin = /*@__PURE__*/ViewPlugin.fromClass(class {
+                     this.composing = 3 /* CompositionState.ChangedAndMoved */;
+             }
+     }
++    destroy() {
++        this.destroyed = true;
++        clearTimeout(this.debounceUpdate);
++        clearTimeout(this.debounceAccept);
++        this.debounceUpdate = this.debounceAccept = -1;
++        this.pendingStart = false;
++        for (let query of this.running) {
++            let listeners = query.context.abortListeners;
++            query.context.abortListeners = null;
++            for (let handler of listeners || []) {
++                try { handler(); }
++                catch (e) { logException(query.context.state, e); }
++            }
++        }
++        this.running.length = 0;
++    }
+     startUpdate() {
++        if (this.destroyed)
++            return;
+         this.debounceUpdate = -1;
+         this.pendingStart = false;
+         let { state } = this.view, cState = state.field(completionState);
+@@ -1210,11 +1252,15 @@ const completionPlugin = /*@__PURE__*/ViewPlugin.fromClass(class {
+                 this.scheduleAccept();
+             }
+         }, err => {
++            if (pending.context.aborted)
++                return;
+             this.view.dispatch({ effects: closeCompletionEffect.of(null) });
+             logException(this.view.state, err);
+         });
+     }
+     scheduleAccept() {
++        if (this.destroyed)
++            return;
+         if (this.running.every(q => q.done !== undefined))
+             this.accept();
+         else if (this.debounceAccept < 0)
+@@ -1224,6 +1270,8 @@ const completionPlugin = /*@__PURE__*/ViewPlugin.fromClass(class {
+     // or, if appropriate, restart the query.
+     accept() {
+         var _a;
++        if (this.destroyed)
++            return;
+         if (this.debounceAccept > -1)
+             clearTimeout(this.debounceAccept);
+         this.debounceAccept = -1;
+@@ -1274,7 +1322,7 @@ const completionPlugin = /*@__PURE__*/ViewPlugin.fromClass(class {
+             if (state && state.tooltip && this.view.state.facet(completionConfig).closeOnBlur) {
+                 let dialog = state.open && getTooltip(this.view, state.open.tooltip);
+                 if (!dialog || !dialog.dom.contains(event.relatedTarget))
+-                    setTimeout(() => this.view.dispatch({ effects: closeCompletionEffect.of(null) }), 10);
++                    setTimeout(() => { if (!this.destroyed) this.view.dispatch({ effects: closeCompletionEffect.of(null) }); }, 10);
+             }
+         },
+         compositionstart() {
+@@ -1284,7 +1332,7 @@ const completionPlugin = /*@__PURE__*/ViewPlugin.fromClass(class {
+             if (this.composing == 3 /* CompositionState.ChangedAndMoved */) {
+                 // Safari fires compositionend events synchronously, possibly
+                 // from inside an update, so dispatch asynchronously to avoid reentrancy
+-                setTimeout(() => this.view.dispatch({ effects: startCompletionEffect.of(false) }), 20);
++                setTimeout(() => { if (!this.destroyed) this.view.dispatch({ effects: startCompletionEffect.of(false) }); }, 20);
+             }
+             this.composing = 0 /* CompositionState.None */;
+         }

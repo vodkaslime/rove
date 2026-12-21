@@ -1,0 +1,26 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ]
+  },
+  "files": [
+    "renderer/src/vite-env.d.ts"
+  ],
+  "include": [
+    "renderer/**/*.ts",
+    "renderer/**/*.tsx",
+    "src/client/**/*.ts",
+    "../../packages/editor/src/client/**/*",
+    "../../packages/desktop-terminal/src/client/**/*",
+    "../../packages/desktop-integration/src/client/**/*",
+    "../../packages/desktop-client/src/client/**/*",
+    "../../packages/memo/src/client/**/*"
+  ]
+}

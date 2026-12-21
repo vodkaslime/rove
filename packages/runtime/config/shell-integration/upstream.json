@@ -1,0 +1,54 @@
+{
+  "repository": "https://github.com/microsoft/vscode",
+  "revision": "c4453f8ea430795f941c1b2ff6c9321135a74a02",
+  "files": [
+    {
+      "file": "bash.sh",
+      "path": "src/vs/workbench/contrib/terminal/common/scripts/shellIntegration-bash.sh",
+      "upstreamSha256": "d332cf4f442951caf33f3280a9f33cdfc50c80cdfa644edf73db48e02c2b0734",
+      "sha256": "622197b75c6255bff5d34c0f684efc9697702732b71be756d4436ae5369798ea"
+    },
+    {
+      "file": "fish.fish",
+      "path": "src/vs/workbench/contrib/terminal/common/scripts/shellIntegration.fish",
+      "upstreamSha256": "5508972a4c80f287426d1024724b19495a4dce00cfb8c14c5948bb1b7b685eed",
+      "sha256": "62c607032a674d654ec0ae594560b7a536f9ed8a8dab7e9361cfc787ad8e4634"
+    },
+    {
+      "file": "powershell.ps1",
+      "path": "src/vs/workbench/contrib/terminal/common/scripts/shellIntegration.ps1",
+      "upstreamSha256": "03ad774e17026ac72a48997e33ea9724ba69a0aacf4b8d6991fd648db5cfb483",
+      "sha256": "03ad774e17026ac72a48997e33ea9724ba69a0aacf4b8d6991fd648db5cfb483"
+    },
+    {
+      "file": "zsh/.zshenv",
+      "path": "src/vs/workbench/contrib/terminal/common/scripts/shellIntegration-env.zsh",
+      "upstreamSha256": "62f9926d8a8944d828bbccb5057ffccbe0fe9a562955a68d42193fb8ff1da481",
+      "sha256": "62f9926d8a8944d828bbccb5057ffccbe0fe9a562955a68d42193fb8ff1da481"
+    },
+    {
+      "file": "zsh/.zprofile",
+      "path": "src/vs/workbench/contrib/terminal/common/scripts/shellIntegration-profile.zsh",
+      "upstreamSha256": "a58dd43cae4c60243643247de00c47a74c7eca081ecc30620423c6e427fd3c46",
+      "sha256": "a58dd43cae4c60243643247de00c47a74c7eca081ecc30620423c6e427fd3c46"
+    },
+    {
+      "file": "zsh/.zshrc",
+      "path": "src/vs/workbench/contrib/terminal/common/scripts/shellIntegration-rc.zsh",
+      "upstreamSha256": "e3eaf6c84a93fbcf17bbbbaaec4dab2d1f58382a217894c696050f812250e578",
+      "sha256": "e3eaf6c84a93fbcf17bbbbaaec4dab2d1f58382a217894c696050f812250e578"
+    },
+    {
+      "file": "zsh/.zlogin",
+      "path": "src/vs/workbench/contrib/terminal/common/scripts/shellIntegration-login.zsh",
+      "upstreamSha256": "d2093614a02f616f259b7a3f801cd8cb20ecd5e75320d1919a71356f47cc3184",
+      "sha256": "d2093614a02f616f259b7a3f801cd8cb20ecd5e75320d1919a71356f47cc3184"
+    },
+    {
+      "file": "LICENSE.txt",
+      "path": "LICENSE.txt",
+      "upstreamSha256": "9480271317925265e806a9a196aaa33410a962fa9d4d1e248a4a5187bc8c9df9",
+      "sha256": "9480271317925265e806a9a196aaa33410a962fa9d4d1e248a4a5187bc8c9df9"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowJs": true,
+    "lib": ["ES2024", "DOM"]
+  },
+  "include": ["./request-evidence.test.ts", "./cloud-provider.test.ts"]
+}

@@ -1,0 +1,40 @@
+{
+  "name": "@rove/dockkit",
+  "version": "0.1.5-alpha.2",
+  "private": true,
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@deepseek-ai/cordis": "workspace:*",
+    "react": "^19.1.0",
+    "clsx": "^2.0.0",
+    "@deepseek-ai/dsh-client-ui-primitives": "workspace:*",
+    "react-dom": "^19.1.0",
+    "@deepseek-ai/dsh-brand": "workspace:*"
+  },
+  "files": [
+    "lib/index.js",
+    "lib/**/*.css",
+    "lib/types/**/*.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && pnpm exec tsdown -c tsdown.config.mjs"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "tsdown": "^0.22.2"
+  }
+}

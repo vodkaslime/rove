@@ -1,0 +1,34 @@
+node_modules/
+dist/
+lib/
+.rove/
+.research/
+Notes/
+.DS_Store
+*.log
+.env
+.env.*
+!.env.example
+
+# The vendored runtime includes its upstream build snapshot for clean checkouts.
+!vendor/cordis/lib/
+!vendor/cosmokit/lib/
+vendor/*/lib/*
+!vendor/*/lib/index.js
+!vendor/*/lib/types/
+vendor/*/lib/types/*
+!vendor/*/lib/types/*.d.ts
+!vendor/cordis/lib/types/*.js
+!vendor/cosmokit/lib/types/*.js
+!vendor/cordis/lib/types/*.map
+!vendor/cosmokit/lib/types/*.map
+
+.artifacts/
+test-results/
+test-results-managed/
+playwright-report/
+.desktop-build/
+
+# Pinned Harness provider artifacts accompany their upstream sources.
+!vendor/harness-*/lib/
+!vendor/harness-*/lib/**
