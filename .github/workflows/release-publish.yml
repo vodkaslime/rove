@@ -246,12 +246,12 @@ jobs:
 
           - macOS Apple Silicon: download the `mac-arm64.dmg` installer.
           - macOS Intel: download the `mac-x64.dmg` installer.
-          - Linux x64: download the `linux-x86_64.AppImage`, `.rpm`, or the `linux-x64.tar.gz` portable archive.
+          - Linux x64: download the `linux-x86_64.AppImage`, `.deb`, `.rpm`, or the `linux-x64.tar.gz` portable archive.
           - Plugin authors: download the matching `rove-create-plugin-*.tgz` SDK.
 
           On macOS, open the DMG and drag Rove to Applications. The applications and DMGs are Developer ID signed and notarized. ZIP bundles are also available.
 
-          On Linux, make the AppImage executable with `chmod +x` before opening it, or extract the portable archive and run `rove`.
+          On Linux, install the Debian package with `sudo apt install ./rove-<version>-linux-amd64.deb`, or the RPM package with `sudo dnf install ./rove-<version>-linux-x86_64.rpm`. You can also make the AppImage executable with `chmod +x` before opening it, or extract the portable archive and run `rove`.
 
           `SHA256SUMS` covers all release assets. For a single download, compare its `sha256sum <file>` (Linux) or `shasum -a 256 <file>` (macOS) against the matching line. Platform-prefixed manifests and checksums preserve each native bundle's provenance.
 

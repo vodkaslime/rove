@@ -6,7 +6,7 @@ Normal branch pushes and pull requests do not publish releases.
 
 | Platform | GitHub runner | Downloads |
 | --- | --- | --- |
-| Linux x64 | `ubuntu-22.04` | AppImage, `.rpm`, and portable `.tar.gz` |
+| Linux x64 | `ubuntu-22.04` | AppImage, `.deb`, `.rpm`, and portable `.tar.gz` |
 | macOS Apple Silicon | `macos-15` (arm64) | Signed, notarized `.dmg` and `.zip` |
 | macOS Intel | `macos-15-intel` (x64) | Signed, notarized `.dmg` and `.zip` |
 
@@ -106,7 +106,7 @@ runner availability and Actions usage limits apply.
 ## What the workflow verifies
 
 - Version/tag agreement is checked before native builds begin.
-- Linux retains its full source, installed, portable, AppImage, RPM and SDK
+- Linux retains its full source, installed, portable, AppImage, DEB, RPM and SDK
   qualification workflow. An explicitly selected predecessor uses the existing
   upgrade checks.
 - Both macOS jobs build and typecheck on the matching CPU architecture, check

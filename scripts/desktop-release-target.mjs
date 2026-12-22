@@ -21,8 +21,9 @@ export function desktopArtifactNames(version, platform, architecture) {
   const sdk = `rove-create-plugin-${version}.tgz`
   if (platform === 'linux' && ['x64', 'arm64'].includes(architecture)) {
     const updater = `rove-${version}-linux-${architecture === 'x64' ? 'x86_64' : architecture}.AppImage`
+    const deb = `rove-${version}-linux-${architecture === 'x64' ? 'amd64' : architecture}.deb`
     const rpm = `rove-${version}-linux-${architecture === 'x64' ? 'x86_64' : 'aarch64'}.rpm`
-    return { application: [updater, `rove-${version}-linux-${architecture}.tar.gz`, rpm], sidecars: [], updater, sdk,
+    return { application: [updater, `rove-${version}-linux-${architecture}.tar.gz`, deb, rpm], sidecars: [], updater, sdk,
       metadataSuffix: architecture === 'x64' ? '-linux' : '-linux-arm64' }
   }
   if (platform === 'darwin' && ['x64', 'arm64'].includes(architecture)) {
