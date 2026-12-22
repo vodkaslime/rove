@@ -23,7 +23,7 @@ export function linuxDesktopConfig({ app, runtime, output, electronDist, electro
       { from: harnessLicense, to: 'LICENSE.deepseek-harness' },
       ...(remoteHostDirectory ? [{ from: remoteHostDirectory, to: 'remote-host', filter: ['remote-host.json', remoteHostFile] }] : []),
     ],
-    linux: { icon, syncDesktopName: true, category: 'Development', target: ['AppImage', 'tar.gz', 'deb', 'rpm'], synopsis: 'A terminal-first agentic workspace' },
+    linux: { icon, syncDesktopName: true, category: 'Development', maintainer: 'Rove contributors <noreply@rove.app>', target: ['AppImage', 'tar.gz', 'deb', 'rpm'], synopsis: 'A terminal-first agentic workspace' },
     publish: updateFeed ? [updateFeed] : null,
   }
 }

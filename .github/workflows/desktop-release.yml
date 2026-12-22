@@ -92,7 +92,7 @@ jobs:
           echo "TMPDIR=$RUNNER_TEMP/rove" >> "$GITHUB_ENV"
           echo "XDG_RUNTIME_DIR=$RUNNER_TEMP/rove-runtime" >> "$GITHUB_ENV"
           sudo apt-get update
-          sudo apt-get install -y mutter xwayland dbus-x11 libgl1-mesa-dri libgtk-3-0 libnss3 libasound2 libgbm1 libxss1 libsecret-1-0 rpm zsh fish openssh-server
+          sudo apt-get install -y mutter xwayland dbus-x11 libgl1-mesa-dri libgtk-3-0 libnss3 libasound2 libgbm1 libxss1 libsecret-1-0 libcrypt1 rpm zsh fish openssh-server
           sudo mkdir -p /run/sshd
           # The runner supplies PowerShell; absence must not turn required journeys into skips.
           powershell_executable="$(command -v pwsh)"
