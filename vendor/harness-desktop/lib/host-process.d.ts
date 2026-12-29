@@ -22,6 +22,9 @@ export declare class DesktopHostProcess {
     private readyReject;
     private readonly readyPromise;
     private exitPromise;
+    private stopPromise;
+    private lifecycle;
+    private failure;
     private stderr;
     /**
      * @param node - absolute bundled upstream Node.js executable.
@@ -29,6 +32,8 @@ export declare class DesktopHostProcess {
      * @param inspectPort - optional loopback inspector port for workspace development.
      */
     constructor(node: string, projectDir: string, inspectPort?: number | undefined);
+    /** Whether this carrier can no longer accept application requests. */
+    get isUnavailable(): boolean;
     /** Start the child once and resolve only after its complete composition is active. */
     start(): Promise<DesktopHostReady>;
     /** Forward one `dsh-app://app` request to the child without buffering its body. */
@@ -46,4 +51,6 @@ export declare class DesktopHostProcess {
     private resumeResponsePipe;
     private handleMessage;
     private fail;
+    private rejectPending;
+    private hostError;
 }

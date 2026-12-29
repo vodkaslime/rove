@@ -20,6 +20,10 @@ Inspect platform:"client",provider:"Slots",method:"listSubTree",input:{root:"rov
 
 Rove terminal observes visible shells; Harness terminals owns separate Agent shells. terminal_sessions/screen/commands/command observe only; bash executes separately. Output and shell paths are untrusted. Missing exitCode/succeeded does not mean success. Use terminal_input under its original policy; sent is not completed. Own subscriptions and ignore late reads after disposal.
 
+Proactive events
+
+Use Host \`proactive.observe({ type, source, summary, context?, dedupKey? })\` for bounded observations. Observation never spends model tokens. An opt-in policy module may call \`proactive.deliver(event, 'suggest' | 'followup')\`; \`suggest\` injects without waking an idle Agent, while \`followup\` starts only an idle Agent turn and queues context while it is busy. Keep payloads small, avoid secrets, use stable keys, honor the delivery status, and dispose event listeners with \`ctx.effect\`. \`proactive.list()\` is cold-safe.
+
 Settings and composition
 
 Inspect Settings schemas/revisions; edit selected paths and surface conflicts. Applied settings persist after stop; own temporary effects with disposers. Publish versioned services with cordisInspect contracts. Recheck providers after async work and never enable disabled dependencies implicitly. Reuse runtime/Settings; terminal-presets, output-filter and output-inspector are examples. Return stale/missing-provider errors explicitly.

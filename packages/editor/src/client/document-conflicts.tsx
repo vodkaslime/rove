@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import type { MessageKey, Translate } from '@rove/runtime/i18n'
+import type { Translate } from '@rove/runtime/i18n'
 import { documentText, type NoteRecord } from '../shared/document.js'
 import { mergeDocuments, type MergeChoice } from '../shared/document-merge.js'
 import { findDocumentBlock } from '../shared/document-attachments.js'
@@ -67,7 +67,7 @@ export function DocumentConflicts({ notes, id, t, close, recover }: { notes: Doc
       {result?.plan && <details className={css.mergePreview}><summary>{t('Merged preview')}</summary><h3>{result.plan.document.title}</h3><pre>{documentText(result.plan.document.blocks)}</pre></details>}
     </div>
     {preview && stale && <p role="status">{t('The document changed. Refresh the comparison before merging.')}</p>}
-    {(error || result?.error) && <p role="alert">{t((error || result!.error!) as MessageKey, {} as never)}</p>}
+    {(error || result?.error) && <div role="alert"><p>{t('The file operation could not be completed. Try again.')}</p><details><summary>{t('Error details')}</summary><pre>{error || result!.error}</pre></details></div>}
     <footer><button disabled={busy} onClick={close}>{t('Keep editing')}</button><button disabled={busy} onClick={() => void refresh()}>{t('Refresh comparison')}</button>
       <button disabled={busy || stale || !result?.plan || !!result.plan.unresolved} onClick={() => void apply()}>{t(recover ? 'Apply merge and reconnect' : 'Apply merge')}</button></footer>
   </dialog>

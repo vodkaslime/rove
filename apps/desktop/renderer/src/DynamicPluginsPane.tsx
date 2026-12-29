@@ -5,6 +5,7 @@ import type { DynamicPackage, DynamicPlugin, ModuleView } from '@rove/runtime'
 import type { ClientRuntime } from './client-types.js'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import { ModuleSource } from './ModuleSource.js'
+import { friendlyErrorText } from './friendly-error.js'
 
 export function DynamicPluginsPane({ client, sessionId, plugins, views, refresh, embedded = false, actions }: { client: ClientRuntime; sessionId: string; plugins: DynamicPlugin[]; views: ModuleView[]; refresh(): void; embedded?: boolean; actions?: ReactNode }) {
   const { t, locale } = useI18n()
@@ -30,16 +31,16 @@ export function DynamicPluginsPane({ client, sessionId, plugins, views, refresh,
   }
   const act = async (id: string, work: () => Promise<unknown>) => {
     setBusy(id); setError('')
-    try { await work() } catch (error) { setError(error instanceof Error ? error.message : String(error)) }
+    try { await work() } catch (error) { setError(friendlyErrorText(error, t)) }
     finally { setBusy(undefined); refresh() }
   }
-  return <section className="dynamic-plugins" aria-label={embedded ? t("Module runtime") : t("Temporary plugins")}>
+  return <section className="dynamic-plugins" aria-label={embedded ? t("Module runtime") : t("Temporary extensions")}>
     {error && <p className="error" role="alert">{error}</p>}
     <div className={embedded ? 'plugin-runtime-controls' : 'module-cards'}>{plugins.map(plugin => {
       const version = selected[plugin.pluginId] ?? plugin.nextPackageId ?? plugin.currentPackageId ?? plugin.packageId
       const view = plugin.activeRun && views.find(view => plugin.viewKeys?.includes(view.module)
         ?? (view.module === plugin.pluginId || plugin.packages.some(pkg => pkg.name === view.module)))
-      return <article className={embedded ? 'plugin-runtime' : 'module-card'} key={plugin.pluginId} aria-label={t("Plugin {name}", { name: plugin.name })}>
+      return <article className={embedded ? 'plugin-runtime' : 'module-card'} key={plugin.pluginId} aria-label={t("Extension {name}", { name: plugin.name })}>
         <div className={embedded ? 'module-actions' : 'library-module-actions'}>
           {!embedded && actions}
           {!plugin.projectName && (plugin.activeRun
@@ -56,26 +57,26 @@ export function DynamicPluginsPane({ client, sessionId, plugins, views, refresh,
           }) }}>{t("Source and save")}</button>
         </div>
         {plugin.sessionId !== sessionId && <button className="config-button" onClick={() => void act(plugin.pluginId, () => client.sessionList.openAuthor(plugin.sessionId, plugin.parentSessionId))}>{t("Open owning conversation")}</button>}
-        {plugin.latestRun?.error && <p role="alert">{plugin.latestRun.error.message}</p>}
-        {plugin.latestRun?.host.waitingFor.length ? <p>{t("Waiting for: ")}{plugin.latestRun.host.waitingFor.join(', ')}</p> : null}
+        {plugin.latestRun?.error && <p role="alert">{t("The extension could not be started. Open Extensions to review it.")}</p>}
+        {plugin.latestRun?.host.waitingFor.length ? <p>{t("This extension is waiting for a service to become ready.")}</p> : null}
         <details className="module-details"><summary>{t("Versions and runtime")}</summary>
-        <small>{plugin.pluginId} {t(" · Current: ")}{plugin.currentPackageId ?? t('None')}</small>
-        {loaded.some(item => item.pluginId === plugin.pluginId) && <small>{t("Client loaded on this page")}</small>}
+        <small>{plugin.currentPackageId ? t("Version selected") : t("No version selected")}</small>
+        {loaded.some(item => item.pluginId === plugin.pluginId) && <small>{t("Interface loaded on this page")}</small>}
         {!embedded && view && <><p>{view.text}</p><dl>{Object.entries(view.values).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></>}
         <label className="plugin-version">{t("Version ")}<select aria-label={t("Version of {name}", { name: plugin.name })} value={version} onChange={event => setSelected({ ...selected, [plugin.pluginId]: event.target.value })}>
-          {plugin.packages.map(pkg => <option value={pkg.packageId} key={pkg.packageId}>{pkg.packageId} · {pkg.name}{pkg.packageId === plugin.currentPackageId ? t(" (current)") : ''}</option>)}
+          {plugin.packages.map(pkg => <option value={pkg.packageId} key={pkg.packageId}>{pkg.name}{pkg.packageId === plugin.currentPackageId ? t(" (current)") : ''}</option>)}
         </select></label>
         </details>
       </article>
     })}</div>
-    {source && <dialog ref={dialog} className="module-review source-review" aria-label={t("Plugin source")} onCancel={event => { event.preventDefault(); if (!busy) closeSource() }}>
+    {source && <dialog ref={dialog} className="module-review source-review" aria-label={t("Extension source")} onCancel={event => { event.preventDefault(); if (!busy) closeSource() }}>
       <header className="source-review-header"><h2>{source.name}</h2><span>{t("Save a version")}</span></header>
       <form id={saveFormId} className="source-review-body" onSubmit={event => { event.preventDefault(); if (!busy) void act(source.pluginId, async () => { await window.rove.plugins.save(source.pluginId, source.packageId, saveName); closeSource() }) }}>
         <label className="source-review-name">{t("Module name")}<input ref={saveInput} value={saveName} disabled={Boolean(busy)} onChange={event => setSaveName(event.target.value)} pattern="[a-z0-9](?:[a-z0-9]|-){1,48}" maxLength={49} required autoComplete="off" spellCheck={false} /></label>
         <p>{t("Create a draft for review. The running version stays unchanged.")}</p>
         <details className="source-review-help"><summary>{t("Version details")}</summary>
-          <p className="source-location">{source.pluginId} / {source.packageId}</p>
-          <p>{t("Saving copies this exact version. Installation can reuse an ordinary conversation's live plugin when it is not already owned by another module. Source from a subagent starts a separate workspace run with fresh state.")}</p>
+          <p className="source-location">{t("Selected version will be saved as a review draft.")}</p>
+          <p>{t("Saving copies this exact version. Installation can reuse an ordinary conversation's live extension when it is not already owned by another module. Source from a subagent starts a separate workspace run with fresh state.")}</p>
         </details>
         <ModuleSource source={source.code.host} clientSource={source.code.client} />
       </form>

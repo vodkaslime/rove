@@ -5,5 +5,5 @@
     "allowJs": true,
     "lib": ["ES2024", "DOM"]
   },
-  "include": ["./request-evidence.test.ts", "./cloud-provider.test.ts"]
+  "include": ["./request-evidence.test.ts", "./cloud-provider.test.ts", "./proactive-relevance.ts"]
 }

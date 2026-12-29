@@ -12,7 +12,7 @@ type BaseProps = { memo: MemoController; t: Translate; workspaceRoot?: string }
 type Props = BaseProps & { language: string; theme: 'dark' | 'light'; rich: MemoEditorCapability }
 function Composer({ memo, t, language, theme, rich }: Props) {
   const state = useSyncExternalStore(memo.state.subscribe, memo.state.getSnapshot)
-  const form = state.form, input = useRef<HTMLInputElement>(null), [details, setDetails] = useState(false)
+  const form = state.form, input = useRef<HTMLInputElement>(null)
   if (!form) return null
   const { fields } = form, creating = form.revision === 0, busy = state.busy.includes(form.id)
   const change = (patch: Partial<MemoFields>) => memo.patch(patch)
@@ -32,8 +32,11 @@ function Composer({ memo, t, language, theme, rich }: Props) {
       <Attachments items={fields.attachments} {...{ memo, t }} remove={index => change({ attachments: fields.attachments.filter((_, position) => position !== index) })} />
       <Uploads {...{ memo, t }} />
       {fields.source && <div className="memo-source-label"><Icon kind="link" /><span>{fields.source.title}</span></div>}
-      {details && <div className="memo-compose-details"><Labels t={t} values={fields.labels} change={labels => change({ labels })} /><ColorPicker t={t} value={fields.color} change={color => change({ color })} /></div>}
-      <div className="memo-compose-actions"><IconButton label={t('Add attachment')} kind="image" onClick={() => input.current?.click()} /><ReminderPicker value={fields} onChange={change} t={t} /><IconButton label={t('Color and labels')} kind="more" aria-expanded={details} onClick={() => setDetails(!details)} /></div>
+      <div className="memo-compose-labels"><Labels t={t} values={fields.labels} change={labels => change({ labels })} /></div>
+      <div className="memo-compose-toolbar">
+        <div className="memo-compose-actions"><IconButton label={t('Add attachment')} kind="image" onClick={() => input.current?.click()} /><ReminderPicker value={fields} onChange={change} t={t} /></div>
+        <ColorPicker t={t} value={fields.color} change={color => change({ color })} />
+      </div>
       <input ref={input} className="memo-file-input" type="file" multiple aria-label={t('Choose memo attachments')} onChange={event => { if (event.target.files) addFiles(event.target.files); event.target.value = '' }} />
     </fieldset>
     <ErrorNotice {...{ memo, t }} id={form.id} />
@@ -56,13 +59,7 @@ function Card({ item, memo, t, rich, onLabel }: Props & { item: Memo; onLabel(la
   return <article className="memo-card" data-memo-id={item.id} data-color={item.color} data-selected={selected || undefined} tabIndex={0} aria-label={t('Memo: {title}', { title: title.slice(0, 80) })}
     onDoubleClick={event => { if (!(event.target as HTMLElement).closest('button,a,input,summary,details') && !item.deletedAt) memo.edit(item) }}
     onKeyDown={event => { if (event.target === event.currentTarget && event.key === 'Enter' && !item.deletedAt) { event.preventDefault(); memo.edit(item) } }}>
-    <div className="memo-card-actions">
-      {!item.deletedAt && <IconButton label={t(item.pinned ? 'Unpin memo' : 'Pin memo')} kind="pin" aria-pressed={item.pinned} disabled={busy} onClick={() => patch({ pinned: !item.pinned })} />}
-      <MemoPopover className="memo-card-menu" label={t('Memo actions')} summary={<Icon kind="more" />}>
-        {!item.deletedAt && <><button onClick={() => memo.edit(item)}>{t('Edit memo')}</button><button onClick={() => void memo.act(item.archivedAt ? 'unarchive' : 'archive', item)}>{t(item.archivedAt ? 'Unarchive' : 'Archive')}</button><ColorPicker t={t} value={item.color} change={color => patch({ color })} /><button onClick={() => void memo.export([item.id])}>{t('Export memo')}</button><button onClick={() => void memo.act('delete', item)}>{t('Delete memo')}</button></>}
-        {item.deletedAt && <button onClick={() => void memo.act('restore', item)}>{t('Restore')}</button>}
-      </MemoPopover>
-    </div>
+    <span className="memo-card-paper" aria-hidden="true" />
     {item.title && <h2>{item.title}</h2>}
     {item.text && <div ref={body} className="memo-card-body"><rich.MemoRichContent text={item.text} format={item.format} onChange={item.deletedAt ? undefined : text => patch({ text, format: 'markdown' })} /></div>}
     {clipped && !item.deletedAt && <button className="memo-read-more" onClick={() => memo.edit(item)}>{t('Read more')}</button>}
@@ -72,8 +69,18 @@ function Card({ item, memo, t, rich, onLabel }: Props & { item: Memo; onLabel(la
       {item.labels.map(label => <button className="memo-chip" key={label} onClick={() => onLabel(label)}>#{label}</button>)}
       {item.source && <button className="memo-chip memo-source-chip" onClick={() => setSourceOpen(!sourceOpen)}><Icon kind="link" /><span>{item.source.title}</span></button>}
     </div>}
-    {sourceOpen && item.source && <div className="memo-source"><p>{item.source.path || item.source.root}</p><blockquote>{item.source.excerpt}</blockquote><button onClick={() => void memo.openSource?.(item.source!).catch(error => setSourceError(String(error.message ?? error)))}>{t('Open source')}</button>{sourceError && <p role="status">{sourceError}</p>}</div>}
-    <div className="memo-card-footer"><span>{dateLabel(calendarAt(item.createdAt, memo.info.timeZone), t)}</span>{item.deletedAt ? <button disabled={busy} onClick={() => void memo.act('restore', item)}>{t('Restore')}</button> : <button aria-label={t('Edit memo: {text}', { text: title.slice(0, 80) })} onClick={() => memo.edit(item)}>{t('Edit')}</button>}</div>
+    {sourceOpen && item.source && <div className="memo-source"><p>{item.source.path || item.source.root}</p><blockquote>{item.source.excerpt}</blockquote><button onClick={() => void memo.openSource?.(item.source!).catch(() => setSourceError(t('Could not open the saved source. Try again.')))}>{t('Open source')}</button>{sourceError && <p role="status">{sourceError}</p>}</div>}
+    <div className="memo-card-footer">
+      <span>{dateLabel(calendarAt(item.createdAt, memo.info.timeZone), t)}</span>
+      <div className="memo-card-actions">
+        {item.deletedAt ? <button disabled={busy} onClick={() => void memo.act('restore', item)}>{t('Restore')}</button> : <button aria-label={t('Edit memo: {text}', { text: title.slice(0, 80) })} onClick={() => memo.edit(item)}>{t('Edit')}</button>}
+        {!item.deletedAt && <IconButton label={t(item.pinned ? 'Unpin memo' : 'Pin memo')} kind="pin" aria-pressed={item.pinned} disabled={busy} onClick={() => patch({ pinned: !item.pinned })} />}
+        <MemoPopover className="memo-card-menu" label={t('Memo actions')} summary={<Icon kind="more" />}>
+          {!item.deletedAt && <><button onClick={() => memo.edit(item)}>{t('Edit memo')}</button><button onClick={() => void memo.act(item.archivedAt ? 'unarchive' : 'archive', item)}>{t(item.archivedAt ? 'Unarchive' : 'Archive')}</button><button onClick={() => void memo.export([item.id])}>{t('Export memo')}</button><button onClick={() => void memo.act('delete', item)}>{t('Delete memo')}</button></>}
+          {item.deletedAt && <button onClick={() => void memo.act('restore', item)}>{t('Restore')}</button>}
+        </MemoPopover>
+      </div>
+    </div>
     <ErrorNotice {...{ memo, t }} id={item.id} />
   </article>
 }
@@ -106,7 +113,7 @@ export function MemoView(props: Props) {
     .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id))
   const labels = [...new Set(all.flatMap(item => item.labels))].sort((a, b) => a.localeCompare(b))
   const groups = [{ key: 'pinned', label: t('Pinned'), items: items.filter(item => item.pinned) }, { key: 'notes', label: t('Notes'), items: items.filter(item => !item.pinned) }]
-  return <div className="rove-memos" ref={root} data-memo-view={memo.info.viewId}>
+  return <div className="rove-memos" ref={root} data-memo-view={memo.info.viewId} data-theme={props.theme}>
     <header className="memo-heading"><div className="memo-heading-name"><h1>{t('Memos')}</h1><span>{all.length || ''}</span></div><div className="memo-heading-tools"><div className="memo-search"><Icon kind="search" /><input type="search" aria-label={t('Search memos')} placeholder={t('Search memos')} value={query} onChange={event => { setQuery(event.target.value); setLimit(60) }} /></div><button className="memo-new" aria-label={t('New memo')} title={t('New memo')} aria-haspopup="dialog" onClick={() => { setScope('notes'); setQuery(''); setLabel(''); memo.openComposer() }}><Icon kind="plus" /><span>{t('New memo')}</span></button><MemoPopover className="memo-library-menu" label={t('Memo library actions')} summary={<Icon kind="more" />}><button disabled={state.exporting} onClick={() => void memo.export()}>{t(state.exporting ? 'Exporting…' : 'Export backup')}</button><button disabled={state.importing} onClick={() => importer.current?.click()}>{t(state.importing ? 'Importing…' : 'Import backup')}</button><small>{t('Imports preserve existing notes and keep reminders off.')}</small></MemoPopover></div></header>
     <div className="memo-scroll"><div className="memo-board-content">
       <div className="memo-filter-bar"><select aria-label={t('Memo filter')} value={scope} onChange={event => { setScope(event.target.value); setLabel(''); setLimit(60) }}><option value="notes">{t('Notes')}</option><option value="archive">{t('Archive')}</option><option value="trash">{t('Recently deleted')}</option></select>{labels.length > 12 && <select aria-label={t('Filter by label')} value={label} onChange={event => { setLabel(event.target.value); setLimit(60) }}><option value="">{t('All labels')}</option>{labels.map(item => <option key={item} value={item}>{item}</option>)}</select>}{labels.slice(0, 12).map(item => <button className="memo-chip" key={item} aria-pressed={label === item} onClick={() => { setLabel(label === item ? '' : item); setLimit(60) }}>#{item}</button>)}{label && <button className="memo-clear-filter" onClick={() => setLabel('')}>{t('Clear filter')}</button>}</div>

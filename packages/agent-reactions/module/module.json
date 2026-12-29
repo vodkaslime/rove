@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 2,
+  "name": "agent-reactions",
+  "version": "0.1.0",
+  "description": "Let the Agent notice important module events and follow up with a useful next step.",
+  "entry": "index.js",
+  "clientEntry": "client.js",
+  "scope": "global",
+  "source": "local",
+  "capabilities": [
+    "settings.read",
+    "settings.write",
+    "agent.context",
+    "view.publish"
+  ],
+  "icon": "sparkles"
+}

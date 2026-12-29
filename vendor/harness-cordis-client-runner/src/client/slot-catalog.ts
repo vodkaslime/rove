@@ -268,6 +268,7 @@ export const CLIENT_SLOT_API: readonly ClientSlotEntry[] = [
     declaredBy: 'an entry in \'conversation.view\' (client-ui-chat), so it exists while that entry is mounted',
     occupants: [
       '@rove/desktop-integration withLocale(ctx, ContextNode) key \'context\'',
+      '@rove/desktop-integration AssistantNode key \'assistant-step\'',
       'client-ui-chat UserMessageNodeView key \'user\'',
       'client-ui-chat UserMessageNodeView key \'steering\'',
       'client-ui-chat ContextMessageNodeView key \'context\'',
@@ -698,6 +699,7 @@ export const CLIENT_SLOT_API: readonly ClientSlotEntry[] = [
     slotInject: '',
     declaredBy: 'an entry in \'main.conversation\' (client-ui-conversation), so it exists while that entry is mounted',
     occupants: [
+      '@rove/desktop-integration component id \'rove-proactive-pending\'',
       '@rove/desktop-integration withLocale(ctx, function TerminalDrafts({ sessionId, useI… id \'rove-terminal-captures\'',
       'client-ui-conversation QueueDock id \'queue\'',
       'client-ui-conversation TodoDock id \'todo\'',
@@ -1412,6 +1414,7 @@ export const CLIENT_SLOT_API: readonly ClientSlotEntry[] = [
     slotInject: '',
     declaredBy: 'an entry in \'root\' (client-ui-layout), so it exists while that entry is mounted',
     occupants: [
+      '@rove/desktop () => <PersonalAgentCenter client={{ ctx }} />',
       'client-ui-conversation ConversationPanel key \'conversation\'',
     ],
     replaceRisk: 'shadows-shipped-ui',
@@ -1624,6 +1627,7 @@ export const CLIENT_SLOT_API: readonly ClientSlotEntry[] = [
     slotInject: '',
     declaredBy: 'an entry in \'layout.frame\' (@rove/desktop), so it exists while that entry is mounted',
     occupants: [
+      '@rove/desktop () => { const { t: rawT } = useI18n(); const t = loose(ra… id \'rove-personal-agent\'',
       '@rove/desktop-integration withLocale(ctx, () => <DiagnosticsIndicator controller={c… id \'diagnostics\'',
       '@rove/desktop-integration withLocale(ctx, function FileDownloads() { const { t, loc… id \'rove-file-downloads\'',
     ],
@@ -3150,6 +3154,7 @@ export const CLIENT_SLOT_API: readonly ClientSlotEntry[] = [
     slotInject: '',
     declaredBy: 'an entry in \'conversation.chat.node\' (client-ui-tool), so it exists while that entry is mounted',
     occupants: [
+      '@rove/desktop-integration withLocale(ctx, ProactiveCompletionRow)',
       '@rove/desktop-integration withLocale(ctx, TerminalInputRow) key \'terminal_input\'',
       'client-ui-cordis CordisDefineRow key \'cordis_define\'',
       'client-ui-cordis CordisRunRow key \'cordis_run\'',

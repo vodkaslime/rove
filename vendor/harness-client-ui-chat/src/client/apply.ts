@@ -1,4 +1,5 @@
 import { ContextMessageNodeView } from './chat/MessageItem.js'
+import { AssistantNodeView } from './chat/AssistantNodeView.js'
 import { commandOf } from './chat/ApprovalCommand.js'
 /** Register the Chat Conversation target, renderers, stats, and details surface. */
 import type { Context } from '@deepseek-ai/cordis'
@@ -52,7 +53,7 @@ export const inject = [
  * @param ctx - Client root context.
  */
 export function apply(ctx: Context): void {
-  ctx.provide('chatPresentation', { ContextMessageNodeView, commandOf });
+  ctx.provide('chatPresentation', { ContextMessageNodeView, AssistantNodeView, commandOf });
   const chatSources = new WeakMap<SessionBinding, ObservableSnapshot<ChatSnapshot>>()
   const chatSource = (binding: SessionBinding): ObservableSnapshot<ChatSnapshot> => {
     let source = chatSources.get(binding)

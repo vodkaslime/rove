@@ -4,6 +4,7 @@ import type { ClientRuntime, FrameProps } from './client-types.js'
 import { openNativeWorkspace } from './workspace-navigation.js'
 import { ConnectionControl } from './ConnectionControl.js'
 import { ActionMenu, Icon } from './WorkbenchControls.js'
+import { friendlyErrorText } from './friendly-error.js'
 import type { WorkspaceLayoutControls } from './Workspace.js'
 
 /** Folder navigation remains available when the current Host cannot boot. */
@@ -15,7 +16,7 @@ export function WorkspaceControl({ name, client, renderSlot, layout }: { name?: 
   useEffect(() => window.rove.workspaces.onNavigate(path => {
     setNavigationError('')
     const navigation = client ? openNativeWorkspace(client.ctx, path) : window.rove.workspaces.reopen(path)
-    void navigation.catch(error => setNavigationError(error instanceof Error ? error.message : String(error)))
+    void navigation.catch(error => setNavigationError(friendlyErrorText(error, t)))
   }), [client])
   return <>
     {name ? <ActionMenu label={t("Workspace menu")} className="workspace-picker" actions={[
@@ -45,7 +46,7 @@ function WorkspacesPane({ onClose, client, renderSlot }: { onClose(): void; clie
   const close = () => { client?.ctx.layout.beginNavigation(); onClose() }
   const refresh = async () => {
     try { setSnapshot(await window.rove.workspaces.list()); setError('') }
-    catch (error) { setError(error instanceof Error ? error.message : String(error)) }
+    catch (error) { setError(friendlyErrorText(error, t)) }
   }
   useEffect(() => {
     const element = dialog.current!
@@ -60,7 +61,7 @@ function WorkspacesPane({ onClose, client, renderSlot }: { onClose(): void; clie
   const open = async (path?: string) => {
     if (remote && client && path === undefined) {
       if (!renderSlot || client.slots.entries('rove.workspace.directoryFlow').length === 0) {
-        setError(t("The remote directory browser is unavailable. Restore its Client plugin to browse folders."))
+        setError(t("Remote folder browsing is temporarily unavailable. Reconnect the workspace and try again."))
         return
       }
       client.ctx.layout.beginNavigation()
@@ -74,7 +75,7 @@ function WorkspacesPane({ onClose, client, renderSlot }: { onClose(): void; clie
       changed = client ? await openNativeWorkspace(client.ctx, path) : (await window.rove.workspaces.reopen(path)).changed
       if (changed) onClose()
     }
-    catch (error) { setError(error instanceof Error ? error.message : String(error)) }
+    catch (error) { setError(friendlyErrorText(error, t)) }
     finally {
       setBusy(false)
       if (browsing) {
@@ -86,20 +87,20 @@ function WorkspacesPane({ onClose, client, renderSlot }: { onClose(): void; clie
   const forget = async (path: string) => {
     setBusy(true); setError('')
     try { setSnapshot(await window.rove.workspaces.forget(path)) }
-    catch (error) { setError(error instanceof Error ? error.message : String(error)) }
+    catch (error) { setError(friendlyErrorText(error, t)) }
     finally { setBusy(false) }
   }
   const openWindow = async () => {
     setBusy(true); setError('')
     try { if ((await window.rove.workspaces.openWindow()).changed) onClose() }
-    catch (error) { setError(error instanceof Error ? error.message : String(error)) }
+    catch (error) { setError(friendlyErrorText(error, t)) }
     finally { setBusy(false) }
   }
   return <><dialog ref={dialog} className="settings-dialog workspaces-dialog" aria-labelledby="workspaces-title" onCancel={event => { event.preventDefault(); if (client || !busy) close() }}>
     <header><h2 id="workspaces-title">{t("Workspaces")}</h2><button disabled={!client && busy} onClick={close}>{t("Close")}</button></header>
     <p className="workspaces-intro">{t("Each folder keeps its own saved modules, conversations and saved layout.")}</p>
-    {snapshot && <p className="workspace-current">{t("Current folder: ")}<code>{snapshot.current}</code></p>}
-    <p className="workspaces-detail">{remote ? t("Choose a folder on the remote Host. Switching keeps its terminals, plugins and drafts with that folder.") : client ? t("Switching keeps terminals, plugins and drafts with each folder.") : t("Open a folder to restart the workspace. Saved modules and conversation history remain available.")}</p>
+    {snapshot && <p className="workspace-current">{t("Current folder: ")}<code>{snapshot.current.split(/[\\/]/).filter(Boolean).at(-1) ?? snapshot.current}</code></p>}
+    <p className="workspaces-detail">{remote ? t("Choose a folder in the remote workspace. Switching keeps its terminals, extensions and drafts with that folder.") : client ? t("Switching keeps terminals, extensions and drafts with each folder.") : t("Open a folder to restart the workspace. Saved modules and conversation history remain available.")}</p>
     <div className="workspaces-actions" aria-label={t("Workspace")}>
       {remote && !client ? <form className="workspaces-remote-form" onSubmit={event => { event.preventDefault(); void open(remotePath) }}>
         <label>{t("Remote folder")}<input autoFocus required value={remotePath} onChange={event => setRemotePath(event.target.value)} /></label><button className="workspaces-action workspaces-action-primary" disabled={busy}>{t("Open remote folder")}</button>
@@ -116,7 +117,7 @@ function WorkspacesPane({ onClose, client, renderSlot }: { onClose(): void; clie
         <button className="session-select" disabled={busy || !entry.available || entry.path === snapshot.current} aria-current={entry.path === snapshot.current ? 'true' : undefined} onClick={() => void open(entry.path)}>
           <strong>{entry.title}{entry.path === snapshot.current ? t(" · Current") : ''}</strong>
           <small className="workspace-path">{entry.path}</small>
-          {!entry.available && <small>{t("Folder unavailable · ")}{entry.error}</small>}
+          {!entry.available && <small>{t("Folder unavailable")}{entry.error && <details><summary>{t("Why it is unavailable")}</summary><pre>{entry.error}</pre></details>}</small>}
         </button>
         {entry.path !== snapshot.current && <button className="config-button" disabled={busy} aria-label={t("Forget {title}", { title: entry.title })} onClick={() => void forget(entry.path)}>{t("Forget")}</button>}
       </li>)}</ul>

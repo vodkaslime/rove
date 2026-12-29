@@ -376,6 +376,9 @@ importers:
       '@deepseek-ai/schemastery':
         specifier: workspace:*
         version: link:../../vendor/harness-schemastery
+      '@rove/agent-reactions':
+        specifier: workspace:*
+        version: link:../../packages/agent-reactions
       '@rove/config-migration':
         specifier: workspace:*
         version: link:../../packages/config-migration
@@ -458,6 +461,12 @@ importers:
       vite:
         specifier: ^7.0.0
         version: 7.3.8(@types/node@24.19.4)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1)
+
+  packages/agent-reactions:
+    dependencies:
+      '@rove/runtime':
+        specifier: workspace:*
+        version: link:../runtime
 
   packages/cli-workspace:
     dependencies:
@@ -1164,6 +1173,9 @@ importers:
       fflate:
         specifier: 0.8.3
         version: 0.8.3
+      lucide-react:
+        specifier: 1.96.0
+        version: 1.96.0(@types/react@19.3.3)(react@19.3.1)
       react:
         specifier: ^19.1.0
         version: 19.3.1
@@ -14711,6 +14723,15 @@ packages:
     resolution: {integrity: sha512-Jo6dJ04CmSjuznwJSS3pUeWmd/H0ffTlkXXgwZi+eq1UCmqQwCh+eLsYOYCwY991i2Fah4h1BEMCx4qThGbsiA==}
     engines: {node: '>=10'}
 
+  lucide-react@1.96.0:
+    resolution: {integrity: sha512-ctA7nWIg+xWPGZZDZbvoQuwelmaE0jFLu4NDujKRCLvIH49gV7K/IC0ed+B45YeKo3Gxkd7cEnbups/9k07hhw==}
+    peerDependencies:
+      '@types/react': '*'
+      react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+
   mailparser@3.15.6:
     resolution: {integrity: sha512-9cHZQF+MSB/5oFAxvXcsYbrUgW7MXUFaTk+RNecTXK3UawvOHdVojBbHvrfJn8Dj47VknOXC4OxiciS70qs5OQ==}
     engines: {node: '>=20.0.0'}
@@ -23487,6 +23508,12 @@ snapshots:
   lru-cache@6.0.0:
     dependencies:
       yallist: 4.0.0
+
+  lucide-react@1.96.0(@types/react@19.3.3)(react@19.3.1):
+    dependencies:
+      react: 19.3.1
+    optionalDependencies:
+      '@types/react': 19.3.3
 
   mailparser@3.15.6:
     dependencies:

@@ -9,7 +9,7 @@ import type { readApplicationState } from '../electron/application-state.js'
 import type { RoveModule, ModuleDraftInfo, InspectedModuleDraft, ModuleView, TransportResult } from '@rove/runtime'
 import type { SessionControlFrame } from '@deepseek-ai/dsh-api-session-controller/types'
 
-test('native window selections route same-name modules, drafts, views and models through their original Sessions', { timeout: 30000 }, async () => {
+test('native windows share global module source and drafts while runs, views and models retain their original Sessions', { timeout: 30000 }, async () => {
   const root = await mkdtemp(join(tmpdir(), 'rove-window-selection-'))
   const firstDir = join(root, 'first'), secondDir = join(root, 'second')
   await mkdir(firstDir); await mkdir(secondDir)
@@ -59,36 +59,47 @@ test('native window selections route same-name modules, drafts, views and models
     assert.equal(await invoke(second, 'rove:sessions:current'), second.selection!.sessionId)
     await assert.rejects(invoke({ ...first, selection: { workspace: secondDir, sessionId: first.selection!.sessionId } }, 'rove:module:scan'), /belongs to another workspace/)
 
-    const created = await Promise.all([first, second].map((client, index) => invoke<RoveModule>(client, 'rove:module:create', {
-      name: 'same-name', description: index === 0 ? 'First project' : 'Second project', template: 'note',
-    })))
+    const sourceDescription = 'Shared module source'
+    const firstRun = await invoke<RoveModule>(first, 'rove:module:create', {
+      name: 'same-name', description: sourceDescription, template: 'note',
+    })
+    await assert.rejects(invoke(second, 'rove:module:create', {
+      name: 'same-name', description: 'Must not replace shared source', template: 'note',
+    }), /Module already exists/)
+    const secondRun = await invoke<RoveModule>(second, 'rove:module:load', 'same-name')
+    const created = [firstRun, secondRun]
     assert.equal(created[0]!.sessionId, first.selection!.sessionId)
     assert.equal(created[1]!.sessionId, second.selection!.sessionId)
     assert.notEqual(created[0]!.pluginId, created[1]!.pluginId)
-    for (const [index, client] of [first, second].entries()) {
-      const expected = index === 0 ? 'First project' : 'Second project'
-      const inspected = await invoke<{ manifest: { description: string }; source: string }>(client, 'rove:module:inspect', 'same-name')
-      assert.equal(inspected.manifest.description, expected)
-      assert.equal(inspected.source, await readFile(join(client.selection!.workspace, '.rove/modules/same-name/index.js'), 'utf8'))
-      assert.equal((await state(client)).views.find(row => row.module === 'same-name')?.text, expected)
+    assert.notEqual(created[0]!.runId, created[1]!.runId)
+    const sourceDirectory = join(environment.ROVE_DATA_HOME, 'modules/same-name')
+    for (const client of [first, second]) {
+      const inspected = await invoke<{ manifest: { description: string; scope: string }; manifestPath: string; source: string }>(client, 'rove:module:inspect', 'same-name')
+      assert.equal(inspected.manifest.description, sourceDescription)
+      assert.equal(inspected.manifest.scope, 'global')
+      assert.equal(inspected.manifestPath, join(sourceDirectory, 'module.json'))
+      assert.equal(inspected.source, await readFile(join(sourceDirectory, 'index.js'), 'utf8'))
+      assert.equal((await state(client)).views.find(row => row.module === 'same-name')?.text, sourceDescription)
     }
-    assert.ok(views.some(row => row.workspace === firstDir && row.views.some(view => view.text === 'First project')))
-    assert.ok(views.some(row => row.workspace === secondDir && row.views.some(view => view.text === 'Second project')))
-    assert.ok(views.every(row => row.views.every(view => view.text !== (row.workspace === firstDir ? 'Second project' : 'First project'))))
+    for (const workspace of [firstDir, secondDir]) assert.ok(views.some(row => row.workspace === workspace && row.views.some(view => view.module === 'same-name' && view.text === sourceDescription)))
 
-    const drafts = await Promise.all([first, second].map((client, index) => invoke<ModuleDraftInfo>(client, 'rove:plugin:save', created[index]!.pluginId, created[index]!.packageId, 'same-name')))
-    await assert.rejects(invoke(second, 'rove:draft:inspect', drafts[0]!.id), /ENOENT/)
-    for (const [index, client] of [first, second].entries()) {
-      const draft = await invoke<InspectedModuleDraft>(client, 'rove:draft:inspect', drafts[index]!.id)
-      await state(client === first ? second : first)
-      const applied = await invoke<RoveModule>(client, 'rove:draft:apply', draft.id, draft.digest)
-      assert.equal(applied.sessionId, client.selection!.sessionId)
+    const saved = await invoke<ModuleDraftInfo>(first, 'rove:plugin:save', firstRun.pluginId, firstRun.packageId, 'same-name')
+    const draft = await invoke<InspectedModuleDraft>(second, 'rove:draft:inspect', saved.id)
+    assert.equal(draft.author?.sessionId, first.selection!.sessionId)
+    assert.equal(draft.digest, (await invoke<InspectedModuleDraft>(first, 'rove:draft:inspect', saved.id)).digest)
+    await state(first)
+    const applied = await invoke<RoveModule>(second, 'rove:draft:apply', draft.id, draft.digest)
+    assert.equal(applied.sessionId, second.selection!.sessionId)
+    assert.equal((await state(first)).modules.find(row => row.name === 'same-name')?.runId, firstRun.runId)
+    for (const client of [first, second]) {
+      assert.equal((await invoke<InspectedModuleDraft>(client, 'rove:draft:inspect', saved.id)).status, 'applied')
     }
     await invoke(first, 'rove:module:stop', 'same-name')
     assert.equal((await state(first)).views.some(row => row.module === 'same-name'), false)
-    assert.equal((await state(second)).views.find(row => row.module === 'same-name')?.text, 'Second project')
+    assert.equal((await state(second)).views.find(row => row.module === 'same-name')?.text, sourceDescription)
     await invoke(first, 'rove:module:load', 'same-name')
-    await Promise.all([first, second].map(client => invoke(client, 'rove:module:create', { name: 'same-copy', description: 'Independent extra view' })))
+    await invoke(first, 'rove:module:create', { name: 'same-copy', description: 'Independent extra view' })
+    await invoke(second, 'rove:module:load', 'same-copy')
     await invoke(second, 'rove:module:remove', 'same-copy')
     assert.ok((await state(first)).modules.some(row => row.name === 'same-copy' && row.status === 'active'))
     assert.ok((await state(second)).modules.some(row => row.name === 'same-copy' && row.status === 'disabled'))
@@ -118,7 +129,7 @@ test('native window selections route same-name modules, drafts, views and models
     assert.equal((await invoke<{ workspace: string }>(undefined, 'rove:sessions:location', another)).workspace, firstDir)
     await invoke(first, 'rove:release-page')
     await assert.rejects(invoke(first, 'rove:module:inspect', 'same-name'), /page is closed/)
-    assert.equal((await state(second)).views.find(row => row.module === 'same-name')?.text, 'Second project')
+    assert.equal((await state(second)).views.find(row => row.module === 'same-name')?.text, sourceDescription)
   } finally {
     stopEvents.abort()
     try { try { await events } finally { await host?.dispose() } }

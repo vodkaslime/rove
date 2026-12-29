@@ -105,6 +105,8 @@ test('streaming uses exact ranges and bounded chunks; changed files and revoked 
 
 test('native Agent controls require a matching connected player and acknowledge actual state', async t => {
   const f = await fixture(t), info = await f.service.open(f.rootDir), other = await f.service.open('/another-workspace')
+  const events: any[] = [], unsubscribe = f.runtime.ctx.proactive.subscribe(event => { events.push(event) })
+  t.after(unsubscribe)
   const id = randomUUID(); f.service.attach(info.lease, { id, name: 'Player A' })
   assert.equal((await f.call('media_state')).isError, false)
   const running = f.call('media_control', { action: 'pause', playerId: id })
@@ -115,6 +117,9 @@ test('native Agent controls require a matching connected player and acknowledge 
   const state = { ...idlePlayback(), status: 'paused' as const }
   f.service.report(info.lease, { id, state, ack: pending.id })
   assert.equal((await running).isError, false)
+  f.service.report(info.lease, { id, state: { ...idlePlayback(), status: 'error' as const, error: 'Decoder unavailable' } })
+  assert.equal(events.find(event => event.type === 'media.playback-failed')?.context?.playerId, id)
+  assert.equal(events.find(event => event.type === 'media.playback-failed')?.context?.source, undefined)
   assert.throws(() => f.service.command(other.lease, { playerId: id, command: { type: 'pause' } }), /unavailable/)
   const second = randomUUID(); f.service.attach(info.lease, { id: second, name: 'Player B' })
   assert.throws(() => f.service.command(info.lease, { command: { type: 'play' } }), /multiple players/)

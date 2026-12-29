@@ -12,6 +12,7 @@ import { emptyLibrary, idlePlayback, mediaType, type MediaInfo, type MediaItem, 
 import { parseSubtitles } from './subtitles.js'
 import { streamFile } from './stream.js'
 import { registerMediaTools } from './tools.js'
+import type {} from '@rove/runtime'
 
 declare module '@deepseek-ai/cordis' { interface Context { roveMedia: MediaService } }
 interface Owner { root: string; abort: AbortController }
@@ -22,7 +23,7 @@ const uuid = z.string().uuid()
 
 /** Durable media identities and commands over the original module RPC carrier. */
 export class MediaService extends Service {
-  static inject = ['storageDomain', 'settings', 'fs', 'attachments', 'tools']
+  static inject = ['storageDomain', 'settings', 'fs', 'attachments', 'tools', 'proactive']
   private readonly host: Context
   private domain?: Domain<typeof mediaDomain>
   private opening?: Promise<Domain<typeof mediaDomain>>
@@ -195,6 +196,22 @@ export class MediaService extends Service {
     if (player.lease !== lease) throw new Error('This playback report belongs to another client.')
     if (value.state.mediaId) this.item(this.library(player.root), value.state.mediaId)
     player.state = value.state; player.updatedAt = Date.now()
+    const failure = value.error || value.state.error
+    if (failure || value.state.status === 'error') {
+      // Playback reports are bounded observations. Media content and source
+      // URLs stay out of the Agent context; the module can be queried for the
+      // current player state if the user chooses to involve the Agent.
+      this.host.proactive.observe({
+        type: 'media.playback-failed',
+        source: 'media',
+        summary: 'Media playback failed',
+        detail: failure,
+        workspaceRoot: player.root,
+        severity: 'error',
+        context: { playerId: player.id, mediaId: value.state.mediaId, status: value.state.status },
+        dedupKey: `media.playback-failed:${player.id}:${value.state.mediaId ?? 'none'}:${failure || value.state.status}`,
+      })
+    }
     if (value.ack) { const pending = this.pending.get(value.ack); if (pending?.player === player.id) { if (value.error) pending.reject(new Error(value.error)); else pending.resolve(structuredClone(value.state)) } }
     return { accepted: true }
   }

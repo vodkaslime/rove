@@ -1,5 +1,35 @@
+import { readFileSync } from 'node:fs'
+import ts from 'typescript'
+
+/** Read product copy from the shared dictionaries, without a second translation table. */
+function activityLabel(locale) {
+  const path = new URL(`../packages/runtime/src/i18n/${locale}.ts`, import.meta.url)
+  const file = ts.createSourceFile(path.pathname, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest, true)
+  let value
+  const visit = node => {
+    if (ts.isPropertyAssignment(node) && ts.isStringLiteralLike(node.name)
+      && node.name.text === 'Roving…' && ts.isStringLiteralLike(node.initializer)) value = node.initializer.text
+    ts.forEachChild(node, visit)
+  }
+  visit(file)
+  if (!value) throw new Error(`Missing shared Agent activity copy: ${locale}`)
+  return value
+}
+
+/** Retain the original Chat locale contract while using Rove's provider-neutral copy. */
+export function adaptChatStatusCopy(local, source) {
+  if (!['src/client/locale.ts', 'lib/types/client/locale.js', 'lib/client.js'].includes(local)) return source
+  for (const [locale, original] of [['zh', '深度求索中...'], ['en', 'Deep diving...']]) {
+    const pattern = new RegExp(`(['"])chat\\.deepDiving\\1:\\s*(['"])${original.replaceAll('.', '\\.')}\\2`, 'g')
+    if ([...source.matchAll(pattern)].length !== 1) throw new Error(`Missing original Chat status copy: ${local}/${locale}`)
+    source = source.replace(pattern, `"chat.deepDiving": ${JSON.stringify(activityLabel(locale))}`)
+  }
+  return source
+}
+
 /** Keep original plugin status labels readable and retain failed activation results. */
 export function adaptStatusText(name, local, source) {
+  if (name === '@deepseek-ai/dsh-client-ui-chat') return adaptChatStatusCopy(local, source)
   if (name === '@deepseek-ai/dsh-client-ui-theme' && ['src/styles/design-platform.css', 'lib/client.js'].includes(local)) {
     let output = source
     for (const [token, original, color, expected] of [

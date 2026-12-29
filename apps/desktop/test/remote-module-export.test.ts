@@ -8,7 +8,7 @@ import { RemoteHostClient } from '../electron/remote-host-client.js'
 import { invokeHost } from '../electron/native-host-request.js'
 import { downloadModulePackage } from '../electron/download-module-package.js'
 
-test('authenticated module export uses the selected remote project and refuses stale review and released pages', { timeout: 30000 }, async () => {
+test('authenticated global module export uses the selected remote workspace and refuses stale review and released pages', { timeout: 30000 }, async () => {
   const root = await mkdtemp(join(tmpdir(), 'rove-remote-export-host-'))
   const keys = ['ROVE_WORKSPACE', 'ROVE_DATA_HOME', 'ROVE_SETTINGS_PATH', 'ROVE_PLUGIN_CONFIG', 'ROVE_CONFIG_PATCH', 'ROVE_SESSION_ID', 'ROVE_PLUGIN_DEV', 'ROVE_PLUGIN_PROFILE'] as const
   const previous = Object.fromEntries(keys.map(key => [key, process.env[key]]))
@@ -17,9 +17,9 @@ test('authenticated module export uses the selected remote project and refuses s
   let host: Awaited<ReturnType<typeof createAppHost>> | undefined
   let client: RemoteHostClient | undefined
   try {
-    const other = join(root, 'other'), directory = join(other, '.rove/modules/counter'), local = join(root, 'download')
-    await mkdir(directory, { recursive: true }); await mkdir(local)
-    await writeFile(join(directory, 'module.json'), JSON.stringify({ schemaVersion: 1, name: 'counter', version: '0.1.0', description: 'Remote module', entry: 'index.js', source: 'generated', scope: 'workspace', capabilities: [] }))
+    const other = join(root, 'other'), directory = join(root, 'data/modules/counter'), local = join(root, 'download')
+    await mkdir(directory, { recursive: true }); await mkdir(other); await mkdir(local)
+    await writeFile(join(directory, 'module.json'), JSON.stringify({ schemaVersion: 1, name: 'counter', version: '0.1.0', description: 'Remote module', entry: 'index.js', source: 'generated', scope: 'global', capabilities: [] }))
     await writeFile(join(directory, 'index.js'), 'return () => {}')
     host = await createAppHost({ remote: { port: 0 } })
     const { origin, loginUrl } = host.remote!
@@ -29,7 +29,9 @@ test('authenticated module export uses the selected remote project and refuses s
     const id = await invokeHost(client, undefined, 'rove:workspace:select', other) as string
     const address = { windowId: 'export-window', pageId: 'export-page', selection: { workspace: other, sessionId: id } }
     await invokeHost(client, address, 'rove:client:boot')
-    const inspected = await invokeHost(client, address, 'rove:module:inspect', 'counter') as { digest: string }
+    const inspected = await invokeHost(client, address, 'rove:module:inspect', 'counter') as { digest: string; manifestPath: string; manifest: { scope: string } }
+    assert.equal(inspected.manifestPath, join(directory, 'module.json'))
+    assert.equal(inspected.manifest.scope, 'global')
     const options = { name: '@rove-example/remote-counter', version: '1.0.0' }, destination = join(local, 'module.tgz')
     const download = () => downloadModulePackage(client!, address, 'counter', inspected.digest, options, destination, new AbortController().signal)
     await download()
@@ -37,6 +39,8 @@ test('authenticated module export uses the selected remote project and refuses s
     assert.equal(bytes.subarray(0, 2).toString('hex'), '1f8b')
     assert.deepEqual(await readdir(local), ['module.tgz'])
     await writeFile(join(directory, 'index.js'), 'return () => { /* changed */ }')
+    const changed = await invokeHost(client, address, 'rove:module:inspect', 'counter') as { digest: string }
+    assert.notEqual(changed.digest, inspected.digest)
     await assert.rejects(download(), /Module changed after inspection/)
     assert.deepEqual(await readFile(destination), bytes)
     await invokeHost(client, address, 'rove:release-page')

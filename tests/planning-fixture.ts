@@ -10,9 +10,9 @@ export function planningReply(response: ServerResponse, text = 'Planning step fi
   respondCompletion(response, { choices: [{ message: { content: text } }] })
 }
 
-export function planningTool(response: ServerResponse, name: string, args: object) {
+export function planningTool(response: ServerResponse, name: string, args: object, reasoning?: string) {
   const id = `planning-${crypto.randomUUID()}`
-  respondCompletion(response, { choices: [{ message: { tool_calls: [{ id, type: 'function', function: { name, arguments: JSON.stringify(args) } }] } }] })
+  respondCompletion(response, { choices: [{ message: { ...(reasoning ? { reasoning_content: reasoning } : {}), tool_calls: [{ id, type: 'function', function: { name, arguments: JSON.stringify(args) } }] } }] })
   return id
 }
 

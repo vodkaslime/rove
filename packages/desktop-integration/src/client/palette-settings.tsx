@@ -6,6 +6,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-theme/client'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useI18n } from '../../../../apps/desktop/renderer/src/i18n.js'
 import type { MessageKey } from '@rove/runtime/i18n'
+import { friendlyErrorText } from '../../../../apps/desktop/renderer/src/friendly-error.js'
 import {
   CUSTOM_PALETTE_ID, DEFAULT_PALETTE_ID, PALETTE_IDS, PALETTE_SETTINGS_NAMESPACE, PALETTES,
   createCustomPalette, isCustomPalette, isPaletteSelectionId, paletteForSettings, paletteContrastReport,
@@ -119,25 +120,25 @@ export function PaletteSettings({ controller }: { controller: PaletteController 
   const translate = (key: MessageKey) => t(key, {} as never)
   const text = (key: string) => t(key as MessageKey, {} as never)
   const snapshot = useSyncExternalStore(controller.subscribe, controller.getSnapshot)
-  const [error, setError] = useState(''), [editing, setEditing] = useState(false)
+  const [error, setError] = useState(''), [errorDetail, setErrorDetail] = useState(''), [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState<CustomPaletteSettings>(() => snapshot.custom ? cloneCustom(snapshot.custom) : createCustomPalette())
   const importInput = useRef<HTMLInputElement>(null)
   useEffect(() => { if (!editing && snapshot.custom) setDraft(cloneCustom(snapshot.custom)) }, [editing, snapshot.custom])
   const currentName = snapshot.id === CUSTOM_PALETTE_ID ? snapshot.custom?.name ?? text('Custom palette') : translate(paletteNameKey(snapshot.id))
   const choose = async (id: PaletteSelectionId) => {
-    setError('')
+    setError(''); setErrorDetail('')
     try { await controller.setPalette(id) }
-    catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)) }
+    catch (cause) { setError(friendlyErrorText(cause, t)); setErrorDetail(cause instanceof Error ? cause.message : String(cause)) }
   }
   const openEditor = () => {
     const base = snapshot.custom?.base ?? (snapshot.id !== CUSTOM_PALETTE_ID ? snapshot.id : DEFAULT_PALETTE_ID)
     setDraft(snapshot.custom ? cloneCustom(snapshot.custom) : createCustomPalette(base))
-    setError(''); setEditing(true)
+    setError(''); setErrorDetail(''); setEditing(true)
   }
   const saveCustom = async () => {
-    setError('')
+    setError(''); setErrorDetail('')
     try { await controller.setCustom(draft); setEditing(false) }
-    catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)) }
+    catch (cause) { setError(friendlyErrorText(cause, t)); setErrorDetail(cause instanceof Error ? cause.message : String(cause)) }
   }
   const exportCustom = () => {
     const safeName = draft.name.trim().replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() || 'custom-palette'
@@ -150,8 +151,8 @@ export function PaletteSettings({ controller }: { controller: PaletteController 
       const parsed: unknown = JSON.parse(await file.text())
       const candidate = parsed && typeof parsed === 'object' && 'palette' in parsed ? (parsed as { palette?: unknown }).palette : parsed
       if (!isCustomPalette(candidate)) throw new Error(text('Palette JSON is invalid.'))
-      setDraft(cloneCustom(candidate)); setEditing(true); setError('')
-    } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)) }
+      setDraft(cloneCustom(candidate)); setEditing(true); setError(''); setErrorDetail('')
+    } catch (cause) { setError(friendlyErrorText(cause, t)); setErrorDetail(cause instanceof Error ? cause.message : String(cause)) }
     finally { if (importInput.current) importInput.current.value = '' }
   }
   const customPreview = paletteForSettings({ palette: CUSTOM_PALETTE_ID, custom: draft })
@@ -201,7 +202,7 @@ export function PaletteSettings({ controller }: { controller: PaletteController 
       <div className="rove-palette-mode-grid"><fieldset><legend>{text('Palette colors')}</legend><div className="rove-palette-color-grid">{customFields.map(field => <label key={field}><span>{text(fieldLabel[field])}</span><input type="color" value={draft.colors[field]} aria-label={text(fieldLabel[field])} onChange={event => setDraft(value => ({ ...value, colors: { ...value.colors, [field]: event.target.value } }))} /></label>)}</div><small className={contrast().passes ? 'rove-palette-contrast good' : 'rove-palette-contrast'}>{contrast().passes ? text('Contrast checks passed') : text('Improve contrast before saving')}</small></fieldset></div>
       <div className="rove-palette-editor-actions"><input ref={importInput} type="file" accept="application/json,.json" hidden onChange={event => void importCustom(event.target.files?.[0])} /><button type="button" onClick={() => importInput.current?.click()}>{text('Import palette')}</button><button type="button" onClick={exportCustom}>{text('Export palette')}</button><button type="button" className="primary-action" disabled={!contrast().passes || !draft.name.trim()} onClick={() => void saveCustom()}>{text('Save custom palette')}</button></div>
     </div>}
-    {error && <p className="rove-palette-error" role="alert">{t('Could not save the palette: ')}{error}</p>}
+    {error && <div className="rove-palette-error" role="alert"><p>{error}</p>{errorDetail && <details><summary>{t('Error details')}</summary><pre>{errorDetail}</pre></details>}</div>}
   </section>
 }
 

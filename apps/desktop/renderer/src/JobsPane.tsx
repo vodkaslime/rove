@@ -2,6 +2,7 @@ import { statusLabel } from './status-label.js'
 import { useI18n } from './i18n.js'
 import { useState } from 'react'
 import type { PublicJobSnapshot } from '@rove/runtime'
+import { friendlyErrorText } from './friendly-error.js'
 
 /** Original Harness job snapshots; this view never reads the consuming output cursor. */
 export function JobsPane({ jobs, sessionId }: { jobs: PublicJobSnapshot[]; sessionId: string }) {
@@ -15,7 +16,7 @@ export function JobsPane({ jobs, sessionId }: { jobs: PublicJobSnapshot[]; sessi
     setError('')
     setStopping(ids => new Set([...ids, id]))
     try { await window.rove.jobs.stop(id, sessionId) }
-    catch (error) { setError(error instanceof Error ? error.message : String(error)) }
+    catch (error) { setError(friendlyErrorText(error, t)) }
     finally { setStopping(ids => { const next = new Set(ids); next.delete(id); return next }) }
   }
   return <details className="jobs-pane" open>
@@ -23,8 +24,8 @@ export function JobsPane({ jobs, sessionId }: { jobs: PublicJobSnapshot[]; sessi
     <div className="job-list">
       {ordered.map(job => <div className="job-row" key={job.id} data-job-id={job.id}>
         <div className="job-description"><strong title={job.label}>{job.label}</strong>
-          <small>{job.id} · <span className="job-status">{statusLabel(t, job.status)}</span>{job.detail ? ` · ${job.detail}` : ''}</small></div>
-        {(job.status === 'running' || job.status === 'stopping') && <button className="stop-button" disabled={job.status === 'stopping' || stopping.has(job.id)} onClick={() => void stop(job.id)} aria-label={t("Stop {id}", { id: job.id })}>{job.status === 'stopping' || stopping.has(job.id) ? t("Stopping…") : t("Stop")}</button>}
+          <small><span className="job-status">{statusLabel(t, job.status)}</span>{job.detail ? ` · ${job.detail}` : ''}</small></div>
+        {(job.status === 'running' || job.status === 'stopping') && <button className="stop-button" disabled={job.status === 'stopping' || stopping.has(job.id)} onClick={() => void stop(job.id)} aria-label={t("Stop") }>{job.status === 'stopping' || stopping.has(job.id) ? t("Stopping…") : t("Stop")}</button>}
       </div>)}
     </div>
     {error && <p className="error" role="alert">{error}</p>}

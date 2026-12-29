@@ -18,12 +18,12 @@ export function apply(ctx: Context) {
     name: 'settings.models.footer', id: 'rove-saved-profiles', locale: 'rove',
   }, withLocale(scope, () => createElement('p', { className: 'model-help' },
     window.rove.connections.remote
-      ? t("These providers and credentials are stored on the remote Host. Choose a model for each conversation from its input menu.")
+      ? t("These providers and credentials are stored in the remote workspace. Choose a model for each conversation from its input menu.")
       : t("For existing single-model connections and encrypted key storage, use Saved profiles in the agent sidebar. Changes to those providers here take precedence over their saved profiles."))))))
   ctx.slots.inject('settings.general.item', () => ctx.slots.register({
     name: 'settings.general.item', id: 'rove-extensions', order: 100, locale: 'rove',
     children: { 'rove.settings': { kind: 'list', scope: 'root' } },
   }, withLocale(ctx, ({ renderSlot }: PropsRenderSlots<'rove.settings'>) => createElement('div', {
-    className: 'settings-extensions', 'aria-label': t("Plugin settings"),
+    className: 'settings-extensions', 'aria-label': t("Extension settings"),
   }, renderSlot('rove.settings', {})))))
 }

@@ -1,0 +1,32 @@
+import type { Translate } from '@rove/runtime/i18n'
+
+/** Convert transport and Host failures into an actionable user-facing summary. */
+export function friendlyErrorText(error: unknown, t: Translate): string {
+  const raw = error instanceof Error ? error.message : String(error)
+  const value = raw.toLowerCase()
+  if (value.includes('dsh desktop host response pipe ended')
+    || value.includes('dsh desktop host is unavailable')
+    || value.includes('host is unavailable')) return t('Rove is temporarily unavailable. Retry or reconnect.')
+  if (value.includes('this host already has a window') || value.includes('this host workspace already has a window'))
+    return t('This remote workspace is already open. Continue in that window or reconnect there.')
+  if (value.includes('different host workspace') || value.includes('different remote workspace'))
+    return t('This link belongs to another remote workspace. Open it in a new window.')
+  if (value.includes('remote plugin repair connection is closed'))
+    return t('The extension repair connection closed. Reconnect the workspace and try again.')
+  if (value.includes('path belongs to the remote host'))
+    return t('That file is in the remote workspace. Open Files to browse it.')
+  if (value.includes('remote host') && (value.includes('disconnect') || value.includes('connection ended') || value.includes('unavailable')))
+    return t('The remote workspace is disconnected. Reconnect to continue.')
+  if (value.includes('plugin') && (value.includes('failed') || value.includes('cannot') || value.includes('unable')))
+    return t('The extension could not be started. Open Extensions to review it.')
+  if (value.includes('invalid_request')) return t('The service rejected this request. Check its settings and try again.')
+  if (value.includes('insufficient') && (value.includes('scope') || value.includes('permission')))
+    return t('The service needs additional permissions. Check access settings.')
+  if (value.includes('quota') || value.includes('rate_limit') || value.includes('ratelimit'))
+    return t('The service is limiting requests. Try again shortly.')
+  if (value.includes('authenticationfailed') || value.includes('auth') && value.includes('failed'))
+    return t('Sign-in failed. Check the credentials in settings.')
+  if (value.includes('econnrefused') || value.includes('enotfound') || value.includes('network') || value.includes('timed out'))
+    return t('Could not connect to the service. Check your connection and try again.')
+  return t('Something went wrong. Try again.')
+}

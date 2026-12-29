@@ -189,12 +189,12 @@ export function CordisPanel({
     try {
       const result = await action()
       if (result !== undefined && !result.ok) {
-        setActionErrors(currentErrors => new Map(currentErrors).set(pluginId, result.message ?? 'operation failed'))
+        setActionErrors(currentErrors => new Map(currentErrors).set(pluginId, t('panel.actionFailed')))
       }
     } catch (error) {
       setActionErrors(currentErrors => new Map(currentErrors).set(
         pluginId,
-        error instanceof Error ? error.message : String(error),
+        t('panel.actionFailed'),
       ))
     } finally {
       setPending((currentPending) => {
@@ -216,7 +216,7 @@ export function CordisPanel({
       ? undefined
       : packageOf(listed, listed.activeRun.packageId)
     const name = selectedPackage?.name
-      ?? (activity?.phase === 'awaiting-approval' ? activity.name : pluginId)
+      ?? (activity?.phase === 'awaiting-approval' ? activity.name : t('name.fallback'))
     const purpose = selectedPackage?.purpose
       ?? (activity?.phase === 'awaiting-approval' ? activity.purpose : '')
     const latest = listed?.latestRun
@@ -244,7 +244,6 @@ export function CordisPanel({
         data-cordis-awaiting={awaiting !== undefined || undefined}
       >
         <div className={css.rowHead}>
-          <span className={css.rowId}>{pluginId}</span>
           <span className={css.rowName}>{name}</span>
           <span className={css.rowStatus}>{t(STATUS_LABELS[status])}</span>
         </div>
@@ -262,7 +261,7 @@ export function CordisPanel({
               }}
             >
               {listed.packages.map(pkg => (
-                <option key={pkg.packageId} value={pkg.packageId}>{`${pkg.name} · ${pkg.packageId}`}</option>
+                <option key={pkg.packageId} value={pkg.packageId}>{pkg.name}</option>
               ))}
             </select>
           </label>
@@ -382,8 +381,8 @@ export function CordisPanel({
         </div>
         {awaiting === undefined && nextPackageId !== undefined && listed !== undefined && (
           <div className={css.transition}>
-            <span>{currentPackageId === undefined ? '' : t('panel.current', { packageId: currentPackageId })}</span>
-            <span>{t('panel.next', { packageId: nextPackageId })}</span>
+            <span>{currentPackageId === undefined ? '' : t('panel.current')}</span>
+            <span>{t('panel.next')}</span>
             <div className={css.transitionActions}>
               <button
                 type="button"
@@ -413,10 +412,10 @@ export function CordisPanel({
           </div>
         )}
         {failure !== undefined && (
-          <div className={css.rowError} role="alert">{`${failure.message} (${failure.reason})`}</div>
+          <div className={css.rowError} role="alert">{t('panel.actionFailed')}</div>
         )}
         {failure === undefined && hostFailure !== undefined && (
-          <div className={css.rowError} role="alert">{`${hostFailure.message} (${hostFailure.phase})`}</div>
+          <div className={css.rowError} role="alert">{t('panel.actionFailed')}</div>
         )}
         {actionError !== undefined && <div className={css.rowError} role="alert">{actionError}</div>}
         {renderFailure !== undefined && (
@@ -426,13 +425,11 @@ export function CordisPanel({
             data-cordis-render-failure={renderFailure.slot}
             data-cordis-render-abdicated={renderFailure.abdicated || undefined}
           >
-            {`${t(RENDER_FAILURE_LABELS[renderFailure.abdicated ? 'abdicated' : 'held'], {
-              slot: renderFailure.slot,
-            })} ${renderFailure.message}`}
+            {t(RENDER_FAILURE_LABELS[renderFailure.abdicated ? 'abdicated' : 'held'])}
           </div>
         )}
         {activePackage !== undefined && activePackage.packageId !== selectedPackageId && (
-          <span className={css.activeVersion}>{`${t('status.running')}: ${activePackage.name} · ${activePackage.packageId}`}</span>
+          <span className={css.activeVersion}>{`${t('status.running')}: ${activePackage.name}`}</span>
         )}
       </li>
     )
@@ -447,7 +444,7 @@ export function CordisPanel({
           </header>
           <div className={css.body}>
             {inventory.error !== undefined && (
-              <p className={css.readError} role="alert">{t('panel.readFailed', { message: inventory.error })}</p>
+              <p className={css.readError} role="alert">{t('panel.readFailed')}</p>
             )}
             {!inventory.read && inventory.error === undefined && <p className={css.note}>{t('panel.loading')}</p>}
             {inventory.read && all.length === 0 && <p className={css.note}>{t('panel.empty')}</p>}

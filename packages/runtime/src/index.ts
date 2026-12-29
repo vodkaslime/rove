@@ -32,7 +32,10 @@ import type {} from '@deepseek-ai/dsh-cordis-host-runner'
 import type {} from '@deepseek-ai/dsh-tool-cordis'
 import { AgentRuntime } from './agent.js'
 import { SessionStore } from './sessions.js'
+import { ProactiveService } from './proactive.js'
 export { SessionStore } from './sessions.js'
+export { ProactiveService } from './proactive.js'
+export type { ProactiveDeliveryOptions, ProactiveDeliveryStatus, ProactiveEvent, ProactiveEventInput, ProactiveListOptions, ProactiveListener, ProactiveOptions, ProactivePolicy, ProactivePublishResult, ProactiveSeverity } from './proactive.js'
 import type {} from '@deepseek-ai/dsh-session-title'
 import type {} from '@deepseek-ai/dsh-session-projection-cache'
 import type {} from '@deepseek-ai/dsh-session-query-sqlite'
@@ -135,6 +138,7 @@ declare module '@deepseek-ai/cordis' {
     session: SessionStore
     model: ModelProfileService
     terminal: TerminalService
+    proactive: ProactiveService
     appTools: AppTools
     agent: AgentRuntime
   }
@@ -144,6 +148,8 @@ declare module '@deepseek-ai/cordis' {
     'rove/session-event'(event: SessionEvent): void
     /** A visible terminal changed or closed; call listSessions/readSession for current data. @mode emit */
     'terminal/change'(event: { id: string; kind: 'updated' | 'closed' }): void
+    /** A bounded Host event that may enrich the exact live Agent session. @mode emit */
+    'rove/proactive-event'(event: import('./proactive.js').ProactiveEvent): void
   }
 }
 
@@ -193,7 +199,7 @@ export interface CommandResult {
 }
 
 export class TerminalService extends Service {
-  static inject = ['workspace', 'subprocess']
+  static inject = ['workspace', 'subprocess', 'proactive']
   private readonly execution: Required<Omit<TerminalRuntimeOptions, 'shellIntegration' | 'commandHistoryLimit'>>
   private readonly shellIntegration: boolean
   private readonly commandHistoryLimit: number
@@ -221,6 +227,26 @@ export class TerminalService extends Service {
   /** Execute one foreground command through Harness's managed subprocess provider. */
   async run(command: string, args: string[] = [], options: CommandOptions = {}): Promise<CommandResult> {
     options.signal?.throwIfAborted()
+    const initiator = this.ctx.get('agents')?.currentInitiator()
+    const workspaceRoot = initiator?.session.header.cwd ?? this.ctx.workspace.rootDir
+    const sessionId = initiator?.id
+    const reportFailure = (result: Partial<CommandResult> & { error?: unknown } = {}) => {
+      const code = result.code
+      const timedOut = result.timedOut === true
+      const failed = result.error !== undefined || timedOut || result.signal !== null && result.signal !== undefined || (code !== undefined && code !== 0)
+      if (!failed || result.aborted === true) return
+      const commandText = [command, ...args].map(part => /[\s"'\\]/.test(part) ? JSON.stringify(part) : part).join(' ').slice(0, 512)
+      const output = [result.stderr, result.stdout].find(value => typeof value === 'string' && value.trim())
+      const detail = result.error instanceof Error ? result.error.message : output?.trim().slice(-2400)
+      this.ctx.proactive.observe({
+        type: 'terminal.command-failed', source: 'terminal', severity: 'error', workspaceRoot, sessionId,
+        summary: `Command failed: ${commandText || command}`,
+        ...(detail ? { detail } : {}),
+        context: { command: commandText || command, cwd: options.cwd ?? workspaceRoot, ...(code === undefined ? {} : { exitCode: code }),
+          ...(result.signal ? { signal: result.signal } : {}), ...(timedOut ? { timedOut: true } : {}), ...(result.truncated ? { outputTruncated: true } : {}) },
+        dedupKey: `terminal.command-failed:${workspaceRoot}:${commandText}:${code ?? ''}:${timedOut ? 'timeout' : result.signal ?? ''}:${String(detail ?? '').slice(-400)}`,
+      })
+    }
     const owner = new AbortController()
     const signal = options.signal ? AbortSignal.any([options.signal, owner.signal]) : owner.signal
     const timeout = deadline(signal, clampTimeout(options.timeoutMs, this.execution.commandTimeoutMs, this.execution.maxCommandTimeoutMs), 'COMMAND_TIMEOUT')
@@ -234,7 +260,12 @@ export class TerminalService extends Service {
           stderr: { maxBytes: this.execution.maxOutputBytes, spill: { maxBytes: this.execution.maxSpillBytes } },
         },
       })
-    } catch (error) { timeout[Symbol.dispose](); throw error }
+    } catch (error) {
+      const aborted = timeout.signal.aborted && timeoutOf(timeout.signal, 'COMMAND_TIMEOUT') === undefined
+      timeout[Symbol.dispose]()
+      reportFailure({ error, aborted })
+      throw error
+    }
     const release = this.ctx.effect(() => async () => {
       owner.abort(new Error('The command owner stopped'))
       handle.terminate()
@@ -245,13 +276,15 @@ export class TerminalService extends Service {
       const stdout = handle.collected.stdout!.readFrom(0)
       const stderr = handle.collected.stderr!.readFrom(0)
       const timedOut = timeoutOf(timeout.signal, 'COMMAND_TIMEOUT') !== undefined
-      return {
+      const output = {
         code: result.exitCode ?? (timedOut ? 124 : 1), stdout: stdout.text, stderr: stderr.text,
         signal: result.signal, timedOut, aborted: timeout.signal.aborted && !timedOut,
         truncated: stdout.lossy || stderr.lossy,
         ...(stdout.spillPath ? { stdoutSpillPath: stdout.spillPath } : {}),
         ...(stderr.spillPath ? { stderrSpillPath: stderr.spillPath } : {}),
       }
+      reportFailure(output)
+      return output
     } finally {
       timeout[Symbol.dispose]()
       await release()
@@ -270,6 +303,7 @@ export class TerminalService extends Service {
     const id = options.id ?? `terminal-${randomUUID()}`
     if (this.sessions.has(id)) throw new Error('Terminal already exists')
     const workspaceRoot = resolve(options.workspaceRoot ?? this.ctx.workspace.rootDir)
+    const ownerAgent = this.ctx.get('agents')?.currentInitiator()
     const { cwd, directoryWarning } = restoreTerminalDirectory(options.restoreDirectory, resolve(options.cwd ?? workspaceRoot))
     const allocation = new AbortController()
     let terminal: SubprocessTerminalHandle | undefined
@@ -335,7 +369,25 @@ export class TerminalService extends Service {
       }
       allocation.signal.throwIfAborted()
       const launch = shellIntegrationLaunch(executable, Object.fromEntries(Object.entries(process.env).filter((entry): entry is [string, string] => entry[1] !== undefined)), this.shellIntegration)
-      if (launch.shell && launch.nonce) display.integrate(launch.nonce, this.commandHistoryLimit, launch.shell)
+      if (launch.shell && launch.nonce) display.integrate(launch.nonce, this.commandHistoryLimit, launch.shell, result => {
+        // Visible shell failures are observations. The optional agent-reactions
+        // module decides whether they should reach the Agent Inbox.
+        const { command } = result
+        if (command.status !== 'completed') return
+        const failed = command.exitCode !== undefined ? command.exitCode !== 0 : command.succeeded === false
+        if (!failed) return
+        this.ctx.proactive.observe({
+          type: 'terminal.visible-command-failed', source: 'terminal', severity: 'error',
+          workspaceRoot, sessionId: ownerAgent?.id,
+          summary: `Visible shell command failed: ${command.command}`,
+          ...(result.text.trim() ? { detail: result.text } : {}),
+          context: { command: command.command, ...(command.cwd ? { cwd: command.cwd } : {}),
+            outputTruncated: result.truncated || result.text.length > 4096,
+            ...(command.exitCode === undefined ? {} : { exitCode: command.exitCode }),
+            ...(command.succeeded === undefined ? {} : { succeeded: command.succeeded }) },
+          dedupKey: `terminal.visible-command-failed:${command.id}`,
+        })
+      })
       terminal = await this.ctx.subprocess.spawnTerminal({
         argv: launch.argv, cwd,
         // The visible user shell retains its launch environment. Agent command
@@ -515,6 +567,7 @@ export interface RoveRuntimeOptions {
   modules?: ModuleRuntimeOptions
   agent?: AgentOptions
   terminal?: TerminalRuntimeOptions
+  proactive?: import('./proactive.js').ProactiveOptions
   composition?: CompositionOptions
   prepare?: (ctx: Context) => void
 }
@@ -526,6 +579,7 @@ export async function createRoveRuntime(options: RoveRuntimeOptions = {}): Promi
   const builtins = {
     'rove-workspace': WorkspaceService, 'rove-model': ModelProfileService,
     'rove-credentials': ModelCredentials, 'rove-timer': TimerService,
+    'rove-proactive': ProactiveService,
     'rove-system': SystemService, 'rove-views': ModuleViews,
     'rove-terminal': TerminalService, 'rove-sessions': SessionStore,
     'rove-modules': ModuleRegistry, 'rove-tools': AppTools,

@@ -84,6 +84,17 @@ test('a pre-save history failure keeps the original; a post-save failure reports
   assert.equal(await f.read('note.md'), 'Updated\n'); assert.equal((await repo.sourceFileHistory('note.md')).total, 1)
   failure = false; await repo.checkpointSourceFile('note.md'); assert.equal((await repo.sourceFileHistory('note.md')).total, 2)
 })
+
+test('editor save failures produce bounded observations without document content', async t => {
+  const f = await fixture(t), events: any[] = []
+  await f.put('note.md', 'Original\n')
+  const repo = new DocumentRepository(f.runtime.ctx.fs, f.runtime.ctx.attachments, f.root, () => f.runtime.ctx.sandboxPolicy.resolve(), undefined, input => events.push(input))
+  await assert.rejects(repo.saveSourceFile('note.md', 'Updated\n', 'stale-version'))
+  assert.equal(events[0]?.type, 'editor.document-conflict')
+  assert.equal(events[0]?.context?.path, 'note.md')
+  assert.equal(events[0]?.context?.text, undefined)
+})
+
 test('history locations reject symlinks and reuse original read-only policy', async t => {
   const f = await fixture(t); await f.put('note.md', 'Original\n')
   const fs = new Proxy(f.runtime.ctx.fs, { get(target, property) { if (property === 'sandboxMode') return 'read-only'; const value = Reflect.get(target, property, target); return typeof value === 'function' ? value.bind(target) : value } }) as FileSystem

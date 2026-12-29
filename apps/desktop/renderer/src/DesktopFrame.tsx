@@ -8,7 +8,7 @@ import type { ClientRuntime, DesktopClient, FrameProps } from './client-types.js
 import type { ModuleView, RoveModule, TerminalContext } from '@rove/runtime'
 import { WorkspaceControl, WorkspaceTransition } from './WorkspacesPane.js'
 import { ClientPackageStatus } from './ClientPackageStatus.js'
-import { errorText } from '../../electron/native-error.js'
+import { friendlyErrorText } from './friendly-error.js'
 import { Group, Panel, Separator, usePanelRef } from 'react-resizable-panels'
 import { ConnectionControl, ConnectionNotice } from './ConnectionControl.js'
 import { Icon } from './WorkbenchControls.js'
@@ -31,10 +31,10 @@ function RuntimeTransition() {
     if (busy) dialog.current?.showModal()
     else dialog.current?.close()
   }), [])
-  return <dialog ref={dialog} className="runtime-transition" aria-label={t("Updating plugin packages")} onCancel={event => event.preventDefault()}>
-    <h2>{t("Updating plugin packages")}</h2>
+  return <dialog ref={dialog} className="runtime-transition" aria-label={t("Updating extensions")} onCancel={event => event.preventDefault()}>
+    <h2>{t("Updating extensions")}</h2>
     <p role="status">{t("Installing and checking the updated workspace…")}</p>
-    <p>{t("Your workspace will reopen when the update finishes. Check the Desktop Plugins window for details.")}</p>
+    <p>{t("Your workspace will reopen when the update finishes. Check Extensions for details.")}</p>
   </dialog>
 }
 
@@ -81,11 +81,11 @@ export function DesktopFrame({ client, frame, renderSlot: native, workspace, nav
     if (!workspace) return
     void window.rove.terminal.moduleState(workspace.rootDir).then(value => {
       if (revision === terminalRevision.current) setTerminalEnabled(value.enabled)
-    }).catch(error => { if (revision === terminalRevision.current) setTerminalError(errorText(error)) })
+    }).catch(error => { if (revision === terminalRevision.current) setTerminalError(friendlyErrorText(error, t)) })
   }, [workspace?.rootDir])
   useEffect(() => {
     setTerminalEnabled(undefined); setTerminalBusy(false); setTerminalError(''); readTerminal()
-    const off = window.rove.terminal.onModuleChanged(error => { if (error) setTerminalError(error); readTerminal() })
+    const off = window.rove.terminal.onModuleChanged(error => { if (error) setTerminalError(friendlyErrorText(error, t)); readTerminal() })
     return () => { ++terminalRevision.current; off() }
   }, [readTerminal])
   const changeTerminal = async (enabled: boolean) => {
@@ -93,7 +93,7 @@ export function DesktopFrame({ client, frame, renderSlot: native, workspace, nav
     const directory = workspace.rootDir
     setTerminalBusy(true); setTerminalError('')
     try { await window.rove.terminal.setEnabled(directory, enabled) }
-    catch (error) { if (currentWorkspace.current === directory) setTerminalError(errorText(error)) }
+    catch (error) { if (currentWorkspace.current === directory) setTerminalError(friendlyErrorText(error, t)) }
     finally { if (currentWorkspace.current === directory) { setTerminalBusy(false); readTerminal() } }
   }
   const activePanel = frame.usePanelInfo(info => info.activePanelId)
@@ -293,7 +293,7 @@ export function DesktopFrame({ client, frame, renderSlot: native, workspace, nav
         onConfigure={settingsNavigation?.open}
         onWorkspace={showWorkspace} onAgent={() => setAgentVisible(true, true)} />}
 
-      <footer className="workspace-status" aria-label={t("Workspace status")}><span className="workspace-location" title={workspace?.rootDir}><Icon name={window.rove.connections.remote ? 'globe' : 'folder'} />{workspace?.name ?? t("Opening workspace…")}</span><div className="plugin-panel-control">{renderSlot('sidebar.footer.action', { wide: true })}</div>{renderSlot('rove.status', { workspaceRoot: workspace?.rootDir, onOpenView: id => {
+      <footer className="workspace-status" aria-label={t("Workspace status")}><span className="workspace-location" title={workspace?.name}><Icon name={window.rove.connections.remote ? 'globe' : 'folder'} />{workspace?.name ?? t("Opening workspace…")}</span><div className="plugin-panel-control">{renderSlot('sidebar.footer.action', { wide: true })}</div>{renderSlot('rove.status', { workspaceRoot: workspace?.rootDir, onOpenView: id => {
         const source = layoutControls?.sources.find(source => source.kind === 'slot' && source.key === id)
         if (source) { showWorkspace(); layoutControls?.openView(source) }
       } })}</footer>
@@ -314,19 +314,20 @@ export function DesktopFrame({ client, frame, renderSlot: native, workspace, nav
     </Group>
     {renderSlot('rove.workspace.effects', { workspaceRoot: workspace?.rootDir, motion })}
     {renderSlot('shell.overlay', {})}
-    {search && workspace && <ApplicationSearch search={search} workspaceRoot={workspace.rootDir} modules={moduleData?.modules.filter(module => module.status === 'active' && module.source !== 'builtin').map(module => ({ id: module.packageName === '@rove/editor' ? 'text-editor' : module.name, label: module.displayName ?? module.name }))} />}
+    {search && workspace && <ApplicationSearch search={search} workspaceRoot={workspace.rootDir} modules={moduleData?.modules.filter(module => module.status === 'active' && module.source !== 'builtin').map(module => ({ id: module.packageName === '@rove/editor' ? 'text-editor' : module.name, label: module.packageName === '@rove/agent-reactions' ? t("Active mode") : module.displayName ?? module.name }))} />}
   </main>
 }
 
 /** Native project selection exists independently of canonical conversation selection. */
 export function TerminalFrame(props: FrameProps & { client: DesktopClient }) {
+  const { t } = useI18n()
   const [workspace, setWorkspace] = useState<{ rootDir: string; name: string }>()
   const [error, setError] = useState('')
   useEffect(() => {
     let active = true
     void window.rove.workspaces.list().then(snapshot => {
       if (active) setWorkspace({ rootDir: snapshot.current, name: snapshot.recent.find(row => row.path === snapshot.current)?.title ?? snapshot.current })
-    }).catch(error => { if (active) setError(errorText(error)) })
+    }).catch(error => { if (active) setError(friendlyErrorText(error, t)) })
     return () => { active = false }
   }, [])
   return <DesktopFrame {...props} workspace={workspace} notices={error && <p className="error" role="alert">{error}</p>} />

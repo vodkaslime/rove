@@ -17,9 +17,9 @@ export function conversationSearch(search: ApplicationSearch, workspaceRoot: str
     if (request.cursor) { try { cursor = JSON.parse(request.cursor) } catch { throw new Error('Refresh the search before loading more results.') } }
     const result = await remote.search({ query: request.query, limit: request.limit, workspace: workspaceRoot, messagesOnly: true,
       ...(request.scope === 'current' ? { sessionId } : {}), ...(cursor ? { cursor } : {}) }, request.signal)
-    if (!result.ok) throw new Error(result.error.message)
+    if (!result.ok) throw new Error(t()('Something went wrong. Try again.'))
     return { items: result.value.items.map((hit: ConversationEventHit) => ({ id: hit.sessionId + ':' + hit.seq, title: hit.type === 'user/message' ? t()('You') : t()('Agent'),
-      excerpt: hit.snippet, location: (selected.byId[hit.sessionId as SessionId]?.displayTitle ?? hit.sessionId) + ' · ' + new Date(hit.time).toLocaleString(), reveal: async (signal: AbortSignal) => {
+      excerpt: hit.snippet, location: (selected.byId[hit.sessionId as SessionId]?.displayTitle ?? t()('Conversation')) + ' · ' + new Date(hit.time).toLocaleString(), reveal: async (signal: AbortSignal) => {
         await search.navigate({ kind: 'conversation' }, signal)
         await client.sessionList.openConversation(hit.sessionId, hit.parentId); signal.throwIfAborted()
         const binding = await waitForSearchTarget(() => client.ctx.sessions.binding(hit.sessionId as SessionId), signal)

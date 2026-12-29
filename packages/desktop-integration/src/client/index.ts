@@ -12,6 +12,9 @@ import { installBrowserDraftFlush, installEditorDraftFlush, installModuleDraftFl
 import { TYPERT_REMOTE } from '@rove/conversation-events/remote'
 import { withLocale } from '../../../../apps/desktop/renderer/src/i18n.js'
 import { installPalette, PaletteSettings } from './palette-settings.js'
+import { installProactivePendingDock } from './proactive-pending.js'
+import { installProactiveCompletionRow } from './ProactiveCompletionRow.js'
+import { installPersonalAgentCenter } from '../../../../apps/desktop/renderer/src/PersonalAgentCenter.js'
 
 declare module '@deepseek-ai/cordis' {
   interface Context {
@@ -23,6 +26,9 @@ export const inject = ['slots', 'locale']
 
 /** Contribute native evidence and controls through the original service and slot lifetimes. */
 export function apply(ctx: Context) {
+  // Product-level Agent work surface. It composes the existing Harness Goal,
+  // Session and approval primitives; it does not introduce another Agent loop.
+  ctx.inject(['slots', 'locale', 'sessions', 'layout', 'remote', 'remote.goals'], installPersonalAgentCenter)
   ctx.inject(['theme', 'settingsScope', 'slots', 'locale'], scope => {
     const controller = installPalette(scope)
     scope.provide('rovePalette', controller)
@@ -35,11 +41,13 @@ export function apply(ctx: Context) {
   ctx.inject(['roveEditor'], installEditorDraftFlush)
   ctx.inject(['remote'], async scope => { await scope.remote.$mount(TYPERT_REMOTE) })
   ctx.inject(['sessions'], scope => {
+    installProactivePendingDock(scope)
     scope.inject(['conversation'], ctx => {
       ctx.provide('roveTerminalCaptures', installTerminalCaptures(ctx))
       installBrowserDraftFlush(ctx)
     })
     scope.inject(['toolPresentation'], installTerminalInputRow)
+    scope.inject(['toolPresentation'], installProactiveCompletionRow)
     scope.inject(['chatPresentation'], ctx => {
       installApprovalDetails(ctx)
       installTerminalConversationView(ctx)

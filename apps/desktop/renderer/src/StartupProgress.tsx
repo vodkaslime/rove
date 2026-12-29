@@ -3,14 +3,14 @@ import { useI18n } from './i18n.js'
 import { useEffect, useState } from 'react'
 import type { PackageProgressSnapshot } from '../../electron/package-progress.js'
 import { Brand } from './Brand.js'
-import { errorText } from '../../electron/native-error.js'
+import { friendlyErrorText } from './friendly-error.js'
 
 /** Keep native repair reachable when the Client graph cannot mount Modules. */
 export function StartupPluginRepair() {
   const { t } = useI18n()
   const [error, setError] = useState('')
   return <>
-    <button onClick={() => { setError(''); void window.rove.packages.open().catch(error => setError(errorText(error))) }}>{t('Manage plugins…')}</button>
+    <button onClick={() => { setError(''); void window.rove.packages.open().catch(error => setError(friendlyErrorText(error, t))) }}>{t('Manage extensions…')}</button>
     {error && <p className="error" role="alert">{error}</p>}
   </>
 }
@@ -33,7 +33,7 @@ export function StartupDetails({ progress }: { progress: PackageProgressSnapshot
   if (!progress) return null
   const copy = async () => {
     try { await window.rove.client.copyStartup(); setCopied(true); setError('') }
-    catch (error) { setError(error instanceof Error ? error.message : String(error)) }
+    catch (error) { setError(friendlyErrorText(error, t)) }
   }
   return <div className="startup-details">
     <details><summary>{t("Startup details")}</summary><pre aria-label={t("Startup output")}>{progress.output || t("No additional output yet.")}</pre></details>

@@ -143,6 +143,55 @@ html body [role="menu"] :is([role="menuitem"], [role="menuitemradio"], [role="me
 .terminal-context-body pre { max-height: 112px; overflow: auto; }
 .terminal-context-remove { position: absolute; top: 3px; right: 4px; z-index: 1; padding: 3px 6px; background: transparent; color: var(--dsw-alias-label-secondary); }
 .terminal-context-remove:hover { background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary); }
+.rove-proactive-card { position: relative; min-width: 0; margin: 4px 0 6px; padding: 5px 0; color: var(--dsw-alias-label-secondary); }
+.rove-proactive-card details { margin: 0; min-width: 0; }
+.rove-proactive-summary { display: flex; align-items: center; gap: 8px; min-width: 0; cursor: pointer; list-style: none; }
+.rove-proactive-summary::-webkit-details-marker { display: none; }
+.rove-proactive-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 8px; min-width: 0; overflow: hidden; }
+.rove-proactive-label strong, .rove-proactive-label small, .rove-proactive-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rove-proactive-label strong { color: var(--dsw-alias-label-primary); font-size: 11px; font-weight: 600; }
+.rove-proactive-card[data-check-status="quiet"] { display: flex; align-items: flex-start; gap: 7px; }
+.rove-proactive-card[data-check-status="quiet"] > :not(svg) { flex: 1; min-width: 0; }
+.rove-proactive-card[data-check-status="quiet"] .rove-proactive-label { flex-direction: column; align-items: flex-start; gap: 2px; }
+.rove-proactive-card[data-check-status="quiet"] .rove-proactive-label strong { font-size: 12px; font-weight: 500; }
+.rove-proactive-card[data-check-status="quiet"] .rove-proactive-label small { flex: auto; max-width: 100%; font-size: 11px; }
+.rove-proactive-complete-icon { flex: 0 0 16px; width: 16px; height: 16px; margin-top: 1px; color: var(--dsw-alias-label-secondary); }
+.rove-proactive-card[data-check-status="failed"] .rove-proactive-label strong { color: var(--dsw-alias-danger-text); }
+.rove-proactive-label strong { flex-shrink: 0; }
+.rove-proactive-card > .rove-proactive-summary { cursor: default; }
+.rove-proactive-label small { min-width: 0; flex: 1 1 140px; }
+.rove-proactive-meta { margin-left: auto; flex: 0 0 auto; font-size: 10px; opacity: .72; }
+.rove-proactive-body { max-height: 180px; overflow: auto; padding: 7px 0 2px; border-top: 1px solid var(--dsw-alias-border-l1); font-size: 11px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.rove-proactive-body p { margin: 0; }
+.rove-proactive-pending { margin: 0 8px 6px; min-width: 0; border: 1px solid var(--dsw-alias-border-l1); border-radius: 7px; background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-secondary); }
+.rove-proactive-pending-row { display: flex; align-items: center; min-width: 0; gap: 5px; }
+.rove-proactive-pending-toggle { display: flex; align-items: center; min-width: 0; flex: 1 1 auto; min-height: 28px; gap: 7px; padding: 5px 8px; border: 0; border-radius: inherit; background: transparent; color: inherit; cursor: pointer; font: inherit; font-size: 10px; text-align: left; }
+.rove-proactive-pending-toggle:hover { background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary); }
+.rove-proactive-pending-dot { width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%; background: var(--dsw-alias-brand-text); }
+.rove-proactive-pending-label { color: var(--dsw-alias-label-primary); font-weight: 550; }
+.rove-proactive-pending-count { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rove-proactive-pending-chevron { margin-left: auto; flex: 0 0 auto; color: var(--dsw-alias-label-tertiary); font-size: 12px; line-height: 10px; }
+.rove-proactive-pending-action { flex: 0 0 auto; min-height: 22px; margin-right: 5px; padding: 3px 8px; border: 0; border-radius: 4px; background: var(--dsw-alias-brand-text); color: var(--dsw-alias-bg-base); cursor: pointer; font: inherit; font-size: 10px; font-weight: 550; white-space: nowrap; }
+.rove-proactive-pending-action:hover { opacity: .86; }
+.rove-proactive-pending-dismiss-all { flex: 0 0 auto; min-height: 22px; margin-right: 5px; padding: 3px 7px; border: 0; border-radius: 4px; background: transparent; color: var(--dsw-alias-label-tertiary); cursor: pointer; font: inherit; font-size: 10px; white-space: nowrap; }
+.rove-proactive-pending-dismiss-all:hover:not(:disabled) { background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary); }
+.rove-proactive-pending-dismiss-all:disabled { cursor: default; opacity: .5; }
+.rove-proactive-pending-body { padding: 0 10px 8px 21px; font-size: 10px; }
+.rove-proactive-pending-list { max-height: 220px; margin: 0; padding: 0 0 4px; overflow: auto; list-style: none; }
+.rove-proactive-pending-item { margin: 0; padding: 6px 0; border-bottom: 1px solid var(--dsw-alias-border-l1); }
+.rove-proactive-pending-item:last-child { border-bottom: 0; }
+.rove-proactive-pending-item-heading { display: flex; align-items: center; min-width: 0; gap: 5px; }
+.rove-proactive-pending-item-summary { min-width: 0; flex: 1 1 auto; overflow: hidden; color: var(--dsw-alias-label-primary); font-weight: 550; text-overflow: ellipsis; white-space: nowrap; }
+.rove-proactive-pending-item-heading button { flex: 0 0 auto; padding: 2px 6px; border: 0; border-radius: 4px; background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-secondary); cursor: pointer; font: inherit; font-size: 10px; }
+.rove-proactive-pending-item-heading button:hover:not(:disabled) { background: var(--dsw-alias-brand-text); color: var(--dsw-alias-bg-base); }
+.rove-proactive-pending-item-heading button:disabled { cursor: default; opacity: .5; }
+.rove-proactive-pending-item-dismiss { width: 18px; padding: 2px 0 !important; background: transparent !important; color: var(--dsw-alias-label-tertiary) !important; font-size: 14px !important; line-height: 12px; }
+.rove-proactive-pending-item-dismiss:hover:not(:disabled) { background: var(--dsw-alias-bg-layer-2) !important; color: var(--dsw-alias-label-primary) !important; }
+.rove-proactive-pending-item p { margin: 3px 0 0; color: var(--dsw-alias-label-tertiary); line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere; }
+.rove-proactive-pending-error { color: var(--dsw-alias-danger-text, #d55) !important; }
+.rove-proactive-pending-body > p { margin: 5px 0 0; color: var(--dsw-alias-label-tertiary); }
+.rove-proactive-pending-later { margin-top: 7px; padding: 2px 0; border: 0; background: transparent; color: var(--dsw-alias-label-tertiary); cursor: pointer; font: inherit; font-size: 10px; }
+.rove-proactive-pending-later:hover { color: var(--dsw-alias-label-primary); }
 .workspace-status { min-height: 24px; padding: 0 10px; flex-wrap: nowrap; gap: 12px; background: var(--dsw-alias-bg-layer-1); font-size: 10px; }
 .workspace-location { display: flex; align-items: center; gap: 6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .workspace-location > svg { width: 13px; height: 13px; flex-basis: 13px; }
@@ -168,6 +217,11 @@ html body [role="menu"] :is([role="menuitem"], [role="menuitemradio"], [role="me
    the original disclosure rows and process folding, but use a tighter local
    rhythm so secondary context never visually outweighs the answer. */
 .chat-pane .original-conversation { --dsh-chat-flow-gap: 10px; }
+/* Slot anchors remain mounted when a renderer returns null. Empty context,
+   assistant, bookkeeping-tool and tail seats must not accumulate flow gaps. */
+.original-conversation [data-chat-flow-kind]:has(> [data-slot="conversation.chat.node"]:empty),
+.original-conversation [data-chat-flow-kind="tool-call"]:has(> [data-slot="conversation.chat.node"] > [data-chat-call-id] > [data-slot="tool.call.toolview"]:only-child:empty),
+.original-conversation [data-chat-flow-kind="turn-tail"]:has(> [data-slot="conversation.chat.node"] > :only-child > [data-slot="conversation.chat.turnTail"]:only-child:empty) { display: none; }
 .original-conversation [data-composer-card] { border-radius: 6px; box-shadow: none; border: 1px solid var(--dsw-alias-border-l2); }
 .original-conversation [data-composer-card]:focus-within { border-color: var(--rove-focus); }
 /* Square icon controls must not inherit the text buttons' horizontal padding. */

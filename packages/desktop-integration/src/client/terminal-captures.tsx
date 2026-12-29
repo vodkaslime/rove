@@ -8,6 +8,7 @@ import type { TerminalContext } from '@rove/runtime'
 import { useSyncExternalStore } from 'react'
 import { parseTerminalContexts } from '../../../runtime/src/terminal-capture.js'
 import { TerminalContextCard } from './TerminalContextCard.js'
+import { friendlyErrorText } from '../../../../apps/desktop/renderer/src/friendly-error.js'
 
 /** Native evidence and transport only; the original Conversation owns drafts, editor and queue. */
 export function installTerminalCaptures(ctx: Context) {
@@ -108,7 +109,8 @@ export function installTerminalCaptures(ctx: Context) {
     }
     return <>
       {persistence?.error && <div role="alert" className="attachment-draft-error">
-        <p>{t("Attachments could not be saved or restored: ")}{persistence.error}</p>
+        <p>{friendlyErrorText(persistence.error, t)}</p>
+        <details><summary>{t("Error details")}</summary><pre>{persistence.error}</pre></details>
         <div className="attachment-draft-actions">
           <button onClick={() => { void ctx.conversation.retryDrafts(sessionId).catch(() => {}) }}>{t("Retry attachment storage")}</button>
           {persistence.error.includes('damaged') && <button onClick={() => { void ctx.conversation.discardDamagedDrafts(sessionId).catch(error => {

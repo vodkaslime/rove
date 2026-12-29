@@ -1,14 +1,17 @@
 import { MemoPopover } from './popover.js'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { Archive, Bell, CalendarDays, Download, Ellipsis, FileText, Image, Link, Pin, Plus, RotateCcw, Search, Trash2, X } from 'lucide-react'
 import type { Translate, MessageKey } from '@rove/runtime/i18n'
 import type { MemoAttachment, MemoFields } from '../types.js'
 import { memoColors } from '../types.js'
 import { calendarAt, localInstant, localTimeAt } from '../calendar.js'
 import type { MemoController } from './controller.js'
 
-export function Icon({ kind }: { kind: 'plus' | 'date' | 'bell' | 'close' | 'trash' | 'search' | 'pin' | 'more' | 'archive' | 'image' | 'link' | 'file' | 'restore' | 'download' }) {
-  const paths = { plus: 'M8 3v10M3 8h10', date: 'M3 3.5h10v10H3zM5 2v3M11 2v3M3 6.5h10', bell: 'M3 11h10l-1.5-2V6a3.5 3.5 0 0 0-7 0v3L3 11M6.5 13h3', close: 'm4 4 8 8M12 4l-8 8', trash: 'M3 4h10M6 2h4M4 4l.5 10h7L12 4M6.5 6.5v5M9.5 6.5v5', search: 'M10.5 10.5 14 14M11.5 7a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0', pin: 'm6 2 6 4-2 2 .5 3-3.5-1-3 2 .5-4 2-2zM6 10l-3 4', more: 'M3 8h.01M8 8h.01M13 8h.01', archive: 'M2 3h12v3H2zM3 6v7h10V6M6 8h4', image: 'M2 2h12v12H2zM2 11l4-4 3 3 2-2 3 3M10 5h.01', link: 'm6 10 4-4M6 6 4 6a3 3 0 0 0 0 6h2M10 10h2a3 3 0 0 0 0-6h-2', file: 'M4 2h5l3 3v9H4zM9 2v4h3M6 9h4M6 11h3', restore: 'M3 4v4h4M3 8a5 5 0 1 1 1 4', download: 'M8 2v8m-3-3 3 3 3-3M3 11v3h10v-3' }
-  return <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={kind === 'more' ? 2.5 : 1.3} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[kind]} /></svg>
+const icons = { plus: Plus, date: CalendarDays, bell: Bell, close: X, trash: Trash2, search: Search, pin: Pin, more: Ellipsis, archive: Archive, image: Image, link: Link, file: FileText, restore: RotateCcw, download: Download }
+
+export function Icon({ kind }: { kind: keyof typeof icons }) {
+  const Glyph = icons[kind]
+  return <Glyph size={kind === 'pin' ? 18 : 16} strokeWidth={2} data-memo-icon={kind} aria-hidden="true" />
 }
 export function IconButton({ label, kind, ...props }: { label: string; kind: Parameters<typeof Icon>[0]['kind'] } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return <button type="button" className="memo-icon" title={label} aria-label={label} {...props}><Icon kind={kind} /></button>

@@ -603,7 +603,7 @@ export function DocumentPanel({ editor, t, language, theme, previewAttachment, a
       {!source && panel === 'sync' && <EditorSyncPanel editor={editor} t={t} close={() => setPanel(undefined)} />}
       {!source && panel === 'live' && state.current && <aside className={css.settings} aria-label={t('Live editing')}>
         <header><strong>{t('Live editing')}</strong><button aria-label={t('Close document panel')} onClick={() => setPanel(undefined)}>×</button></header>
-        <p className={css.help}>{t('Edit this document together from clients connected to the same workspace Host. Changes save locally as you type.')}</p>
+        <p className={css.help}>{t('Edit this document together with people connected to the same workspace. Changes save locally as you type.')}</p>
         <p className={css.help}>{t('Requires existing workspace access. This does not create a public link or invite a guest.')}</p>
         <LivePresencePanel t={t} session={nativeLive} />
         {nativeLive ? <>

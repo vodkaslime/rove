@@ -50,6 +50,9 @@
     - id: party-popper
       name: "@rove/party-popper"
 
+    - id: agent-reactions
+      name: "@rove/agent-reactions"
+
     - id: memos
       name: "@rove/memo"
 

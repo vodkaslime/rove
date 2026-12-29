@@ -123,7 +123,7 @@ test('memo cards support explicit creation and editing, media, recall and the mo
   const settings = join(profile, 'settings.json')
   await writeFile(settings, JSON.stringify({ locale: { preference: 'en' } }))
   const env = Object.fromEntries(Object.entries(process.env).filter(([key, value]) => value !== undefined && !key.startsWith('ROVE_'))) as Record<string, string>
-  Object.assign(env, { ROVE_WORKSPACE: workspace, ROVE_MODEL: '', SHELL: '/bin/bash' }); delete env.ELECTRON_RUN_AS_NODE
+  Object.assign(env, { ROVE_WORKSPACE: workspace, ROVE_DATA_HOME: join(directory, 'data'), ROVE_MODEL: '', SHELL: '/bin/bash' }); delete env.ELECTRON_RUN_AS_NODE
   let app: ElectronApplication | undefined, page: Page | undefined, stderr = ''
   const errors: string[] = []
   const launch = async () => {
@@ -147,16 +147,38 @@ test('memo cards support explicit creation and editing, media, recall and the mo
   const edit = async (title: string) => { const card = cards().filter({ hasText: title }); await card.hover(); await card.getByRole('button', { name: /^Edit memo:/ }).click(); await expect(dialog()).toBeVisible() }
   const menu = async (title: string, action: string) => { const card = cards().filter({ hasText: title }); await card.hover(); await card.getByLabel('Memo actions', { exact: true }).click(); await card.getByRole('button', { name: action, exact: true }).click() }
   try {
-    await launch(); await selectModule(page!, 'Memos'); await page!.getByRole('button', { name: 'Enable', exact: true }).click(); await page!.getByRole('button', { name: 'Open view', exact: true }).click()
+    await launch(); await selectModule(page!, 'Memos')
+    if (await page!.getByRole('button', { name: 'Enable', exact: true }).isVisible()) await page!.getByRole('button', { name: 'Enable', exact: true }).click()
+    await page!.getByRole('button', { name: 'Open view', exact: true }).click()
     await expect(view()).toBeVisible(); await expect(compose()).toHaveCount(0); await expect(view().getByRole('button', { name: 'New memo', exact: true })).toBeVisible(); await expect(view()).toContainText('A thought, a screenshot, something for later.')
     await page!.screenshot({ path: test.info().outputPath('01-empty-dark.png') })
     await create('Build something small and useful.', 'Small things')
+    const colors = () => compose().getByRole('group', { name: 'Memo color', exact: true })
+    await expect(colors()).toBeVisible()
+    await colors().getByRole('button', { name: 'Sand', exact: true }).click()
+    await expect(colors().getByRole('button', { name: 'Sand', exact: true })).toHaveAttribute('aria-pressed', 'true')
+    await expect(compose()).toHaveAttribute('data-color', 'sand')
+    await page!.getByRole('dialog', { name: 'New memo', exact: true }).screenshot({ path: test.info().outputPath('01b-create-color-dark.png') })
     expect((await snapshot()).items).toHaveLength(0)
     // Enter writes a line; only an explicit submit creates the note.
     await input().press('End'); await input().press('Enter'); await input().pressSequentially('Keep the interface quiet.')
     await expect(compose()).toBeVisible(); await expect(input()).toContainText('Keep the interface quiet.')
     await input().press('Control+Enter'); await expect(compose()).toHaveCount(0); await expect(view().getByRole('button', { name: 'New memo', exact: true })).toBeFocused(); await expect(cards()).toHaveCount(1)
     expect((await snapshot()).items[0]!.text).toContain('Keep the interface quiet.')
+    expect((await snapshot()).items[0]!.color).toBe('sand')
+    await expect(cards()).toHaveAttribute('data-color', 'sand')
+
+    // Previewing a color is part of the edit; Cancel must leave the saved card intact.
+    await edit('Small things')
+    await expect(colors().getByRole('button', { name: 'Sand', exact: true })).toHaveAttribute('aria-pressed', 'true')
+    await colors().getByRole('button', { name: 'Lilac', exact: true }).focus()
+    await page!.keyboard.press('Enter')
+    await expect(compose()).toHaveAttribute('data-color', 'lilac')
+    expect((await snapshot()).items[0]!.color).toBe('sand')
+    await compose().getByRole('button', { name: 'Cancel', exact: true }).click()
+    await expect(compose()).toHaveCount(0)
+    await expect(cards()).toHaveAttribute('data-color', 'sand')
+    expect((await snapshot()).items[0]!.color).toBe('sand')
     await create('第二个想法 🌙')
     expect(await input().evaluate(element => {
       element.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }))
@@ -170,9 +192,10 @@ test('memo cards support explicit creation and editing, media, recall and the mo
     await expect(input().locator('strong')).toContainText('Useful, and delightful.')
     await compose().getByRole('button', { name: 'Undo', exact: true }).click(); await expect(input().locator('strong')).toHaveCount(0)
     await compose().getByRole('button', { name: 'Redo', exact: true }).click(); await expect(input().locator('strong')).toHaveCount(1)
-    await compose().getByRole('button', { name: 'Color and labels', exact: true }).click()
     await compose().getByRole('textbox', { name: 'Add label', exact: true }).fill('ideas'); await compose().getByRole('textbox', { name: 'Add label', exact: true }).press('Enter')
     await compose().getByRole('button', { name: 'Sage', exact: true }).click(); await compose().getByRole('button', { name: 'Pin memo', exact: true }).click()
+    await expect(compose()).toHaveAttribute('data-color', 'sage')
+    await dialog().screenshot({ path: test.info().outputPath('01c-edit-color-dark.png') })
     await compose().locator('.memo-reminder-picker > summary').click(); await compose().getByRole('button', { name: 'Choose date and time…', exact: true }).click()
     await compose().getByLabel('Memo date', { exact: true }).fill('2027-01-08'); await compose().getByLabel('Memo time', { exact: true }).fill('15:30')
     await compose().getByRole('checkbox', { name: 'Remind me', exact: true }).check(); await compose().getByRole('combobox', { name: 'Repeat', exact: true }).selectOption('monthly')
@@ -180,6 +203,14 @@ test('memo cards support explicit creation and editing, media, recall and the mo
     const styled = (await snapshot()).items.find(item => item.title === 'Small things')!
     expect(styled).toMatchObject({ pinned: true, color: 'sage', labels: ['ideas'], repeat: 'monthly', date: '2027-01-08' })
     await expect(cards().filter({ hasText: 'Small things' }).locator('strong')).toContainText('Useful, and delightful.')
+    await edit('Small things')
+    await expect(colors().getByRole('button', { name: 'Sage', exact: true })).toHaveAttribute('aria-pressed', 'true')
+    await compose().getByRole('button', { name: 'Cancel', exact: true }).click()
+    const memoActions = cards().filter({ hasText: 'Small things' }).getByLabel('Memo actions', { exact: true })
+    await memoActions.click()
+    await expect(cards().filter({ hasText: 'Small things' }).getByRole('button', { name: 'Archive', exact: true })).toBeVisible()
+    await expect(view().getByRole('group', { name: 'Memo color', exact: true })).toHaveCount(0)
+    await memoActions.click()
 
     await create('Coffee, camera, a quiet afternoon.', 'Weekend')
     await compose().getByRole('button', { name: 'Checklist', exact: true }).click(); await finish()
@@ -260,15 +291,22 @@ test('memo cards support explicit creation and editing, media, recall and the mo
     expect((await snapshot()).items.find(item=>item.id===styled.id)!.text).toBe(preserved)
     await cards().filter({ hasText:'Visual notes' }).scrollIntoViewIfNeeded(); await expect(cards().filter({ hasText:'Visual notes' }).locator('.memo-image img')).toHaveJSProperty('naturalWidth', 520)
     const finalCount = (await snapshot()).items.filter(item=>!item.deletedAt&&!item.archivedAt).length
-    await selectModule(page!, 'Memos'); await moduleAction(page!, page!.getByRole('article', { name: 'Installed module @rove/memo', exact: true }), 'Disable'); await expect(view()).toHaveCount(0); await expect(page!.locator('style[data-rove-memos]')).toHaveCount(0)
+    await selectModule(page!, 'Memos'); await moduleAction(page!, page!.getByRole('article', { name: /^Installed module / }), 'Disable'); await expect(view()).toHaveCount(0); await expect(page!.locator('style[data-rove-memos]')).toHaveCount(0)
     await app!.close(); app = undefined
-    const config = JSON.parse(await readFile(settings,'utf8')); config.locale={preference:'zh'}; config['ui-theme']={preference:'light'}; await writeFile(settings,JSON.stringify(config))
+    const config = JSON.parse(await readFile(settings,'utf8')); config.locale={preference:'zh'}; config['rove-appearance']={palette:'paper'}; await writeFile(settings,JSON.stringify(config))
     await launch(); await page!.getByRole('button',{name:zh['Modules'],exact:true}).click(); await page!.getByRole('navigation',{name:zh['Choose a module'],exact:true}).getByRole('button').filter({has:page!.getByText(zh['Memos'],{exact:true})}).click()
     await page!.getByRole('button',{name:zh['Enable'],exact:true}).click(); await page!.getByRole('button',{name:zh['Open view'],exact:true}).click(); await expect(cards()).toHaveCount(finalCount)
+    await expect(page!.locator('html')).toHaveAttribute('style', /color-scheme: light/)
     await page!.screenshot({path:test.info().outputPath('03-chinese-light-wide.png')})
     await app!.evaluate(({BrowserWindow})=>{const window=BrowserWindow.getAllWindows()[0]!;window.setMinimumSize(480,480);window.setSize(620,780)})
     await page!.getByRole('button',{name:zh['Hide Agent sidebar'],exact:true}).click();await page!.screenshot({path:test.info().outputPath('04-chinese-light-narrow.png')}); expect(await view().evaluate(element=>element.scrollWidth<=element.clientWidth)).toBe(true)
-    await view().getByRole('button',{name:zh['New memo'],exact:true}).click(); await expect(compose()).toBeInViewport(); await page!.screenshot({path:test.info().outputPath('05-chinese-editor-narrow.png')})
+    await view().getByRole('button',{name:zh['New memo'],exact:true}).click(); await expect(compose()).toBeInViewport()
+    const localizedColors = compose().getByRole('group', { name: zh['Memo color'], exact: true })
+    await expect(localizedColors).toBeInViewport()
+    await localizedColors.getByRole('button', { name: zh['Rose'], exact: true }).click()
+    await expect(compose()).toHaveAttribute('data-color', 'rose')
+    expect(await compose().evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true)
+    await page!.screenshot({path:test.info().outputPath('05-chinese-editor-narrow.png')})
     expect(errors).toEqual([])
   } catch(error) { if(page&&!page.isClosed()) await page.screenshot({path:test.info().outputPath('failure.png')}).catch(()=>{});throw error }
   finally { await test.info().attach('desktop-stderr',{body:stderr,contentType:'text/plain'});await test.info().attach('renderer-errors',{body:errors.join('\n'),contentType:'text/plain'});try{await app?.close()}finally{await rm(directory,{recursive:true,force:true})} }

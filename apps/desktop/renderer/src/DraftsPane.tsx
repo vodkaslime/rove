@@ -5,6 +5,7 @@ import type { InspectedModuleDraft, ModuleDraftInfo } from '@rove/runtime'
 import type { ClientRuntime } from './client-types.js'
 import { runProjectClient } from './project-run.js'
 import { ModuleSource } from './ModuleSource.js'
+import { friendlyErrorText } from './friendly-error.js'
 
 function DraftReview({ draft, busy, error, close, apply }: { draft: InspectedModuleDraft; busy: boolean; error: string; close: () => void; apply: (mode: 'save' | 'run') => void }) {
   const { t, locale } = useI18n()
@@ -28,8 +29,8 @@ function DraftReview({ draft, busy, error, close, apply }: { draft: InspectedMod
       </div>
     </div>
     <footer className="source-review-footer">
-      {draft.status === 'pending' && draft.conflict && <p className="error" role="alert">{draft.conflict}</p>}
-      {draft.error && <p className="error" role="alert">{draft.error}</p>}
+      {draft.status === 'pending' && draft.conflict && <div className="error" role="alert"><p>{friendlyErrorText(draft.conflict, t)}</p><details><summary>{t("Error details")}</summary><pre>{draft.conflict}</pre></details></div>}
+      {draft.error && <div className="error" role="alert"><p>{friendlyErrorText(draft.error, t)}</p><details><summary>{t("Error details")}</summary><pre>{draft.error}</pre></details></div>}
       {error && <p className="error" role="alert">{error}</p>}
       {stopError && <p className="error" role="alert">{stopError}</p>}
       <div className="module-actions">
@@ -37,7 +38,7 @@ function DraftReview({ draft, busy, error, close, apply }: { draft: InspectedMod
         {draft.status === 'pending' && <><button disabled={busy || Boolean(draft.conflict)} onClick={() => apply('save')}>{t("Save without running")}</button><button className="primary-action" disabled={busy || Boolean(draft.conflict)} onClick={() => apply('run')}>{busy ? t("Applying…") : t("Install and run")}</button></>}
         {busy && <button className="stop-button" disabled={stopping} onClick={() => {
           setStopping(true)
-          void window.rove.modules.stop(draft.manifest.name).catch(error => setStopError(String(error))).finally(() => setStopping(false))
+          void window.rove.modules.stop(draft.manifest.name).catch(error => setStopError(friendlyErrorText(error, t))).finally(() => setStopping(false))
         }}>{t("Stop module")}</button>}
       </div>
     </footer>
@@ -53,7 +54,7 @@ export function DraftsPane({ client, sessionId, drafts, refresh }: { client: Cli
   const run = async (action: () => Promise<void>) => {
     if (busy) return
     setBusy(true); setError('')
-    try { await action() } catch (error) { setError(error instanceof Error ? error.message : String(error)) }
+    try { await action() } catch (error) { setError(friendlyErrorText(error, t)) }
     finally { refresh(); setBusy(false) }
   }
   const pending = drafts.filter(draft => ['pending', 'failed', 'invalid'].includes(draft.status))
@@ -63,7 +64,7 @@ export function DraftsPane({ client, sessionId, drafts, refresh }: { client: Cli
     {pending.length > 0 && <h3>{t("Module drafts ")}<span>{pending.length}</span></h3>}
     {pending.map(draft => <article className="draft-card" key={draft.id}>
       <header><strong>{draft.name}</strong><span className="module-status">{draft.status === 'pending' ? t("awaiting review") : statusLabel(t, draft.status)}</span></header>
-      <p>{draft.error ?? draft.summary}</p>
+      {draft.error ? <div className="error"><p>{friendlyErrorText(draft.error, t)}</p><details><summary>{t("Error details")}</summary><pre>{draft.error}</pre></details></div> : <p>{draft.summary}</p>}
       {draft.author?.parentSessionId && <small>{t("Created by a subagent · saved for workspace review")}</small>}
       {draft.recovery && <p role="status">{moduleRecoveryLabel(t, draft.recovery)}</p>}
       <div className="module-actions">
@@ -77,7 +78,7 @@ export function DraftsPane({ client, sessionId, drafts, refresh }: { client: Cli
         {draft.author?.parentSessionId && <p>{t("Created by a subagent")}</p>}
         {draft.author && <div className="module-actions"><button disabled={busy} onClick={() => void run(() => client.sessionList.openAuthor(draft.author!.sessionId, draft.author!.parentSessionId))}>{t("Open author conversation")}</button></div>}
         {draft.recovery && <p role="status">{moduleRecoveryLabel(t, draft.recovery)}</p>}
-        {draft.backupPath && <small>{t("Previous files: ")}{draft.backupPath}</small>}
+        {draft.backupPath && <small>{t("Previous files were preserved.")}</small>}
       </div>)}
     </details>}
     {error && !review && <p className="error" role="alert">{error}</p>}

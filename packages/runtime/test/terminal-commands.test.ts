@@ -60,7 +60,8 @@ test('Bash command reports retain directories, exit codes, bounded output and in
 test('xterm command projection rejects unrelated text, retains bounded history and never invents an exit code', async () => {
   const display = new TerminalDisplay('projection', 'Projection', '/workspace', 80, 24, () => {})
   const osc = (data: string) => `\x1b]633;${data}\x07`
-  display.integrate('test-nonce', 2)
+  const finished: import('../src/terminal-commands.js').TerminalCommandOutput[] = []
+  display.integrate('test-nonce', 2, 'bash', result => finished.push(result))
   try {
     display.write(osc('E;unrelated;wrong-nonce') + osc('C') + 'unrelated output\r\n' + osc('D;0'))
     assert.deepEqual(await display.listCommands(), [])
@@ -71,9 +72,14 @@ test('xterm command projection rejects unrelated text, retains bounded history a
     assert.equal(first.exitCode, 7)
     const saved = await display.readCommand(first.id)
     assert.match(saved.text, /first output$/)
+    assert.equal(finished.length, 1)
+    assert.equal(finished[0]!.command.exitCode, 7)
+    assert.equal(finished[0]!.text, 'first output')
+    assert.doesNotMatch(finished[0]!.text, /unrelated output/)
     display.write(osc('E;long output;test-nonce') + osc('C') + '😀'.repeat(12000) + '\r\n' + osc('D;0'))
     const long = await display.readCommand((await display.listCommands()).at(-1)!.id)
     assert.ok(long.truncated)
+    assert.ok(finished[1]!.truncated)
     assert.ok(long.text.length <= 16000)
     assert.ok(!/^[\uDC00-\uDFFF]/.test(long.text.split('\n')[1]!))
     display.write(osc('E;unfinished;test-nonce').slice(0, 7))

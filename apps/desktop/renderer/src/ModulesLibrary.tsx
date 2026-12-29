@@ -8,7 +8,7 @@ import type { WorkspaceView } from '../../electron/workspace-model.js'
 import { ModuleDetails } from './ModuleDetails.js'
 import { ActionMenu, Icon, type WorkbenchAction } from './WorkbenchControls.js'
 import { ModuleIcon } from './ModuleIcon.js'
-import { errorText } from '../../electron/native-error.js'
+import { friendlyErrorText } from './friendly-error.js'
 import { useModuleContributions } from './module-contributions.js'
 import { ImportModule } from './ImportModule.js'
 
@@ -71,6 +71,7 @@ export function ModulesLibrary({ open, onClose, client, workspaceRoot, data = em
         : module.packageName === '@rove/party-popper' ? { name: t("Party popper"), description: t("A colorful paper burst for every deliberate Enter.") }
         : module.packageName === '@rove/memo' ? { name: t("Memos"), description: t("A quiet place for thoughts, dates and reminders. Shared with your Agent.") }
         : module.packageName === '@rove/media' ? { name: t("Media player"), description: t("Audio, video and moments worth keeping. Connected to your modules and Agent.") }
+        : module.packageName === '@rove/agent-reactions' ? { name: t("Active mode"), description: t("Let the Agent notice important events and follow up when something needs attention.") }
         : module.packageName === '@rove/mail' ? { name: t("Mail"), description: t("A focused mail workspace for people and their Agent, with IMAP/SMTP, Gmail and Microsoft providers.") } : undefined
     items.push({ id: `module:${module.name}`, name: builtin?.name ?? module.displayName ?? module.name, description: builtin?.description ?? module.description, status: module.status ?? 'saved', origin: builtin ? t("Built in") : module.packageName ? t("Installed") : t("Saved"), icon: module.icon, module, plugin, drafts, review: module.startup === 'changed' || drafts.some(pending) })
   }
@@ -99,7 +100,7 @@ export function ModulesLibrary({ open, onClose, client, workspaceRoot, data = em
     importOpener.current = document.activeElement as HTMLElement
     setPicking(true); setError('')
     try { const source = await window.rove.modules.importFile(); if (source && visible.current) setImporting(source) }
-    catch (error) { if (visible.current) { setError(errorText(error)); setDetail(true) } }
+    catch (error) { if (visible.current) { setError(friendlyErrorText(error, t)); setDetail(true) } }
     finally { setPicking(false) }
   }
   const customize = async (item?: Item, request?: string) => {
@@ -110,7 +111,7 @@ export function ModulesLibrary({ open, onClose, client, workspaceRoot, data = em
       if (plugin) {
         await client.sessionList.openAuthor(plugin.sessionId, plugin.parentSessionId)
         if (client.sessionList.store.getSnapshot().currentAddress?.mode === 'one-shot') {
-          throw new Error(t("This plugin belongs to a read-only conversation. Save an editable copy to continue customizing it."))
+          throw new Error(t("This extension belongs to a read-only conversation. Save an editable copy to continue customizing it."))
         }
       } else if (client.sessionList.store.getSnapshot().currentAddress) {
         await client.sessionList.openAuthor(data.sessionId)
@@ -120,12 +121,12 @@ export function ModulesLibrary({ open, onClose, client, workspaceRoot, data = em
       const text = request ?? (item?.id === 'terminal'
         ? t("Help me configure the Terminal module using its existing settings. I want to change: ")
         : item?.module?.packageName ? t("Help me customize the installed module {value}. Check its existing settings first. If this requires a source change, inspect its saved source and make an editable copy; keep the installed package intact. I want to change: ", { value: JSON.stringify(item.module.name) })
-        : plugin ? t("Help me customize @{pluginId}. Check its existing settings first. If this requires a source change, inspect and update this existing plugin. I want to change: ", { pluginId: plugin.pluginId })
+        : plugin ? t("Help me customize @{pluginId}. Check its existing settings first. If this requires a source change, inspect and update this existing extension. I want to change: ", { pluginId: plugin.pluginId })
           : t("Help me customize the saved module {value}. Check its existing settings first. If this requires a source change, inspect its existing source before proposing an update. I want to change: ", { value: JSON.stringify(item?.module?.name) }))
       const previous = input.state.getSnapshot().draft
       input.setDraft(previous ? `${previous}\n\n${text}` : text)
       onAgent()
-    } catch (error) { setError(errorText(error)) }
+    } catch (error) { setError(friendlyErrorText(error, t)) }
     finally { setPreparing(false) }
   }
   const attachedViews = controls?.sources.filter(source => source.kind === 'slot'
@@ -135,23 +136,23 @@ export function ModulesLibrary({ open, onClose, client, workspaceRoot, data = em
       : source.key === (selected?.module?.name ?? selected?.plugin?.pluginId)) ?? []
   const settings = [...new Map(contributions.filter(entry => entry.slot !== 'rove.workspace').map(entry => {
     const section = entry.slot === 'settings.section' ? { id: entry.id, label: entry.label }
-      : entry.slot === 'settings.plugin.item' ? { id: 'plugins', label: t("Plugins") } : { id: 'general', label: t("General") }
+      : entry.slot === 'settings.plugin.item' ? { id: 'plugins', label: t("Extensions") } : { id: 'general', label: t("General") }
     return [section.id, section]
   })).values()]
   const libraryActions: WorkbenchAction[] = [
     ...(client ? [{ id: 'import', label: picking ? t("Opening source…") : t("Import module source…"), disabled: picking || !data.sessionId, run: () => { void importFile() } }] : []),
     { id: 'install', label: t("Install packages…"), run: () => {
-      setError(''); void window.rove.packages.open().catch(error => { setError(errorText(error)); setDetail(true) })
+      setError(''); void window.rove.packages.open().catch(error => { setError(friendlyErrorText(error, t)); setDetail(true) })
     } },
     ...(client ? [{ id: 'refresh', label: t("Refresh modules"), run: () => {
-      setError(''); void window.rove.modules.scan().then(refresh).catch(error => { setError(errorText(error)); setDetail(true) })
+      setError(''); void window.rove.modules.scan().then(refresh).catch(error => { setError(friendlyErrorText(error, t)); setDetail(true) })
     } }] : []),
   ]
   const filters = [['all', t("All")], ['running', t("Running")], ...(items.some(item => item.review) || filter === 'review' ? [['review', t("Needs review")]] : [])]
   const moduleActions = <>
     {attachedViews.map(source => <button key={`${source.kind}:${source.key}`} className="primary-action" onClick={() => openView(source)}>{attachedViews.length > 1 ? t("Open {view}", { view: source.title }) : t("Open view")}</button>)}
     {settings.map(section => <button key={section.id} disabled={!onConfigure} onClick={() => {
-      setError(''); try { onConfigure?.(section.id) } catch (error) { setError(errorText(error)) }
+      setError(''); try { onConfigure?.(section.id) } catch (error) { setError(friendlyErrorText(error, t)) }
     }}>{t("Configure")}{settings.length > 1 ? ` ${section.label}` : ''}</button>)}
     {client && selected && (selected.plugin || selected.module) && <button disabled={!data.sessionId || preparing} onClick={() => void customize(selected)}>{t("Customize with Agent")}</button>}
   </>
@@ -194,7 +195,7 @@ export function ModulesLibrary({ open, onClose, client, workspaceRoot, data = em
           <div className="module-lifecycle"><div><strong>{terminal.enabled === undefined ? t("Opening Terminal…") : terminal.enabled ? t("Enabled in this workspace") : t("Disabled in this workspace")}</strong><p>{t("Disabling ends this workspace's terminal sessions. Settings are kept.")}</p></div>
             <button disabled={terminal.busy || terminal.enabled === undefined} onClick={() => {
               if (!terminal.enabled) { void terminal.change(true); return }
-              setError(''); void window.rove.terminal.moduleState(workspaceRoot).then(state => { if (visible.current) setDisableSessions(state.sessions) }).catch(error => setError(errorText(error)))
+              setError(''); void window.rove.terminal.moduleState(workspaceRoot).then(state => { if (visible.current) setDisableSessions(state.sessions) }).catch(error => setError(friendlyErrorText(error, t)))
             }}>{terminal.busy ? t("Updating…") : terminal.enabled ? t("Disable Terminal") : t("Enable Terminal")}</button>
           </div>
         </> : client ? <ModuleDetails key={selection} client={client} sessionId={data.sessionId} modules={selected.module ? [selected.module] : []} plugins={selected.plugin ? [selected.plugin] : []} drafts={selected.drafts} views={data.views.filter(view => attachedViews.some(source => source.key === view.module))} refresh={refresh} actions={moduleActions}

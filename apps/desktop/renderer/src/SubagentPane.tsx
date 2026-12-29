@@ -4,6 +4,7 @@ import type { SessionBinding } from '@deepseek-ai/dsh-api-session-controller/cli
 import type { AppProps } from './client-types.js'
 import { SessionsPane } from './SessionsPane.js'
 import { ActionMenu, Icon } from './WorkbenchControls.js'
+import { friendlyErrorText } from './friendly-error.js'
 
 /** Child history and controls use the original catalog-addressed Session face. */
 export function SubagentPane({ client, renderSlot, binding, onRefresh }: Pick<AppProps, 'client' | 'renderSlot'> & { binding: SessionBinding; onRefresh(): void }) {
@@ -24,21 +25,21 @@ export function SubagentPane({ client, renderSlot, binding, onRefresh }: Pick<Ap
       <button className="workbench-button" aria-label={t("Conversations")} title={t("Conversation history")} disabled={openingParent} onClick={() => setShowSessions(true)}><Icon name="history" /></button>
       <button className="config-button" disabled={openingParent} onClick={() => {
         setOpeningParent(true); setError('')
-        void client.sessionList.showParent().catch(error => setError(error instanceof Error ? error.message : String(error))).finally(() => setOpeningParent(false))
+        void client.sessionList.showParent().catch(error => setError(friendlyErrorText(error, t))).finally(() => setOpeningParent(false))
       }}>{t("Back to parent")}</button>
       {session.running && pending && session.subagent?.address.mode === 'continuable' && <ActionMenu label={t("Agent options")} actions={[
         { id: 'stop', label: t("Stop generating"), icon: 'stop', run: () => {
           setError('')
-          void binding.session.cancel().then(result => { if (!result.ok) setError(result.error.message) }, error => setError(String(error)))
+          void binding.session.cancel().then(result => { if (!result.ok) setError(friendlyErrorText(new Error(result.error.message), t)) }, error => setError(friendlyErrorText(error, t)))
         } },
       ]} />}
       </div>
     </div>
     {showSessions && <SessionsPane client={client} currentId={binding.sessionId} onSelected={onRefresh} onClose={() => setShowSessions(false)} />}
     <p className="agent-status" role="status">{session.running ? t("Subagent running") : session.openState === 'loading' ? t("Loading subagent history…") : t("Subagent history")}</p>
-    {session.openError && <p className="error" role="alert">{session.openError.message}</p>}
-    {session.lastAgentError && <p className="error" role="alert">{session.lastAgentError}</p>}
-    {session.promptError && <p className="error" role="alert">{session.promptError.error.message}</p>}
+    {session.openError && <p className="error" role="alert">{friendlyErrorText(session.openError, t)}</p>}
+    {session.lastAgentError && <p className="error" role="alert">{t("The Agent could not finish this conversation. Try again.")}</p>}
+    {session.promptError && <p className="error" role="alert">{friendlyErrorText(session.promptError.error, t)}</p>}
     {error && <p className="error" role="alert">{error}</p>}
     <section className="conversation-history original-conversation" aria-label={t("Task history")}>{renderSlot('main', {}, { entryKey: 'conversation' })}</section>
   </aside>

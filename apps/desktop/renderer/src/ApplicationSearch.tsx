@@ -4,6 +4,7 @@ import type { ApplicationSearch as SearchService, SearchGroup, SearchOpening, Se
 import { useI18n } from './i18n.js'
 import type { MessageKey } from '@rove/runtime/i18n'
 import './application-search.css'
+import { friendlyErrorText } from './friendly-error.js'
 
 const empty: readonly SearchGroup[] = [], subscribeEmpty = () => () => {}, getEmpty = () => empty
 
@@ -58,7 +59,7 @@ function SearchDialog({ search, workspaceRoot, opening, initialQuery, remember, 
     let current: SearchRun | undefined
     const timer = setTimeout(() => {
       try { current = search.registry.run({ query, scope, workspaceRoot, viewId: view?.id, providerIds: view?.providerIds }); setRun(current) }
-      catch (error) { setError(error instanceof Error ? error.message : String(error)) }
+      catch (error) { setError(friendlyErrorText(error, t)) }
     }, 120)
     return () => { clearTimeout(timer); current?.dispose() }
   }, [search, query, scope, workspaceRoot, view?.id, refresh])
@@ -82,7 +83,7 @@ function SearchDialog({ search, workspaceRoot, opening, initialQuery, remember, 
       lifetime.current!.signal.throwIfAborted()
       returnFocus.current = false; close()
     } catch (error) {
-      if (!lifetime.current?.signal.aborted) { dialog.current?.showModal(); setError(error instanceof Error ? error.message : String(error)); input.current?.focus() }
+      if (!lifetime.current?.signal.aborted) { dialog.current?.showModal(); setError(friendlyErrorText(error, t)); input.current?.focus() }
     } finally { clearTimeout(timer); release(); setBusy(false) }
   }
   return <dialog ref={dialog} className="application-search" data-application-search aria-label={t('Search Rove')} onCancel={event => { event.preventDefault(); close() }}>

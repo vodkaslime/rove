@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useI18n } from '../../../../apps/desktop/renderer/src/i18n.js'
-import { errorText } from '../../../../apps/desktop/electron/native-error.js'
+import { friendlyErrorText } from '../../../../apps/desktop/renderer/src/friendly-error.js'
 
 /** The native updater belongs to this desktop, including in remote Settings. */
 export function DesktopUpdatesSettings() {
@@ -10,7 +10,7 @@ export function DesktopUpdatesSettings() {
   const check = async () => {
     setChecking(true); setError('')
     try { await window.rove.updates.check() }
-    catch (error) { setError(errorText(error)) }
+    catch (error) { setError(friendlyErrorText(error, t)) }
     finally { setChecking(false) }
   }
   return <section className="desktop-updates-setting" aria-label={t('Application updates')}>

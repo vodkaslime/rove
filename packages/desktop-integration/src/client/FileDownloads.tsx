@@ -3,10 +3,12 @@ import { useI18n, withLocale } from '../../../../apps/desktop/renderer/src/i18n.
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { Context } from '@deepseek-ai/cordis'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
+import { friendlyErrorText } from '../../../../apps/desktop/renderer/src/friendly-error.js'
 
 type Download = Awaited<ReturnType<Window['rove']['files']['downloadState']>>
 interface State { download: Download; expanded: boolean; error?: string }
 const busy = (download: Download) => download?.phase === 'choosing' || download?.phase === 'downloading'
+const shortPath = (value: string) => value.split(/[\\/]/).filter(Boolean).at(-1) || value
 
 /** Content actions extend the original preview menu; native progress outlives that menu and its tab. */
 export function installFileDownloads(ctx: Context) {
@@ -24,12 +26,12 @@ export function installFileDownloads(ctx: Context) {
         const started = revealNew && download && download.id !== previous.download?.id
         store.set({ ...previous, download, expanded: started ? true : previous.expanded, error: started ? undefined : previous.error })
       }
-    } catch (error) { if (active && current === revision) store.set({ ...store.getSnapshot(), error: String(error) }) }
+    } catch (error) { if (active && current === revision) store.set({ ...store.getSnapshot(), error: error instanceof Error ? error.message : String(error) }) }
   }
   const action = async (run: () => Promise<void>) => {
     store.set({ ...store.getSnapshot(), expanded: true, error: undefined })
     try { await run() }
-    catch (error) { if (active) store.set({ ...store.getSnapshot(), error: String(error) }) }
+    catch (error) { if (active) store.set({ ...store.getSnapshot(), error: error instanceof Error ? error.message : String(error) }) }
     finally { if (active) await refresh() }
   }
   ctx.effect(() => {
@@ -67,7 +69,7 @@ export function installFileDownloads(ctx: Context) {
         <button ref={trigger} aria-expanded={expanded} onClick={toggle}>{busy(download) ? t("Downloading…") : t("Downloads")}</button>
         {expanded && <section className="file-download-panel" aria-label={t("File download")}>
           <div className="file-download-heading"><strong>{t("File download")}</strong><button aria-label={t("Hide download details")} onClick={toggle}>×</button></div>
-          {download && <p className="file-download-path"><strong>{t("Remote file")}</strong><br />{download.source}</p>}
+          {download && <div className="file-download-path"><strong>{t("File")}</strong><br />{shortPath(download.source)}<details><summary>{t("Connection details")}</summary><code>{download.source}</code></details></div>}
           <p role="status">{label}</p>
           {download?.phase === 'downloading' && <>
             <progress aria-label={t("Download progress")} max={download.total || undefined} value={download.total ? download.received : undefined} />
@@ -75,8 +77,8 @@ export function installFileDownloads(ctx: Context) {
               ? t('Bytes received: {received}', { received: download.received.toLocaleString(locale) })
               : t('Bytes received: {received} of {total}', { received: download.received.toLocaleString(locale), total: download.total.toLocaleString(locale) })}</small>
           </>}
-          {download?.destination && <p className="file-download-path"><strong>{t("Local copy")}</strong><br />{download.destination}</p>}
-          {(error || download?.error) && <p role="alert">{error || download?.error}</p>}
+          {download?.destination && <div className="file-download-path"><strong>{t("Saved file")}</strong><br />{shortPath(download.destination)}<details><summary>{t("File details")}</summary><code>{download.destination}</code></details></div>}
+          {(error || download?.error) && <p role="alert">{friendlyErrorText(error || download?.error, t)}</p>}
           {busy(download) && <button disabled={acting} onClick={() => void run(() => window.rove.files.cancelDownload())}>{t("Cancel download")}</button>}
           {download?.phase === 'saved' && <button disabled={acting} onClick={() => void run(() => window.rove.files.openDownload())}>{t("Open downloaded file")}</button>}
           {download && (download.phase === 'failed' || download.phase === 'cancelled') && <button disabled={acting}

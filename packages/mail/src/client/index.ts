@@ -21,7 +21,7 @@ export class MailPresentation extends Service {
   get(root: string) { return this.controllers.get(root) }
   readonly View = MailView
   create(info: MailInfo, request: MailRequest) {
-    const controller = new MailController(info, request), search = this.ctx.roveSearch
+    const controller = new MailController(info, request, this.ctx.locale.bind('rove')), search = this.ctx.roveSearch
     this.controllers.set(info.root, controller)
     const style = document.createElement('style'); style.dataset.roveMail = info.viewId; style.textContent = css + overrides; document.head.append(style); controller.disposers.push(() => style.remove())
     controller.bindView = element => search.bindView({ id: info.viewId, workspaceRoot: info.root, element, label: () => 'Mail', providerIds: [info.viewId] })

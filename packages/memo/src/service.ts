@@ -8,6 +8,7 @@ import { calendarAt, nextReminder } from './calendar.js'
 import { memoFields } from './types.js'
 import { exportMemos, importMemos, importSignature, importCopyId } from './backup.js'
 import { registerMemoTools } from './tools.js'
+import type {} from '@rove/runtime'
 
 export class MemoError extends Error {
   constructor(readonly code: string, message: string, readonly current?: Memo) { super(message) }
@@ -16,7 +17,7 @@ declare module '@deepseek-ai/cordis' { interface Context { roveMemos: MemoServic
 
 /** One personal library per application profile; live modules own access and tools. */
 export class MemoService extends Service {
-  static inject = ['storageDomain', 'tools', 'attachments']
+  static inject = ['storageDomain', 'tools', 'attachments', 'proactive']
   private domain?: Domain<typeof memoDomain>
   private opening?: Promise<Domain<typeof memoDomain>>
   private tail: Promise<unknown> = Promise.resolve()
@@ -160,6 +161,20 @@ export class MemoService extends Service {
       this.check(lease)
       const due = this.snapshot(lease).items.filter(memo => !memo.deletedAt && !memo.archivedAt && memo.remindAt && Date.parse(memo.remindAt) <= Date.now() && memo.notifiedFor !== memo.remindAt)
       for (const memo of due) await this.domain!.table('memos').put(memo.id, { ...memo, notifiedFor: memo.remindAt })
+      const root = this.owners.get(lease)!
+      for (const memo of due) {
+        // A reminder is an observation only. The optional agent-reactions
+        // module decides whether it becomes passive context or a follow-up.
+        this.host.proactive.observe({
+          type: 'memo.reminder-due',
+          source: 'memo',
+          summary: 'A memo reminder is due',
+          workspaceRoot: root,
+          severity: 'info',
+          context: { memoId: memo.id, remindAt: memo.remindAt, repeat: memo.repeat },
+          dedupKey: `memo.reminder-due:${memo.id}:${memo.remindAt}`,
+        })
+      }
       return due
     })
   }

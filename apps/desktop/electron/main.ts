@@ -516,6 +516,13 @@ function newWindowMenuItem() {
   } }
 }
 async function invokeFromPage(client: NativeClientAddress | undefined, channel: string, ...args: unknown[]) {
+  // Remote streams are polled by the renderer. During shutdown, or after the
+  // child has already closed its pipes, let those polls finish as ordinary
+  // transport results instead of throwing through Electron's IPC dispatcher.
+  // This gives the renderer's abort/finally paths a chance to settle cleanly.
+  if (channel.startsWith('rove:remote:') && (stopping || drainingClient || host?.isUnavailable)) {
+    return closedRemoteResult(channel, args)
+  }
   // The Client still owns live streams while admitted writes delay shutdown.
   // stopHost releases this transport only after the original kernel drains.
   if (!host) {
@@ -525,13 +532,40 @@ async function invokeFromPage(client: NativeClientAddress | undefined, channel: 
   return invokeHost(host, client, channel, ...args)
 }
 
+function closedRemoteResult(channel: string, args: readonly unknown[]) {
+  if (channel === 'rove:remote:close') return
+  const error = { code: 'host-closing', message: 'Rove Host is closing', details: {} }
+  if (channel === 'rove:remote:next') return { ok: true, value: { done: true } }
+  if (channel === 'rove:remote:open') return { ok: false, error }
+  if (channel === 'rove:remote:request') {
+    const message = args[2]
+    const rpcId = message && typeof message === 'object' && 'rpcId' in message && typeof message.rpcId === 'string' ? message.rpcId : ''
+    return { type: 'server-response', rpcId, result: { ok: false, error } }
+  }
+}
+
 /** Route the existing preload API to the window's Host before any local native action. */
 function handleNative(channel: string, handler: Parameters<typeof ipcMain.handle>[1]) {
   ipcMain.handle(channel, (event, ...args) => {
-    if (!remoteWindows.has(event.sender.id)) return handler(event, ...args)
+    if (!remoteWindows.has(event.sender.id)) {
+      const action = () => handler(event, ...args)
+      if (!channel.startsWith('rove:remote:')) return action()
+      return Promise.resolve().then(action).catch(error => {
+        // A request that was already inside the Host when shutdown began can
+        // reject after the lifecycle gate ran. Convert that expected teardown
+        // rejection to the same wire-level result as a late request.
+        if ((stopping || drainingClient || host?.isUnavailable) && isHostLifecycleError(error)) return closedRemoteResult(channel, args)
+        throw error
+      })
+    }
     const action = () => remoteWindows.handle(channel, event, args)
     return channel === 'rove:sessions:delete' ? remoteMutation(action) : action()
   })
+}
+
+function isHostLifecycleError(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error)
+  return /^dsh desktop host\b/iu.test(message)
 }
 function onNative(channel: string, handler: (event: IpcMainEvent, ...args: unknown[]) => void) {
   ipcMain.on(channel, (event, ...args) => {
@@ -983,7 +1017,7 @@ async function startRuntime(options: { reconcile?: readonly LegacyDataRevision[]
       const presentation = remote?.presentation(t)
       const locale = { id: native.id, messages: native.desktop }
       return { ...locale, rove: native.messages, capabilities: { coreProfile: true }, messages: { ...locale.messages,
-        ...(remote ? { pluginManagerTitle: presentation!.title, operationComplete: t("Done. The remote Host is ready."), noPlugins: t("No plugins are installed on this Host.") } : {}),
+        ...(remote ? { pluginManagerTitle: presentation!.title, operationComplete: t("Done. The remote workspace is ready."), noPlugins: t("No extensions are installed in this workspace.") } : {}),
         pluginManagerDescription: presentation?.description ?? t("Install Rove-compatible npm bundles. Changes restart the workspace, close terminals and background jobs, and discard unsaved temporary plugins. Conversation history and saved project modules remain available.") } }
     })
     ipcMain.handle(DESKTOP_IPC.pluginsList, event => managementTarget(event)?.list() ?? assertManager(event).listPlugins())

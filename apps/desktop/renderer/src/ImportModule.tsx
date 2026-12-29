@@ -1,7 +1,7 @@
 import { useI18n } from './i18n.js'
 import { useEffect, useRef, useState } from 'react'
 import type { ModuleDraftInfo, ModuleSourceSnapshot } from '@rove/runtime'
-import { errorText } from '../../electron/native-error.js'
+import { friendlyErrorText } from './friendly-error.js'
 import { ModuleSource } from './ModuleSource.js'
 
 /** Source transfer only; the existing draft review owns saving and activation. */
@@ -22,13 +22,13 @@ export function ImportModule({ source, workspaceRoot, names, onClose, onPrepared
       if (busy || collision) return
       setBusy(true); setError('')
       void window.rove.modules.importSource({ manifest: source.manifest, source: source.source, clientSource: source.clientSource }, name, workspaceRoot)
-        .then(onPrepared, error => setError(errorText(error))).finally(() => setBusy(false))
+        .then(onPrepared, error => setError(friendlyErrorText(error, t))).finally(() => setBusy(false))
     }}>
       <label className="source-review-name">{t("Module name")}<input autoFocus required pattern="[a-z0-9](?:[a-z0-9]|-){1,48}" maxLength={49} value={name} disabled={busy} onChange={event => { setName(event.target.value); setError('') }} /></label>
-      <p className="module-import-destination">{window.rove.connections.remote ? t("Remote folder") : t("Folder")}: {workspaceRoot}</p>
+      <p className="module-import-destination">{window.rove.connections.remote ? t("Remote folder") : t("Folder")}: {workspaceRoot.split(/[\\/]/).filter(Boolean).at(-1) ?? workspaceRoot}<details><summary>{t("Folder details")}</summary><code>{workspaceRoot}</code></details></p>
       {collision && <p role="status">{t("A module already uses that name. Choose another name to keep both.")}</p>}
-      {name !== source.manifest.name && <p>{t("View IDs, settings namespaces and paths inside its code stay unchanged. Customize them before running both copies together.")}</p>}
-      <details className="source-review-help"><summary>{t("What is copied")}</summary><p>{t("Only the saved manifest, Host and Client source. Settings, credentials, extra files and running state stay with the original.")}</p></details>
+      {name !== source.manifest.name && <p>{t("The copy gets a new name; its saved settings and links stay with the copied source.")}</p>}
+      <details className="source-review-help"><summary>{t("What is copied")}</summary><p>{t("Only the saved module description and its background and interface code. Settings, credentials, extra files and running state stay with the original.")}</p></details>
       <details className="module-import-source"><summary>{t("Source to import")}</summary>
         <ModuleSource {...source} />
       </details>

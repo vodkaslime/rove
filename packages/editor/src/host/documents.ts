@@ -64,6 +64,7 @@ import { DocumentAccess } from './document-access.js'
 import { DocumentAccessResources, documentUploadBytes } from './document-access-resources.js'
 import { LiveScope, type LiveAccessGuard } from './live-scope.js'
 import { documentAccessChanged, documentAccessDenied, documentResourceChanged, documentResourceDenied, documentUploadInvalid, type DocumentAccessInput, type DocumentAccessRole, type DocumentAccessResource, type DocumentAccessUpload } from '../shared/document-access.js'
+import type { ProactiveEventInput } from '@rove/runtime'
 
 interface DocumentWrites { generation: number; tail: Promise<unknown>; indexes: Set<{ invalidate(): void }>; libraries: Map<DocumentIndex, () => readonly string[]>; liveText?: LiveTextAuthority; liveBlocks?: Promise<LiveBlockAuthority> }
 const documentWrites = (): DocumentWrites => ({ generation: 0, tail: Promise.resolve(), indexes: new Set(), libraries: new Map() })
@@ -87,7 +88,7 @@ export class DocumentRepository {
   private readonly libraryMoves: LibraryMoves
   private readonly blockTransfers: DocumentBlockTransfers
   private readonly bundleImports: DocumentBundleImports
-  constructor(private readonly fs: FileSystem, private readonly attachments: AttachmentStore, readonly root: string, private readonly policy?: () => SandboxExecutionPolicy, private readonly writes = documentWrites()) {
+  constructor(private readonly fs: FileSystem, private readonly attachments: AttachmentStore, readonly root: string, private readonly policy?: () => SandboxExecutionPolicy, private readonly writes = documentWrites(), private readonly proactive?: (input: ProactiveEventInput) => void) {
     this.index = new DocumentIndex(fs, async path => { await this.files.local(path); return this.target(path) }, path => this.read(path), () => this.libraryRoots)
     this.writes.indexes.add(this.index)
     this.writes.libraries.set(this.index, () => this.libraryRoots)
@@ -213,6 +214,22 @@ export class DocumentRepository {
     const result = this.writes.tail.then(async () => { try { return await work() } finally { if (mutation) { this.writes.generation++; for (const index of this.writes.indexes) index.invalidate() } } })
     this.writes.tail = result.catch(() => undefined); return result
   }
+  private observeFailure(operation: string, path: string, error: unknown) {
+    if (!this.proactive) return
+    const message = error instanceof Error ? error.message : String(error)
+    if (!message || /aborted|cancelled|canceled/i.test(message)) return
+    const conflict = /changed|conflict|stale|version/i.test(message)
+    this.proactive({
+      type: conflict ? 'editor.document-conflict' : operation === 'save' ? 'editor.save-failed' : 'editor.sync-failed',
+      source: 'editor',
+      summary: conflict ? 'Document changed outside Rove' : operation === 'save' ? 'Document save failed' : 'Document sync failed',
+      detail: message.slice(0, 800),
+      workspaceRoot: this.root,
+      severity: 'error',
+      context: { path: path.slice(0, 4096), operation },
+      dedupKey: `editor.${operation}-failed:${path}:${message.slice(0, 240)}`,
+    })
+  }
   private async target(path: string) {
     if (typeof path !== 'string' || !path.trim() || path.length > 4096) throw new Error('Choose a workspace document path.')
     const root = await this.fs.resolve(this.root), file = await this.fs.resolve(path, { cwd: this.root })
@@ -304,9 +321,11 @@ export class DocumentRepository {
   }
   saveSourceFile(path: string, text: string, version: string | null) {
     return this.serial(async () => {
-      const result = await this.sourceHistory.save(path, text, version)
-      const fileIdentity = await this.fileIdentity(path, result.version)
-      return { ...result, ...(fileIdentity ? { fileIdentity } : {}) }
+      try {
+        const result = await this.sourceHistory.save(path, text, version)
+        const fileIdentity = await this.fileIdentity(path, result.version)
+        return { ...result, ...(fileIdentity ? { fileIdentity } : {}) }
+      } catch (error) { this.observeFailure('sync', path, error); throw error }
     })
   }
   private async liveSourceRecord(path: string) {
@@ -993,6 +1012,7 @@ export class DocumentRepository {
     return this.serial(() => this.saveRecord(path, value, version))
   }
   private async saveRecord(path: string, value: unknown, version: string): Promise<NoteRecord> {
+    try {
       if (!version || typeof version !== 'string') throw new Error('Read a document version before saving.')
       const document = structuredClone(validateDocument(value)), previous = await this.read(path)
       if (previous.document.id !== document.id || previous.document.createdAt !== document.createdAt) throw new Error('Document identity cannot be replaced.')
@@ -1002,6 +1022,7 @@ export class DocumentRepository {
       document.updatedAt = new Date().toISOString()
       const result = await this.fs.writeText(await this.target(path), JSON.stringify(document, null, 2) + '\n', { kind: 'replaceIfVersion', version: version as FsVersion })
       return { path, version: result.version, document }
+    } catch (error) { this.observeFailure('save', path, error); throw error }
   }
   private async remember(previous: NoteRecord) {
     const history = `.rove/documents/history/${previous.document.id}/${createHash('sha256').update(previous.version).digest('hex')}.json`
@@ -1103,7 +1124,7 @@ export class DocumentService {
   readonly selectionRequests = new DocumentAgentRequests()
   agentScope(root: string) { return this.selectionRequests.scope(root) }
   private readonly repositories = new Map<string, { writes: DocumentWrites; scopes: Map<string, DocumentRepository> }>()
-  constructor(private readonly fs: FileSystem, private readonly attachments: AttachmentStore, private readonly policy: () => SandboxExecutionPolicy, private readonly web: () => Pick<WebRuntime, 'fetch'> | undefined = () => undefined, private readonly publicationMount?: PublicationListener, private readonly credentials?: CredentialProvider, private readonly sharingMount?: DocumentSharingMount) {}
+  constructor(private readonly fs: FileSystem, private readonly attachments: AttachmentStore, private readonly policy: () => SandboxExecutionPolicy, private readonly web: () => Pick<WebRuntime, 'fetch'> | undefined = () => undefined, private readonly publicationMount?: PublicationListener, private readonly credentials?: CredentialProvider, private readonly sharingMount?: DocumentSharingMount, private readonly proactive?: (input: ProactiveEventInput) => void) {}
   sharingScope(access: ReturnType<DocumentRepository['accessScope']>) {
     return new DocumentSharingServer(access, this.sharingMount ?? (async () => { throw new Error('Document sharing could not start. Check the port and try again.') }))
   }
@@ -1126,7 +1147,7 @@ export class DocumentService {
     let workspace = this.repositories.get(root)
     if (!workspace) { workspace = { writes: documentWrites(), scopes: new Map() }; this.repositories.set(root, workspace) }
     let repository = workspace.scopes.get(scope)
-    if (!repository) { repository = new DocumentRepository(this.fs, this.attachments, root, this.policy, workspace.writes); workspace.scopes.set(scope, repository) }
+    if (!repository) { repository = new DocumentRepository(this.fs, this.attachments, root, this.policy, workspace.writes, this.proactive); workspace.scopes.set(scope, repository) }
     return repository
   }
   blockTransferScope(root: string, scope: string) {

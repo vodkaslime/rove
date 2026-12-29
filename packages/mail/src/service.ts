@@ -13,6 +13,7 @@ import { imapSmtpCapabilities, imapSmtpFactory } from './providers/imap-smtp/ind
 import { registerMailTools } from './tools.js'
 import { explainGmailError, fetchJson } from './providers/http.js'
 import { builtInOAuthClientSecret, builtInOAuthConfig, resolveOAuthClientId } from './oauth-config.js'
+import type {} from '@rove/runtime'
 
 declare module '@deepseek-ai/cordis' { interface Context { roveMail: MailService } }
 const genericCapabilities = imapSmtpCapabilities
@@ -62,7 +63,7 @@ interface Connection { accountId: string; provider: MailProviderConnection }
 
 /** Host-only mail domain. Secrets and provider sockets never cross the Client boundary. */
 export class MailService extends Service {
-  static inject = ['storageDomain', 'tools', 'credentials']
+  static inject = ['storageDomain', 'tools', 'credentials', 'proactive']
   private readonly host: Context
   private domain?: Domain<typeof mailDomain>
   private opening?: Promise<Domain<typeof mailDomain>>
@@ -95,7 +96,7 @@ export class MailService extends Service {
   private account(id: string) { const account = this.domain!.table('accounts').get(id); if (!account) throw new Error('This mail account is no longer available.'); if (!account.enabled) throw new Error('This mail account is disabled.'); return account }
   snapshot(lease: string): MailSnapshot { this.check(lease); const accounts = [...this.domain!.table('accounts').entries()].map(([, account]) => accountView(account)); return { accounts, capabilities: Object.fromEntries(accounts.map(account => [account.id, account.capabilities])), folders: {}, revision: this.revision } }
   oauthProviders(lease: string) { this.check(lease); return { gmail: builtInOAuthConfig('gmail'), microsoft: builtInOAuthConfig('microsoft') } }
-  async folders(lease: string, accountId: string, signal?: AbortSignal) { this.check(lease); return (await this.connection(accountId, signal)).listFolders(signal) }
+  async folders(lease: string, accountId: string, signal?: AbortSignal) { return this.providerCall(lease, accountId, 'folders', signal, provider => provider.listFolders(signal)) }
   async oauthBegin(lease: string, input: unknown) {
     this.check(lease)
     const value = z.object({ provider: z.enum(['gmail', 'microsoft']), accountId: z.string().uuid().optional(), clientId: z.string().max(512).optional(), clientSecret: z.string().max(4096).optional(), tenant: z.string().max(200).optional(), email: z.string().email().max(512).optional(), displayName: z.string().max(200).optional() }).strict().parse(input)
@@ -225,6 +226,27 @@ export class MailService extends Service {
     this.connecting.set(accountId, run)
     try { return await run } finally { if (this.connecting.get(accountId) === run) this.connecting.delete(accountId) }
   }
+  private observeProviderFailure(root: string, accountId: string, operation: string, error: unknown) {
+    const message = error instanceof Error ? error.message : String(error)
+    if (!message || /aborted|cancelled|canceled/i.test(message)) return
+    const account = this.domain?.table('accounts').get(accountId)
+    this.host.proactive.observe({
+      type: 'mail.provider-failed',
+      source: 'mail',
+      summary: 'Mail provider request failed',
+      detail: message.slice(0, 800),
+      workspaceRoot: root,
+      severity: 'error',
+      context: { accountId, provider: account?.provider ?? 'unknown', operation },
+      dedupKey: `mail.provider-failed:${accountId}:${operation}:${message.slice(0, 240)}`,
+    })
+  }
+  private async providerCall<T>(lease: string, accountId: string, operation: string, signal: AbortSignal | undefined, run: (provider: MailProviderConnection) => Promise<T>): Promise<T> {
+    this.check(lease)
+    const root = this.owners.get(lease)!.root
+    try { return await run(await this.connection(accountId, signal)) }
+    catch (error) { if (!signal?.aborted) this.observeProviderFailure(root, accountId, operation, error); throw error }
+  }
   async configure(lease: string, input: unknown) {
     this.check(lease); const value = accountInputSchema.parse(input), now = new Date().toISOString(), id = value.id ?? randomUUID(), existing = this.domain!.table('accounts').get(id)
     if (existing && existing.provider !== value.provider) throw new Error('Changing a provider requires a new account.')
@@ -251,15 +273,15 @@ export class MailService extends Service {
   }
   async patch(lease: string, input: unknown) { this.check(lease); const value = accountPatchSchema.parse(input), account = this.domain!.table('accounts').get(value.id); if (!account) throw new Error('This mail account is no longer available.'); const next = { ...account, ...(value.displayName === undefined ? {} : { displayName: value.displayName }), ...(value.enabled === undefined ? {} : { enabled: value.enabled }), updatedAt: new Date().toISOString() }; if (value.enabled === false) { await this.connections.get(value.id)?.provider.close().catch(() => {}); this.connections.delete(value.id) }; await this.domain!.table('accounts').put(value.id, next); this.revision++; return accountView(next) }
   async remove(lease: string, accountId: string) { this.check(lease); z.string().uuid().parse(accountId); const account = this.domain!.table('accounts').get(accountId); if (!account) return; await this.connections.get(accountId)?.provider.close().catch(() => {}); this.connections.delete(accountId); for (const suffix of ['IMAP_PASSWORD', 'SMTP_PASSWORD', 'OAUTH_SECRET']) await this.host.credentials.unset(this.secretRef(accountId, suffix)).catch(() => {}); await this.host.credentials.deleteRecord(grantKey(accountId)).catch(() => {}); await this.domain!.table('accounts').delete(accountId); this.revision++ }
-  async search(lease: string, input: unknown, signal?: AbortSignal) { this.check(lease); const value = searchSchema.parse(input), result = await (await this.connection(value.accountId, signal)).search(value, signal); return result }
-  async readThread(lease: string, input: unknown, signal?: AbortSignal) { this.check(lease); const value = threadSchema.parse(input); return (await this.connection(value.accountId, signal)).readThread(value.accountId, value.threadId, signal) }
-  async attachments(lease: string, input: unknown, signal?: AbortSignal) { this.check(lease); const value = threadSchema.parse(input); return (await this.connection(value.accountId, signal)).listAttachments(value.accountId, value.threadId, signal) }
-  async attachment(lease: string, accountId: string, attachment: unknown, signal?: AbortSignal) { this.check(lease); const parsed = z.object({ id: z.string(), filename: z.string(), mimeType: z.string(), size: z.number(), providerRef: z.string() }).strict().parse(attachment); return { filename: parsed.filename, mimeType: parsed.mimeType, data: await (await this.connection(accountId, signal)).getAttachment(accountId, parsed, signal) } }
-  async draft(lease: string, method: 'create' | 'update', input: unknown, signal?: AbortSignal) { this.check(lease); const value = draftSchema.parse(input), { accountId, ...draft } = value, connection = await this.connection(accountId, signal); const result = await (method === 'create' ? connection.createDraft(accountId, { ...draft, id: draft.id ?? randomUUID(), updatedAt: new Date().toISOString() } as MailDraft, signal) : connection.updateDraft(accountId, { ...draft, id: draft.id ?? randomUUID(), updatedAt: new Date().toISOString() } as MailDraft, signal)); return result }
-  async send(lease: string, input: unknown, signal?: AbortSignal) { this.check(lease); const value = draftSchema.parse(input), { accountId, ...draft } = value; return (await this.connection(accountId, signal)).send(accountId, { ...draft, id: draft.id ?? randomUUID(), updatedAt: new Date().toISOString() } as MailDraft, signal) }
-  async markRead(lease: string, input: unknown, signal?: AbortSignal) { this.check(lease); const value = threadSchema.extend({ read: z.boolean() }).parse(input); await (await this.connection(value.accountId, signal)).markRead(value.accountId, value.threadId, value.read, signal); return { ok: true } }
-  async archive(lease: string, input: unknown, signal?: AbortSignal) { this.check(lease); const value = threadSchema.parse(input); await (await this.connection(value.accountId, signal)).archive(value.accountId, value.threadId, signal); return { ok: true } }
-  async move(lease: string, input: unknown, signal?: AbortSignal) { this.check(lease); const value = threadSchema.extend({ folder: z.string().min(1).max(500) }).parse(input); await (await this.connection(value.accountId, signal)).move(value.accountId, value.threadId, value.folder, signal); return { ok: true } }
-  async label(lease: string, input: unknown, signal?: AbortSignal) { this.check(lease); const value = threadSchema.extend({ label: z.string().min(1).max(200), add: z.boolean() }).parse(input); await (await this.connection(value.accountId, signal)).label(value.accountId, value.threadId, value.label, value.add, signal); return { ok: true } }
+  async search(lease: string, input: unknown, signal?: AbortSignal) { const value = searchSchema.parse(input); return this.providerCall(lease, value.accountId, 'search', signal, provider => provider.search(value, signal)) }
+  async readThread(lease: string, input: unknown, signal?: AbortSignal) { const value = threadSchema.parse(input); return this.providerCall(lease, value.accountId, 'read-thread', signal, provider => provider.readThread(value.accountId, value.threadId, signal)) }
+  async attachments(lease: string, input: unknown, signal?: AbortSignal) { const value = threadSchema.parse(input); return this.providerCall(lease, value.accountId, 'attachments', signal, provider => provider.listAttachments(value.accountId, value.threadId, signal)) }
+  async attachment(lease: string, accountId: string, attachment: unknown, signal?: AbortSignal) { const parsed = z.object({ id: z.string(), filename: z.string(), mimeType: z.string(), size: z.number(), providerRef: z.string() }).strict().parse(attachment); return this.providerCall(lease, accountId, 'attachment', signal, async provider => ({ filename: parsed.filename, mimeType: parsed.mimeType, data: await provider.getAttachment(accountId, parsed, signal) })) }
+  async draft(lease: string, method: 'create' | 'update', input: unknown, signal?: AbortSignal) { const value = draftSchema.parse(input), { accountId, ...draft } = value; return this.providerCall(lease, accountId, `draft-${method}`, signal, provider => method === 'create' ? provider.createDraft(accountId, { ...draft, id: draft.id ?? randomUUID(), updatedAt: new Date().toISOString() } as MailDraft, signal) : provider.updateDraft(accountId, { ...draft, id: draft.id ?? randomUUID(), updatedAt: new Date().toISOString() } as MailDraft, signal)) }
+  async send(lease: string, input: unknown, signal?: AbortSignal) { const value = draftSchema.parse(input), { accountId, ...draft } = value; return this.providerCall(lease, accountId, 'send', signal, provider => provider.send(accountId, { ...draft, id: draft.id ?? randomUUID(), updatedAt: new Date().toISOString() } as MailDraft, signal)) }
+  async markRead(lease: string, input: unknown, signal?: AbortSignal) { const value = threadSchema.extend({ read: z.boolean() }).parse(input); await this.providerCall(lease, value.accountId, 'mark-read', signal, provider => provider.markRead(value.accountId, value.threadId, value.read, signal)); return { ok: true } }
+  async archive(lease: string, input: unknown, signal?: AbortSignal) { const value = threadSchema.parse(input); await this.providerCall(lease, value.accountId, 'archive', signal, provider => provider.archive(value.accountId, value.threadId, signal)); return { ok: true } }
+  async move(lease: string, input: unknown, signal?: AbortSignal) { const value = threadSchema.extend({ folder: z.string().min(1).max(500) }).parse(input); await this.providerCall(lease, value.accountId, 'move', signal, provider => provider.move(value.accountId, value.threadId, value.folder, signal)); return { ok: true } }
+  async label(lease: string, input: unknown, signal?: AbortSignal) { const value = threadSchema.extend({ label: z.string().min(1).max(200), add: z.boolean() }).parse(input); await this.providerCall(lease, value.accountId, 'label', signal, provider => provider.label(value.accountId, value.threadId, value.label, value.add, signal)); return { ok: true } }
   private async dispose() { this.stopped = true; this.undoTools?.(); this.undoPolicy?.(); for (const pending of this.pendingOAuth.values()) { clearTimeout(pending.timer); pending.reject(new Error('Mail service stopped.')); pending.server.close() }; this.pendingOAuth.clear(); for (const entry of this.connections.values()) await entry.provider.close(); this.connections.clear(); this.connecting.clear(); this.owners.clear(); await this.tail; await this.opening?.then(domain => domain.close()) }
 }

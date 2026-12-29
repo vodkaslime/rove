@@ -10,9 +10,11 @@ import { ExportModule } from './ExportModule.js'
 import { ActionMenu, Icon } from './WorkbenchControls.js'
 import { ModuleIcon } from './ModuleIcon.js'
 import { ModuleSource } from './ModuleSource.js'
+import { friendlyErrorText } from './friendly-error.js'
 
 export function ModuleDetails({ client, sessionId, modules, plugins, views, drafts, refresh, create = false, onCreated, onCopy, actions }: { onCopy?(source: ModuleSourceSnapshot): void; onCreated?(name: string): void; create?: boolean; actions?: ReactNode; client: ClientRuntime; sessionId: string; modules: RoveModule[]; plugins: DynamicPlugin[]; views: ModuleView[]; drafts: ModuleDraftInfo[]; refresh: () => void }) {
   const { t, locale } = useI18n()
+  const moduleName = (module: RoveModule) => module.packageName === '@rove/agent-reactions' ? t("Active mode") : module.displayName ?? module.name
   const reviewDialog = useRef<HTMLDialogElement>(null)
   const reviewOpener = useRef<HTMLButtonElement>(null)
   const exportOpener = useRef<HTMLButtonElement>(null)
@@ -40,13 +42,13 @@ export function ModuleDetails({ client, sessionId, modules, plugins, views, draf
     if (busy) return
     setBusy(true)
     setError('')
-    try { await action() } catch (error) { setError(error instanceof Error ? error.message : String(error)) }
+    try { await action() } catch (error) { setError(friendlyErrorText(error, t)) }
     finally { refresh(); setBusy(false) }
   }
   const stop = async (name?: string) => {
     setStopping(true)
     try { if (name) await window.rove.modules.stop(name); else await window.rove.modules.stopAll() }
-    catch (error) { setError(String(error)) }
+    catch (error) { setError(friendlyErrorText(error, t)) }
     finally { setStopping(false); refresh() }
   }
   return <section className="module-workflows" aria-label={t("Module controls")}>
@@ -82,19 +84,19 @@ export function ModuleDetails({ client, sessionId, modules, plugins, views, draf
           reviewOpener.current = document.activeElement instanceof HTMLButtonElement ? document.activeElement : null
           void run(async () => setReview(await window.rove.modules.inspect(module.name)))
         }
-        return <article className="module-card" key={module.name} aria-label={t("{value} module {name}", { value: module.packageName ? t("Installed") : t("Saved"), name: module.packageName ?? module.name })}>
-          <header className="library-module-actions">{actions}<span className="module-title"><ModuleIcon icon={module.icon} name={module.name} packageName={module.packageName} /><strong>{module.displayName ?? module.name}</strong></span><div className="module-row-actions"><span className={`module-status ${module.status ?? 'available'}`}>{statusLabel(t, module.status)}</span>
+        return <article className="module-card" key={module.name} aria-label={t("{value} module {name}", { value: module.packageName ? t("Installed") : t("Saved"), name: moduleName(module) })}>
+          <header className="library-module-actions">{actions}<span className="module-title"><ModuleIcon icon={module.icon} name={module.name} packageName={module.packageName} /><strong>{moduleName(module)}</strong></span><div className="module-row-actions"><span className={`module-status ${module.status ?? 'available'}`}>{statusLabel(t, module.status)}</span>
             {!active && <button disabled={busy} onClick={() => void run(async () => {
               await load(module.name)
-              if (['@rove/editor', '@rove/kitty-mode', '@rove/quake', '@rove/party-popper', '@rove/memo', '@rove/media', '@rove/mail'].includes(module.packageName ?? '')) {
+              if (['@rove/editor', '@rove/kitty-mode', '@rove/quake', '@rove/party-popper', '@rove/memo', '@rove/media', '@rove/mail', '@rove/agent-reactions'].includes(module.packageName ?? '')) {
                 const source = await window.rove.modules.inspect(module.name)
                 await window.rove.modules.setStartup(module.name, true, source.digest)
               }
             })}>{t("Enable")}</button>}
-            <ActionMenu label={t("Actions for {name}", { name: module.displayName ?? module.name })} actions={[
+              <ActionMenu label={t("Actions for {name}", { name: moduleName(module) })} actions={[
               { id: 'source', label: t("Review source"), disabled: busy, run: inspect },
               { id: 'reload', label: module.hasClientHalf ? t("Load saved version") : t("Reload"), disabled: busy || module.status === 'awaiting-approval' || module.status === 'starting', run: () => { void run(() => load(module.name)) } },
-              { id: 'export', label: t("Export plugin"), disabled: busy, run: () => {
+              { id: 'export', label: t("Export extension"), disabled: busy, run: () => {
                 exportOpener.current = document.activeElement instanceof HTMLButtonElement ? document.activeElement : null
                 void run(async () => setExporting(await window.rove.modules.inspect(module.name)))
               } },
@@ -103,14 +105,14 @@ export function ModuleDetails({ client, sessionId, modules, plugins, views, draf
               ...(active ? [{ id: 'divider', type: 'separator' as const }, { id: 'disable', label: t("Disable"), disabled: busy, run: () => { void run(() => window.rove.modules.remove(module.name)) } }] : []),
             ]}>{t("Manage ")}<Icon name="more" /></ActionMenu>
           </div></header>
-          {module.error && <p className="error" role="alert">{module.error}</p>}
+          {module.error && <div className="error" role="alert"><p>{friendlyErrorText(module.error, t)}</p><details><summary>{t("Error details")}</summary><pre>{module.error}</pre></details></div>}
           {module.recovery && <p role="status">{moduleRecoveryLabel(t, module.recovery)}</p>}
           {module.startup === 'changed' && <p className="module-review-notice" role="status">{t("Saved source changed. Automatic startup is paused. ")}<button disabled={busy} onClick={inspect}>{t("Review source")}</button></p>}
-          {module.waitingFor?.length ? <p role="status">{t("Waiting for services: ")}{module.waitingFor.join(', ')}</p> : null}
+          {module.waitingFor?.length ? <p role="status">{t("This module is waiting for a service to become ready.")}</p> : null}
           {module.unsavedChanges && <p role="status">{t("Running changes are not saved. Use Source and save to keep this version.")}</p>}
           {module.savedChanges && <p role="status">{t("Saved files changed while this version was running. Load the saved version to apply them.")}</p>}
           <div className="module-details">
-          {module.packageName && <small>{t("Installed from ")}{module.packageName}@{module.version}</small>}
+          {module.packageName && <small>{t("Installed module")} · {module.version}</small>}
           <p>{module.startup === 'automatic' ? t("Starts with this workspace when enabled.") : module.startup === 'changed' ? t("Automatic startup is paused until you review the changed source.") : t("Starts manually.")}</p>
           {module.pluginId && <DynamicPluginsPane embedded client={client} sessionId={sessionId} plugins={plugins.filter(plugin => plugin.pluginId === module.pluginId)} views={views} refresh={refresh} />}
           </div>
@@ -122,8 +124,8 @@ export function ModuleDetails({ client, sessionId, modules, plugins, views, draf
       <div className="source-review-body">
         <p>{review.manifest.description}</p>
         <details className="source-review-help"><summary>{t("Location, runtime and startup")}</summary>
-          <p className="source-location">{review.manifestPath}</p>
-          <p>{t("Host plugins use the Harness cooperative runtime. Service declarations describe dependencies; they do not grant or restrict operating-system access.")}</p>
+          <p className="source-location">{t("Saved module metadata")}</p>
+          <p>{t("Extensions run in Rove’s managed environment. Declared services describe what an extension expects; they do not grant extra access to your computer.")}</p>
           <p>{t("Run and start with workspace reopens this saved version automatically. Edited source needs a new review. Disable stops the module and prevents startup; manual startup keeps the current run.")}</p>
         </details>
         <ModuleSource {...review} prefix="Saved" />

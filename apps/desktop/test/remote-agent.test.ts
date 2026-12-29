@@ -41,6 +41,9 @@ test('an Agent continues creating a Host plugin across desktop disconnection wit
     await invoke('rove:client:boot')
     await invoke('rove:model:configure', { provider: 'fixture', model: 'remote-agent', endpoint: model.endpoint })
     const sessionId = await invoke<string>('rove:sessions:current')
+    const initial = await invoke<{ plugins: DynamicPlugin[] }>('rove:state')
+    const initialPluginIds = new Set(initial.plugins.map(plugin => plugin.pluginId))
+    const createdPlugins = (plugins: DynamicPlugin[]) => plugins.filter(plugin => !initialPluginIds.has(plugin.pluginId))
     model.respond((_body, response) => {
       if (model.requests.length === 1) planningTool(response, 'cordis_define', {
         plugin: { kind: 'new', idPrefix: 'remote' }, name: 'remote-work', purpose: 'A capability created by a remote Agent', code: {
@@ -57,8 +60,11 @@ test('an Agent continues creating a Host plugin across desktop disconnection wit
     await until(() => held !== undefined)
     const state = await invoke<{ agentBusy: boolean; plugins: DynamicPlugin[] }>('rove:state')
     assert.equal(state.agentBusy, true)
-    assert.equal(state.plugins.length, 1)
-    const plugin = state.plugins[0]!
+    const created = createdPlugins(state.plugins)
+    assert.equal(created.length, 1, 'The Agent creates exactly one new plugin alongside the installed modules')
+    const plugin = created[0]!
+    assert.equal(plugin.sessionId, sessionId)
+    assert.equal(plugin.workspaceRoot, root)
     const definition = { pluginId: plugin.pluginId, packageId: plugin.packageId }
     const toolResult = model.requests[1]!.messages.filter(row => row.role === 'tool').at(-1)!
     assert.ok(String(toolResult.content).includes(`Defined ${definition.pluginId}/${definition.packageId}`))
@@ -73,9 +79,11 @@ test('an Agent continues creating a Host plugin across desktop disconnection wit
     await until(async () => !(await invoke<{ agentBusy: boolean }>('rove:state')).agentBusy)
     const completed = await invoke<{ agent: { phase: string }; plugins: DynamicPlugin[]; views: ModuleView[]; events: Array<{ type: string; data: { text?: string } }> }>('rove:state')
     assert.equal(completed.agent.phase, 'completed')
-    assert.equal(completed.plugins.length, 1)
-    assert.equal(completed.plugins[0]!.pluginId, plugin.pluginId)
-    assert.equal(completed.plugins[0]!.latestRun?.status, 'running')
+    const resumed = createdPlugins(completed.plugins)
+    assert.equal(resumed.length, 1, 'Reconnecting must not create another plugin')
+    assert.equal(resumed[0]!.pluginId, plugin.pluginId)
+    assert.equal(resumed[0]!.sessionId, sessionId)
+    assert.equal(resumed[0]!.latestRun?.status, 'running')
     assert.ok(completed.views.some(view => view.text === 'Created across a connection interruption'))
     assert.equal(completed.events.filter(event => event.type === 'user/message' && event.data.text === 'Create and run a workspace capability.').length, 1)
     assert.equal(model.requests.length, 3)

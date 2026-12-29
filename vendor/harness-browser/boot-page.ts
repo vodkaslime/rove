@@ -96,7 +96,7 @@ export class BootPage {
       return
     }
     const report = div(css.failed)
-    report.append(div(css.failedTitle, window.roveLanguage?.initial.messages['Plugin startup failures'] ?? 'Failed to load plugins'))
+    report.append(div(css.failedTitle, window.roveLanguage?.initial.messages['Extension startup issues'] ?? 'Could not load extensions'))
     for (const id of failed) report.append(div(css.failedItem, id))
     if (this.failure !== undefined) report.append(div(css.failedItem, this.failure))
     this.card.replaceChildren(this.wordmark, report)

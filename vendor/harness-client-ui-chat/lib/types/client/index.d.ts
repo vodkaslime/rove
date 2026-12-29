@@ -37,6 +37,7 @@ declare module './contract/chat-nodes.ts' {
 /** Original presentation functions; availability follows the owning plugin. */
 export interface ChatPresentation {
   ContextMessageNodeView: typeof import('./chat/MessageItem.js').ContextMessageNodeView
+  AssistantNodeView: typeof import('./chat/AssistantNodeView.js').AssistantNodeView
   commandOf: typeof import('./chat/ApprovalCommand.js').commandOf
 }
 declare module '@deepseek-ai/cordis' {

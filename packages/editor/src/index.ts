@@ -18,14 +18,14 @@ export { EditorDragService } from './host/document-drag-service.js'
 
 declare module '@deepseek-ai/cordis' { interface Context { roveDocuments: DocumentService } }
 
-export const inject = ['modules', 'fs', 'attachments', 'sandboxPolicy', 'tools', 'credentials']
+export const inject = ['modules', 'fs', 'attachments', 'sandboxPolicy', 'tools', 'credentials', 'proactive']
 /** Bundle a normal, reviewable module; original owners retain activation and Disable. */
 export async function apply(ctx: Context) {
   const policy = ctx.sandboxPolicy
   let web: WebRuntime | undefined
   ctx.inject(['web'], scope => { const runtime = scope.web; web = runtime; scope.effect(() => () => { if (web === runtime) web = undefined }) })
   const documents = new DocumentService(ctx.fs, ctx.attachments, () => policy.resolve(), () => web, publicationListener(ctx), ctx.credentials,
-    documentSharingListener(ctx, fileURLToPath(new URL('./recipient/', import.meta.url))))
+    documentSharingListener(ctx, fileURLToPath(new URL('./recipient/', import.meta.url))), input => ctx.proactive.observe(input))
   ctx.provide('roveDocuments', documents)
   ctx.plugin(EditorAttachmentService)
   ctx.plugin(EditorDragService)

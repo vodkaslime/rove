@@ -6,6 +6,10 @@
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "exports": {
+    "./proactive-prompt": {
+      "types": "./dist/proactive-prompt.d.ts",
+      "default": "./dist/proactive-prompt.js"
+    },
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"

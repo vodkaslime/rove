@@ -5,7 +5,7 @@ import css from './file-error.module.css'
 export function FileError({ detail, t }: { detail: string; t: Translate }) {
   const message = saveFailureMessage(detail)
   return <div className={css.message}>
-    {t((message ?? detail) as MessageKey, {} as never)}
-    {message && <details><summary>{t('Error details')}</summary><pre>{detail}</pre></details>}
+    {t((message ?? 'The file operation could not be completed. Try again.') as MessageKey, {} as never)}
+    <details><summary>{t('Error details')}</summary><pre>{detail}</pre></details>
   </div>
 }

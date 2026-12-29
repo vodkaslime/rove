@@ -1,4 +1,5 @@
 import { ContextMessageNodeView } from './chat/MessageItem.js'
+import { AssistantNodeView } from './chat/AssistantNodeView.js'
 import { commandOf } from './chat/ApprovalCommand.js'
 import { EMPTY_CHAT_SNAPSHOT } from "./contract/snapshot.js";
 import { ApprovalCommand } from "./chat/ApprovalCommand.js";
@@ -29,7 +30,7 @@ export const inject = [
  * @param ctx - Client root context.
  */
 export function apply(ctx) {
-  ctx.provide('chatPresentation', { ContextMessageNodeView, commandOf });
+  ctx.provide('chatPresentation', { ContextMessageNodeView, AssistantNodeView, commandOf });
     const chatSources = new WeakMap();
     const chatSource = (binding) => {
         let source = chatSources.get(binding);

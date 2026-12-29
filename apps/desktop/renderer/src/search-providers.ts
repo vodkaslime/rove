@@ -28,7 +28,7 @@ export function useApplicationProviders(options: { search?: ApplicationSearch; r
       for (const source of controls?.sources ?? []) if (searchMatches(source.title + ' ' + source.key, request.query, 1).length) items.push({
         id: 'view:' + source.key, title: source.title, location: t('Open view'), reveal: signal => search.navigate({ kind: 'view', id: source.key }, signal),
       })
-      const modules = [{ id: 'terminal', name: t('Terminal'), description: t('Your shell, in your workspace.') }, ...(data?.modules ?? []).filter(module => module.source !== 'builtin').map(module => ({ id: 'module:' + module.name, name: module.packageName === '@rove/editor' ? t('Text editor') : module.displayName ?? module.name, description: module.description }))]
+      const modules = [{ id: 'terminal', name: t('Terminal'), description: t('Your shell, in your workspace.') }, ...(data?.modules ?? []).filter(module => module.source !== 'builtin').map(module => ({ id: 'module:' + module.name, name: module.packageName === '@rove/editor' ? t('Text editor') : module.packageName === '@rove/agent-reactions' ? t('Active mode') : module.displayName ?? module.name, description: module.description }))]
       for (const plugin of data?.plugins ?? []) if (!plugin.projectName && plugin.workspaceRoot === root) modules.push({ id: 'plugin:' + plugin.pluginId, name: plugin.name, description: plugin.purpose })
       for (const module of modules) if (searchMatches(module.name + ' ' + module.description, request.query, 1).length) items.push({ id: module.id, title: module.name, excerpt: module.description, location: t('Modules'), reveal: signal => search.navigate({ kind: 'module', id: module.id }, signal) })
       return page(items, request)
@@ -77,7 +77,7 @@ export function workspaceFileProvider(search: ApplicationSearch, root: string, c
       if (entry.type === 'directory') {
         if (entry.path.split('/').length > 16) { scan.warnings.add(entry.path + ': ' + t('Folder depth limit reached.')); continue }
         const result = await remote.list(scan.sessionId, entry.path || '.', request.signal)
-        if (!result.ok) { scan.warnings.add(entry.path + ': ' + result.error.message); continue }
+        if (!result.ok) { scan.warnings.add(t('Could not read this file.')); continue }
         if (result.value.truncated) scan.warnings.add(entry.path + ': ' + t('The folder listing is incomplete.'))
         for (const child of [...result.value.entries].sort((a, b) => a.name.localeCompare(b.name))) {
           if (['.git', '.rove', 'node_modules', '.venv', '.artifacts'].includes(child.name)) continue
@@ -110,7 +110,7 @@ export function workspaceFileProvider(search: ApplicationSearch, root: string, c
             }
             if (!result.value.eof) scan.warnings.add(path + ': ' + t('This content changed. Refresh the search and try again.'))
           } catch { /* Binary content is outside the text corpus; its name remains searchable. */ }
-        } else scan.warnings.add(path + ': ' + result.error.message)
+        } else scan.warnings.add(t('Could not read this file.'))
       }
       if (!found && searchMatches(path, request.query, 1).length) add(-1)
     }

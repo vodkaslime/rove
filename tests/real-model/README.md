@@ -57,6 +57,28 @@ its named key through the environment. Select a packaged executable instead of
 an application directory when qualifying a package. `--list` discovers the
 planned tasks without starting Electron or making model requests.
 
+## Proactive review relevance
+
+`proactive-relevance.ts` checks a continuing conversation through the original
+desktop Host composition and the approved Responses model. It seeds a historical
+generic explanation, then checks arbitrary command noise, a repeated failed
+search that needs one clarification, a new file-type clue that should receive a
+concrete suggestion, a different command's missing argument, and an expected
+no-match result. It verifies that questions wait before dependent work and that
+quiet results do not suppress later help. No fixture chooses the model's replies.
+
+```sh
+ROVE_QUALITY_LIVE=1 \
+ROVE_QUALITY_CLOUD_CONFIG="$PWD/.artifacts/agent-testing-provider.json" \
+ROVE_QUALITY_OUTPUT="$PWD/.artifacts/proactive-relevance/new-run" \
+node --import tsx/esm tests/real-model/proactive-relevance.ts
+```
+
+Build `@rove/runtime` first. The output directory must not exist. The runner uses
+an isolated workspace, removes its temporary profile, and retains only redacted
+public answers, questions, tool names and outcomes. This checks decision quality;
+`tests/proactive-review-desktop.spec.ts` separately checks actual desktop states.
+
 ## Document selection scenario
 
 With the same explicit cloud environment above, qualify only native document

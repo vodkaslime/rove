@@ -5,6 +5,7 @@ import type { SettingsScope } from '@deepseek-ai/dsh-client-ui-settings/client'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import { deepEqualJson } from '@deepseek-ai/dsh-util-values'
 import { DEFAULT_TERMINAL_PREFERENCES, TERMINAL_COLOR_KEYS, TERMINAL_SETTINGS_NAMESPACE, type TerminalColor, type TerminalPreferences } from '../../../../apps/desktop/electron/terminal-options.js'
+import { friendlyErrorText } from '../../../../apps/desktop/renderer/src/friendly-error.js'
 
 /** Bind the original Settings mirror and register the terminal's own settings section. */
 export function installTerminalPreferences(ctx: Context) {
@@ -47,7 +48,7 @@ function TerminalSettings({ scope, embedded = false }: { scope: SettingsScope<Te
         throw new Error(t("Settings could not be saved. Reload the saved settings and try again."))
       }
       setDraft(accepted.value); setRevision(accepted.revision); setDirty(false); setSaved(true)
-    } catch (error) { setError(error instanceof Error ? error.message : String(error)) }
+    } catch (error) { setError(friendlyErrorText(error, t)) }
     finally { setSaving(false) }
   }
   const colorField = (key: TerminalColor, label: string) => <label key={key}>{label}<span className="terminal-color-input">

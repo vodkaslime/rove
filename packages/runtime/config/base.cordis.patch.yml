@@ -5,6 +5,10 @@
       config:
         rootDir: !!js ctx.roveLaunch.rootDir
 
+    - id: proactive
+      name: cordis:rove-proactive
+      config: !!js "(ctx.roveLaunch.proactive)"
+
     - id: llm
       name: "@deepseek-ai/dsh-llm"
 

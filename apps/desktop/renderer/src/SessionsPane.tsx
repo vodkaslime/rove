@@ -5,7 +5,7 @@ import type { SavedSession } from '@rove/runtime'
 import type { ClientRuntime } from './client-types.js'
 import { useConnection } from './ConnectionControl.js'
 import { ConversationEvents } from './ConversationEvents.js'
-import { errorText } from '../../electron/native-error.js'
+import { friendlyErrorText } from './friendly-error.js'
 import { ActionMenu, Icon } from './WorkbenchControls.js'
 
 interface MessageSearch {
@@ -55,7 +55,7 @@ export function SessionsPane({ client, currentId, onSelected, onClose }: { clien
         setMessageSearch({ query, status: 'ready', ...result.value })
       }).catch(error => {
         if (!controller.signal.aborted) setMessageSearch({ query, status: 'error', items: [], hasMore: false,
-          error: errorText(error) })
+          error: friendlyErrorText(error, t) })
       })
     }, 250)
     return () => { clearTimeout(timer); controller.abort() }
@@ -68,7 +68,7 @@ export function SessionsPane({ client, currentId, onSelected, onClose }: { clien
       setSessions(rows)
       setLoadError('')
     } catch (error) {
-      if (request === generation.current) setLoadError(errorText(error))
+      if (request === generation.current) setLoadError(friendlyErrorText(error, t))
     } finally { if (request === generation.current) setLoading(false) }
   }, [client])
   useEffect(() => {
@@ -95,7 +95,7 @@ export function SessionsPane({ client, currentId, onSelected, onClose }: { clien
       else await client.sessionList.openConversation(id, parentId)
       onSelected(); onClose()
     }
-    catch (error) { setError(errorText(error)) }
+    catch (error) { setError(friendlyErrorText(error, t)) }
     finally { setBusy(false) }
   }
   const rename = async (id: string) => {
@@ -105,13 +105,13 @@ export function SessionsPane({ client, currentId, onSelected, onClose }: { clien
       setEditing(undefined)
       await refresh()
       onSelected()
-    } catch (error) { setError(errorText(error)) }
+    } catch (error) { setError(friendlyErrorText(error, t)) }
     finally { setBusy(false) }
   }
   const remove = async (id: string) => {
     setBusy(true); setError('')
     try { if ((await window.rove.sessions.delete(id)).deleted) onClose() }
-    catch (error) { setError(errorText(error)) }
+    catch (error) { setError(friendlyErrorText(error, t)) }
     finally { setBusy(false) }
   }
   const currentSearch = messageSearch?.query === query ? messageSearch : undefined
@@ -151,8 +151,8 @@ export function SessionsPane({ client, currentId, onSelected, onClose }: { clien
     </div>
     <details className="session-search-help"><summary>{t("Search help")}</summary>
     <p id="conversation-search-help" className="session-help">{searchMode === 'messages'
-      ? t("Search titles, IDs, and user or assistant messages across your projects, including subagent conversations. Message search matches whole words and phrases.")
-      : t("Search literal text in every event field, including tool inputs and results, replaced messages, attempts, metadata, and plugin events. Includes subagent conversations. Event reads do not start an Agent.")}</p>
+      ? t("Search titles and user or assistant messages across your projects, including related conversations. Message search matches whole words and phrases.")
+      : t("Search all conversation activity, including tool calls and background conversations. Reading results does not start the Agent.")}</p>
     </details>
     </div>
     <div className="sessions-results">
@@ -160,7 +160,7 @@ export function SessionsPane({ client, currentId, onSelected, onClose }: { clien
     {loadError && <p className="error" role="alert">{t("Could not load conversations: ")}{loadError} <button disabled={busy} onClick={() => { setLoading(true); void refresh() }}>{t("Retry")}</button></p>}
     {error && <p className="error" role="alert">{error}</p>}
     {searchMode === 'events' ? <ConversationEvents key={query} client={client} query={query} busy={busy}
-      titleFor={id => original.byId[id as keyof typeof original.byId]?.displayTitle ?? sessions.find(session => session.id === id)?.title ?? id}
+      titleFor={id => original.byId[id as keyof typeof original.byId]?.displayTitle ?? sessions.find(session => session.id === id)?.title ?? t("Untitled conversation")}
       onOpen={(id, parentId) => void select(id, parentId)} /> : <>
     {searching && <p role="status">{t("Searching messages…")}</p>}
     {currentSearch?.status === 'error' && <p className="error" role="alert">{t("Message search is unavailable. Title and ID matches are still shown. ")}{currentSearch.error} <button onClick={() => setSearchRevision(value => value + 1)}>{t("Retry message search")}</button></p>}
@@ -176,7 +176,6 @@ export function SessionsPane({ client, currentId, onSelected, onClose }: { clien
             <strong>{session.title ?? t("Untitled conversation")}</strong>
             {session.parentId && <small>{t("Subagent · ")}{session.parentTitle}</small>}
             <small>{session.parentId ? t("Updated ") : ''}<time dateTime={new Date(session.timestamp).toISOString()}>{new Date(session.timestamp).toLocaleString(locale)}</time> · {session.live ? statusLabel(t, session.phase ?? "idle") : t("Saved")}{session.activeJobs ? t(session.activeJobs === 1 ? " · {count} background job" : " · {count} background jobs", { count: session.activeJobs }) : ''}{session.id === currentId ? t(" · Current") : ''}</small>
-            <small className="session-id">{session.id}</small>
             {snippets.has(session.id) && <span className="session-snippet">{snippets.get(session.id)}</span>}
           </button>
           {!session.parentId && <ActionMenu label={t("Actions for {value}", { value: session.title ?? 'untitled conversation' })} actions={[

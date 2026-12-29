@@ -13,7 +13,7 @@ const labels = {
   unavailable: 'Unavailable', idle: 'Ready', ended: 'Completed', defined: 'Defined',
   manual: 'Starts manually.', changed: 'Needs review', connected: 'Connected',
   connecting: 'Connecting…', disconnected: 'Disconnected', paused: 'Needs review',
-  'starting-host': 'Starting Host', 'client-pending': 'Waiting for Client', rejected: 'Rejected', absent: 'Not provided',
+  'starting-host': 'Starting workspace', 'client-pending': 'Waiting for extension', rejected: 'Rejected', absent: 'Not provided',
 } as const satisfies Record<ModuleState, MessageKey> & Record<string, MessageKey>
 export function statusLabel(t: Translate, value: string | undefined): string {
   return value && value in labels ? t(labels[value as keyof typeof labels]) : value ?? ''
@@ -37,5 +37,5 @@ export function terminalStatusLabel(t: Translate, status: import('../../electron
     : t('Exited · code {code} · signal {signal}', { code: status.exit.code, signal: status.exit.signal })
   const labels = ['Starting shell…', 'Connecting to shell…', 'Shell ready', 'Shell exited', 'Shell unavailable'] as const
   const known = labels.find(label => label === status.label)
-  return known ? t(known) : status.label
+  return known ? t(known) : t('Shell unavailable')
 }

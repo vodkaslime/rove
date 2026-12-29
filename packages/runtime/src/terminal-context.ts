@@ -2,7 +2,7 @@ import headless from '@xterm/headless'
 import serialize from '@xterm/addon-serialize'
 import { randomUUID } from 'node:crypto'
 import { isAbsolute } from 'node:path'
-import { TerminalCommands, terminalTail, type TerminalCommand } from './terminal-commands.js'
+import { TerminalCommands, terminalTail, type TerminalCommandOutput } from './terminal-commands.js'
 import type { TerminalDirectory } from './terminal-directory.js'
 import type { IntegratedShell } from './shell-integration.js'
 import { TERMINAL_OUTPUT_MAX_BYTES, type TerminalOutput, type TerminalConnectionOutput } from './terminal-output.js'
@@ -93,12 +93,12 @@ export class TerminalDisplay {
     return { ...restored, capturedAt: output.capturedAt, truncated: output.truncated || restored.truncated }
   }
   /** Install the shell's original OSC projection before its first output arrives. */
-  integrate(nonce: string, historyLimit: number, shell: IntegratedShell = 'bash') {
+  integrate(nonce: string, historyLimit: number, shell: IntegratedShell = 'bash', finished?: (result: TerminalCommandOutput) => void) {
     this.integratedShell = shell
     this.commands = new TerminalCommands(this.terminal, nonce, historyLimit, path => {
       this.state.reportedDirectory = { host: '', path }
       if (shell === 'pwsh' && isAbsolute(path)) this.shellDirectory = { path, capturedAt: new Date().toISOString(), source: 'powershell' }
-    }, shell === 'pwsh')
+    }, shell === 'pwsh', finished)
   }
   async listCommands() { await this.pending; if (this.disposed) throw new Error('This terminal is closed'); return this.commands?.list() ?? [] }
   async readCommand(id: string): Promise<TerminalContext> {

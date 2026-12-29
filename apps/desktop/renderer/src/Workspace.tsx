@@ -10,7 +10,7 @@ import type { PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots'
 import type { ModuleView, RoveModule, TerminalContext } from '@rove/runtime'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import { newLayout, parseLayout, serializeLayout, starting, tabsets, viewKey, type LayoutModel, type WorkspaceTab, type WorkspaceTabData, type WorkspaceView } from '../../electron/workspace-model.js'
-import { errorText } from '../../electron/native-error.js'
+import { friendlyErrorText } from './friendly-error.js'
 import { ActionMenu, Icon } from './WorkbenchControls.js'
 import { ModuleIcon } from './ModuleIcon.js'
 import { scrollHorizontal } from './horizontal-wheel.js'
@@ -96,7 +96,7 @@ function WorkspaceOpening(props: Props) {
       const restored = { value, revision: snapshot.revision, saved: snapshot.layout }
       layout.set(restored)
       setInitial(restored)
-    }).catch(error => { if (active) setError(errorText(error)) })
+    }).catch(error => { if (active) setError(friendlyErrorText(error, t)) })
     return () => { active = false }
   }, [attempt, layout, props.workspaceRoot, props.terminalEnabled])
   if (!initial) return <section className="terminal-workspace workspace-opening" aria-label={t("Workspace panes")}>
@@ -182,7 +182,7 @@ function WorkspacePanes({ client, workspaceRoot, sessionId, renderSlot, views, m
     let active = true
     void window.rove.layout.remember(serialized, workspaceRoot).then(
       () => { if (active) setMemoryError('') },
-      error => { if (active) setMemoryError(t("Current layout could not be retained for reload: {value}", { value: errorText(error) })) },
+      error => { if (active) setMemoryError(t("Current layout could not be retained for reload: {value}", { value: friendlyErrorText(error, t) })) },
     )
     return () => { active = false }
   }, [serialized, workspaceRoot])
@@ -293,12 +293,12 @@ function WorkspacePanes({ client, workspaceRoot, sessionId, renderSlot, views, m
     const data = tab.data
     const source = sources.find(source => viewKey(source) === viewKey(data))
     const view = data.kind === 'module' ? views.find(view => view.module === data.key) : undefined
-    return <section className="workspace-plugin-pane" tabIndex={-1} data-workspace-view={tab.id} aria-label={t("{title} view", { title: tabTitle(tab) ?? t("Plugin view") })}>
+    return <section className="workspace-plugin-pane" tabIndex={-1} data-workspace-view={tab.id} aria-label={t("{title} view", { title: tabTitle(tab) ?? t("Extension view") })}>
       {!source ? <div className="workspace-view-unavailable"><strong>{tab.title} {t(" is not available")}</strong>
         <p>{onManageModules
-          ? t("Open module controls to enable or reload its plugin. This pane will reconnect when the view is available.")
-          : t("This pane will reconnect when its plugin provides the view again. Check the workspace plugin configuration, or choose another available view.")}</p>
-        <p>{t("Temporary plugins must be recreated after restarting the app.")}</p>
+          ? t("Open module controls to enable or reload its extension. This pane will reconnect when the view is available.")
+          : t("This pane will reconnect when its extension provides the view again. Check extension settings, or choose another available view.")}</p>
+        <p>{t("Temporary extensions must be recreated after restarting the app.")}</p>
         {onManageModules && <button onClick={onManageModules}>{t("Show module controls")}</button>}
         <button onClick={() => setDialog({ kind: 'views' })}>{t("Browse available views")}</button>
       </div> : data.kind === 'slot' ? renderSlot('rove.workspace', { workspaceRoot, sessionId }, { only: data.key }) : view && <article className="workspace-module-view">
@@ -319,7 +319,7 @@ function WorkspacePanes({ client, workspaceRoot, sessionId, renderSlot, views, m
       // Retain its revision without replacing any newer unsaved arrangement.
       layout.set({ ...(layout.getSnapshot() ?? initial), revision: result.revision, saved: text })
     } catch (error) {
-      const message = errorText(error)
+      const message = friendlyErrorText(error, t)
       setError(message); setConflict(/revision|conflict/i.test(message))
     } finally { setSaving(false) }
   }, [workspace, workspaceRoot, layout, initial, revision, saved])
@@ -415,7 +415,7 @@ function WorkspacePanes({ client, workspaceRoot, sessionId, renderSlot, views, m
       </TabsetMaximizeButton></div>}
       renderEmptyTabset={() => <div className="terminal-empty"><strong>{t("Your workspace is ready")}</strong><p>{t("Open a module to make it yours.")}</p>{terminalAvailable && <button onClick={() => add()}>{t("Open terminal")}</button>}<button onClick={onManageModules}>{t("Add module")}</button></div>}
       renderSeparator={orientation => <Separator className={`terminal-divider ${orientation}`} aria-label={t("Resize terminal split")} />}
-      renderTab={(tab, props) => <div {...props} aria-label={tabTitle(tab)} title={`${tabTitle(tab)} · ${tab.data.kind === 'terminal' ? terminalStatusLabel(t, tab.data) : t("Plugin view")}`} onDoubleClick={() => rename(tab)} onKeyDown={event => {
+      renderTab={(tab, props) => <div {...props} aria-label={tabTitle(tab)} title={`${tabTitle(tab)} · ${tab.data.kind === 'terminal' ? terminalStatusLabel(t, tab.data) : t("Extension view")}`} onDoubleClick={() => rename(tab)} onKeyDown={event => {
         if (event.key === 'F2') { event.preventDefault(); rename(tab) }
         else if (event.key === 'Enter') {
           const moving = event.currentTarget.hasAttribute('data-tab-dragging')
@@ -426,7 +426,7 @@ function WorkspacePanes({ client, workspaceRoot, sessionId, renderSlot, views, m
         <span className={`terminal-tab-indicator ${tab.data.kind === 'terminal' ? tab.data.phase : 'plugin'}`} aria-hidden="true" />
         <ModuleIcon {...tabIcon(tab)} className="terminal-tab-icon" />
         <span className="terminal-tab-name">{tabTitle(tab)}</span>
-        <TabCloseButton title={tab.data.kind === 'terminal' ? t("Close {title} and its shell", { title: tab.title ?? t("Plugin view") }) : t("Close {title} view", { title: tabTitle(tab) ?? t("Plugin view") })} />
+        <TabCloseButton title={tab.data.kind === 'terminal' ? t("Close {title} and its shell", { title: tab.title ?? t("Extension view") }) : t("Close {title} view", { title: tabTitle(tab) ?? t("Extension view") })} />
       </div>}
     />
     {dialog && <WorkspaceDialog key={dialog.kind} dialog={dialog} sources={sources} terminalAvailable={terminalAvailable} onManageModules={onManageModules} onNewTerminal={() => { setDialog(undefined); add(undefined, dialog.kind === 'views' ? dialog.tabsetId : undefined) }}
@@ -472,19 +472,19 @@ function WorkspaceDialog({ dialog, sources, onOpen, onClose, onRename, onManageM
         <button onClick={() => { ref.current?.close(); onOpen(source) }} aria-label={t("Open {title} view", { title: source.title })}>{t("Open")}</button></li>)}</ul>
         : <><p>{t("No views are available. ")}{onManageModules
           ? t("Create or enable a module that provides a workspace view.")
-          : t("Views appear here when enabled workspace plugins provide them. Check the workspace plugin configuration.")}</p>
+          : t("Views appear here when enabled extensions provide them. Check extension settings.")}</p>
           {onManageModules && <button onClick={() => { dismiss(); onManageModules() }}>{t("Show module controls")}</button>}</>}
       {sources.length > 0 && !available.length && <p role="status">{t("No views match your search.")}</p>}
-      <p className="session-help">{t("Drag tabs to arrange your workspace. Closing a module view keeps its plugin running.")}</p>
+      <p className="session-help">{t("Drag tabs to arrange your workspace. Closing a module view keeps its extension running.")}</p>
     </> : <>
       <p>{t("Use Ctrl on Windows/Linux or ⌘ on macOS, together with Shift:")}</p>
       <dl>{[['T', t("New terminal")], ['D', t("Split right")], ['E', t("Split down")], ['W', t("Close pane")], ['N', t("Rename pane")], ['F', t("Search Rove")], ['F6', t("Focus the current terminal tab")], ['← / →', t("Previous / next pane")]].map(([key, action]) => <div key={key}><dt><kbd>{key}</kbd></dt><dd>{action}</dd></div>)}</dl>
       <p>{t("From a terminal tab, Tab and Shift+Tab reach other interface controls; Enter returns to the shell. In the shell, Tab and Shift+Tab remain available to the foreground application. Enable screen reader support in Settings → Terminal to read and announce terminal output.")}</p>
       <p>{t("Ctrl/⌘+F searches the focused view. Ctrl/⌘+Shift+F searches all modules. Advanced find keeps each module’s own options. Terminal native shortcuts can be enabled in Settings → Terminal.")}</p>
-      <p>{t("Drag terminal and plugin tabs to arrange or dock them together. Arrow keys navigate focused tabs; Enter focuses their content, F2 renames, and Delete closes. Ctrl+M starts keyboard docking. Focus a divider and use arrow keys to resize.")}</p>
-      <p>{t("Use the arrow button beside a pane's tabs to maximize it, then press it again to restore the arrangement. Other shells and plugins keep running. In small panes, command history and actions scroll independently of terminal output.")}</p>
-      <p>{t("Hidden tabs retain their content. Closing a terminal ends its shell; closing a plugin view keeps its plugin running. Stop or disable its plugin when you no longer need it.")}</p>
-      <p>{t("Save layout remembers panes, names and sizes for this workspace. With output restoration enabled in Settings → Terminal, saved tabs retain their terminal output. Reopening starts fresh shells and reconnects available views. Running processes and temporary plugin definitions end when the app closes.")}</p>
+      <p>{t("Drag terminal and extension tabs to arrange or dock them together. Arrow keys navigate focused tabs; Enter focuses their content, F2 renames, and Delete closes. Ctrl+M starts keyboard docking. Focus a divider and use arrow keys to resize.")}</p>
+      <p>{t("Use the arrow button beside a pane's tabs to maximize it, then press it again to restore the arrangement. Other shells and extensions keep running. In small panes, command history and actions scroll independently of terminal output.")}</p>
+      <p>{t("Hidden tabs retain their content. Closing a terminal ends its shell; closing an extension view keeps its extension running. Stop or disable an extension when you no longer need it.")}</p>
+      <p>{t("Save layout remembers panes, names and sizes for this workspace. With output restoration enabled in Settings → Terminal, saved tabs retain their terminal output. Reopening starts fresh shells and reconnects available views. Running processes and temporary extension definitions end when the app closes.")}</p>
     </>}
   </dialog>
 }

@@ -106,6 +106,7 @@
     "@rove/memo": "workspace:*",
     "@rove/media": "workspace:*",
     "@rove/mail": "workspace:*",
+    "@rove/agent-reactions": "workspace:*",
     "@rove/harness-desktop": "workspace:*",
     "@rove/runtime": "workspace:*",
     "electron-updater": "^6.8.9",

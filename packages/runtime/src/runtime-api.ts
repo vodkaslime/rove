@@ -283,6 +283,31 @@ export const ROVE_SERVICE_API = [
     ]
   },
   {
+    "key": "proactive",
+    "methods": [
+      {
+        "signature": "observe(input: ProactiveEventInput): ProactiveEvent",
+        "description": "Record one bounded observation. This never spends model tokens or wakes an Agent."
+      },
+      {
+        "signature": "deliver(event: ProactiveEvent, policy?: ProactivePolicy, options?: ProactiveDeliveryOptions): ProactivePublishResult",
+        "description": "Deliver a previously observed event through the original Harness Agent Inbox.\nProducers should call observe(); only an explicit policy module should call this."
+      },
+      {
+        "signature": "publish(input: ProactiveEventInput): ProactiveEvent",
+        "description": ""
+      },
+      {
+        "signature": "list(options?: ProactiveListOptions): ProactiveEvent[]",
+        "description": "Read retained events without starting a cold Agent."
+      },
+      {
+        "signature": "subscribe(listener: ProactiveListener): () => void",
+        "description": "Subscribe to normalized events; the disposer is safe to call repeatedly."
+      }
+    ]
+  },
+  {
     "key": "session",
     "methods": [
       {
@@ -453,6 +478,12 @@ export const ROVE_EVENT_API = [
     "description": "The changed workspace's complete view set after publication or removal."
   },
   {
+    "name": "rove/proactive-event",
+    "mode": "emit",
+    "signature": "'rove/proactive-event'(event: import(\"./proactive.js\").ProactiveEvent): void",
+    "description": "A bounded Host event that may enrich the exact live Agent session."
+  },
+  {
     "name": "rove/session-event",
     "mode": "emit",
     "signature": "'rove/session-event'(event: SessionEvent): void",
@@ -587,6 +618,46 @@ export const ROVE_TYPES = [
     "declaration": "interface InputArgs {\n  id: string\n  text: string\n  submit: boolean\n  sandbox_permissions?: string\n  justification?: string\n}"
   },
   {
+    "name": "ProactivePolicy",
+    "declaration": "type ProactivePolicy = 'off' | 'suggest' | 'followup'"
+  },
+  {
+    "name": "ProactiveSeverity",
+    "declaration": "type ProactiveSeverity = 'info' | 'warning' | 'error'"
+  },
+  {
+    "name": "ProactiveDeliveryStatus",
+    "declaration": "type ProactiveDeliveryStatus = 'delivered' | 'deduplicated' | 'disabled' | 'rate-limited' | 'no-agent'"
+  },
+  {
+    "name": "ProactiveEventInput",
+    "declaration": "interface ProactiveEventInput {\n  type: string\n  source: string\n  summary: string\n  detail?: string\n  context?: Record<string, unknown>\n  workspaceRoot?: string\n  sessionId?: string\n  severity?: ProactiveSeverity\n  policy?: ProactivePolicy\n  dedupKey?: string\n  createdAt?: number\n}"
+  },
+  {
+    "name": "ProactiveEvent",
+    "declaration": "interface ProactiveEvent {\n  id: string\n  type: string\n  source: string\n  summary: string\n  detail?: string\n  context?: Readonly<Record<string, unknown>>\n  workspaceRoot: string\n  sessionId?: string\n  severity: ProactiveSeverity\n  policy: ProactivePolicy\n  dedupKey?: string\n  createdAt: number\n}"
+  },
+  {
+    "name": "ProactivePublishResult",
+    "declaration": "interface ProactivePublishResult {\n  status: ProactiveDeliveryStatus\n  event: ProactiveEvent\n  /** True only when this publication started an idle Agent turn. */\n  wokeAgent?: boolean\n}"
+  },
+  {
+    "name": "ProactiveDeliveryOptions",
+    "declaration": "interface ProactiveDeliveryOptions {\n  /** Maximum detail excerpt included in the model-facing notice. */\n  maxExcerptLength?: number\n}"
+  },
+  {
+    "name": "ProactiveListOptions",
+    "declaration": "interface ProactiveListOptions {\n  workspaceRoot?: string\n  sessionId?: string\n  limit?: number\n}"
+  },
+  {
+    "name": "ProactiveOptions",
+    "declaration": "interface ProactiveOptions {\n  enabled?: boolean\n  defaultPolicy?: ProactivePolicy\n  maxEventsPerMinute?: number\n  dedupWindowMs?: number\n  historyLimit?: number\n  /** Dependency-free clock hook for deterministic Host tests. */\n  now?: () => number\n}"
+  },
+  {
+    "name": "ProactiveListener",
+    "declaration": "type ProactiveListener = (event: ProactiveEvent) => void | Promise<void>"
+  },
+  {
     "name": "DynamicPlugin",
     "declaration": "type DynamicPlugin = DynamicCordisPluginInspection & { sessionId: string; parentSessionId?: string; projectName?: string; workspaceRoot?: string; viewKeys?: string[] }"
   },
@@ -696,7 +767,7 @@ export const ROVE_TYPES = [
   },
   {
     "name": "RoveRuntimeOptions",
-    "declaration": "interface RoveRuntimeOptions {\n  rootDir?: string\n  /** Absolute application data directory shared across projects; omission retains the project's .rove directory. Existing data is not moved. */\n  dataHome?: string\n  resumeSessionId?: string\n  profile?: ModelProfile | null\n  deferSessionStart?: boolean\n  modules?: ModuleRuntimeOptions\n  agent?: AgentOptions\n  terminal?: TerminalRuntimeOptions\n  composition?: CompositionOptions\n  prepare?: (ctx: Context) => void\n}"
+    "declaration": "interface RoveRuntimeOptions {\n  rootDir?: string\n  /** Absolute application data directory shared across projects; omission retains the project's .rove directory. Existing data is not moved. */\n  dataHome?: string\n  resumeSessionId?: string\n  profile?: ModelProfile | null\n  deferSessionStart?: boolean\n  modules?: ModuleRuntimeOptions\n  agent?: AgentOptions\n  terminal?: TerminalRuntimeOptions\n  proactive?: import('./proactive.js').ProactiveOptions\n  composition?: CompositionOptions\n  prepare?: (ctx: Context) => void\n}"
   },
   {
     "name": "Presentation",

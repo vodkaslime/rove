@@ -4,7 +4,7 @@ export function adaptPresentation(name, local, source) {
   const definition = {
     '@deepseek-ai/dsh-client-ui-chat': {
       service: 'chatPresentation', type: 'ChatPresentation',
-      helpers: { ContextMessageNodeView: './chat/MessageItem', commandOf: './chat/ApprovalCommand' },
+      helpers: { ContextMessageNodeView: './chat/MessageItem', AssistantNodeView: './chat/AssistantNodeView', commandOf: './chat/ApprovalCommand' },
     },
     '@deepseek-ai/dsh-client-ui-tool': {
       service: 'toolPresentation', type: 'ToolPresentation',

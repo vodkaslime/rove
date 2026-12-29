@@ -39,6 +39,24 @@ test('Mail leases scope tools and snapshots never contain OAuth or password valu
   assert.equal(runtime.ctx.tools.schemas().some(tool => tool.name === 'mail_accounts'), false)
 })
 
+test('provider failures become bounded observations without exposing mailbox content', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'rove-mail-proactive-')), root = join(directory, 'workspace'), dataHome = join(directory, 'data'), runtime = await createRoveRuntime({ rootDir: root, dataHome, profile: null })
+  t.after(async () => { await runtime.dispose(); await rm(directory, { recursive: true, force: true }) })
+  await runtime.ctx.plugin(MailService)
+  const info = await runtime.ctx.roveMail.open(root)
+  const account = await runtime.ctx.roveMail.configure(info.lease, { provider: 'gmail', email: 'me@example.com', displayName: 'Personal', oauth: { clientId: 'client', accessToken: 'access-token' } })
+  const events: any[] = [], unsubscribe = runtime.ctx.proactive.subscribe(event => { events.push(event) })
+  t.after(unsubscribe)
+  const original = globalThis.fetch
+  globalThis.fetch = async () => new Response(JSON.stringify({ error: { code: 503, message: 'Temporary provider outage' } }), { status: 503 })
+  try { await assert.rejects(runtime.ctx.roveMail.folders(info.lease, account.id), /Temporary provider outage|Gmail/) }
+  finally { globalThis.fetch = original }
+  const event = events.find(item => item.type === 'mail.provider-failed')
+  assert.equal(event?.context?.accountId, account.id)
+  assert.equal(event?.context?.operation, 'folders')
+  assert.equal(event?.context?.body, undefined)
+})
+
 test('Gmail OAuth loopback flow exchanges a code and stores the grant on the Host', async t => {
   const directory = await mkdtemp(join(tmpdir(), 'rove-mail-oauth-')), root = join(directory, 'workspace'), dataHome = join(directory, 'data'), runtime = await createRoveRuntime({ rootDir: root, dataHome, profile: null })
   const previousSecret = process.env.ROVE_GMAIL_CLIENT_SECRET

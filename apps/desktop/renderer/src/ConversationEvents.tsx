@@ -6,6 +6,7 @@ import type {
   ConversationEventCursor, ConversationEventHit, ConversationEventSearchPage,
 } from '@rove/conversation-events/types'
 import type { ClientRuntime } from './client-types.js'
+import { friendlyErrorText } from './friendly-error.js'
 
 type ReadStatus = 'loading' | 'ready' | 'error' | 'cancelled'
 interface SearchState extends ConversationEventSearchPage {
@@ -13,12 +14,10 @@ interface SearchState extends ConversationEventSearchPage {
   attempted?: ConversationEventCursor
   error?: string
 }
-const message = (error: unknown) => error instanceof Error ? error.message : String(error)
-
 /** The original generated Remote owns validation, transport and cancellation. */
 function remote(client: ClientRuntime, t: Translate) {
   const service = client.ctx.get('remote.roveConversationEvents')
-  if (!service) throw new Error(t('Complete event search is unavailable on this Host. Restore the conversation events plugin and retry.'))
+  if (!service) throw new Error(t('Complete event search is temporarily unavailable. Retry after the workspace reconnects.'))
   return service
 }
 
@@ -44,7 +43,7 @@ export function ConversationEvents({ client, query, busy, titleFor, onOpen }: {
       if (!result.ok) throw new Error(result.error.message)
       setState(previous => ({ status: 'ready', items: [...(cursor ? previous.items : []), ...result.value.items], next: result.value.next }))
     } catch (error) {
-      if (!controller.signal.aborted) setState(previous => ({ ...previous, status: 'error', error: message(error) }))
+      if (!controller.signal.aborted) setState(previous => ({ ...previous, status: 'error', error: friendlyErrorText(error, t) }))
     }
   }, [client, query])
   useEffect(() => {
@@ -73,13 +72,16 @@ export function ConversationEvents({ client, query, busy, titleFor, onOpen }: {
         <div className="event-result">
           <strong>{titleFor(hit.sessionId)}</strong>
           {hit.parentId && <small>{t("Subagent · ")}{titleFor(hit.parentId)}</small>}
-          <small>{hit.type} {t(" · Event ")}{hit.seq} · <time dateTime={new Date(hit.time).toISOString()}>{new Date(hit.time).toLocaleString(locale)}</time></small>
-          <small className="session-id">{hit.sessionId} · {hit.workspace}</small>
-          <small className="session-id">{hit.field}</small>
+          <small><time dateTime={new Date(hit.time).toISOString()}>{new Date(hit.time).toLocaleString(locale)}</time></small>
           <span className="session-snippet">{hit.snippet}</span>
           <div className="event-search-actions">
             <button onClick={() => setSelected(hit)}>{t("View event")}</button>
             <button disabled={busy} onClick={() => onOpen(hit.sessionId, hit.parentId)}>{t("Open conversation")}</button>
+            <details className="event-technical-details">
+              <summary>{t("Technical details")}</summary>
+              <small>{hit.type} · {t("Event {value}", { value: hit.seq })}</small>
+              <small>{hit.sessionId} · {hit.workspace} · {hit.field}</small>
+            </details>
           </div>
         </div>
       </li>)}
@@ -110,16 +112,16 @@ function EventDetails({ client, hit, onClose }: { client: ClientRuntime; hit: Co
         if (!result.ok) throw new Error(result.error.message)
         setState({ status: 'ready', text: result.value })
       } catch (error) {
-        if (!controller.signal.aborted) setState({ status: 'error', error: message(error) })
+        if (!controller.signal.aborted) setState({ status: 'error', error: friendlyErrorText(error, t) })
       }
     })()
     return () => controller.abort()
   }, [client, hit.sessionId, hit.seq, revision])
   return <section className="event-details" aria-labelledby="conversation-event-title">
-    <header><h3 id="conversation-event-title" ref={heading} tabIndex={-1}>{hit.type} {t(" · Event ")}{hit.seq}</h3><button onClick={onClose}>{t("Close event")}</button></header>
+    <header><h3 id="conversation-event-title" ref={heading} tabIndex={-1}>{t("Event {value}", { value: hit.seq })}</h3><button onClick={onClose}>{t("Close event")}</button></header>
     {state.status === 'loading' && <p role="status">{t("Reading complete event… ")}<button onClick={() => { pending.current?.abort(); setState({ status: 'cancelled' }) }}>{t("Cancel event read")}</button></p>}
     {state.status === 'cancelled' && <p role="status">{t("Event read cancelled. ")}<button onClick={() => setRevision(value => value + 1)}>{t("Retry event read")}</button></p>}
     {state.status === 'error' && <p className="error" role="alert">{t("Could not read this event: ")}{state.error} <button onClick={() => setRevision(value => value + 1)}>{t("Retry event read")}</button></p>}
-    {state.status === 'ready' && <pre tabIndex={0} aria-label={t("Complete event")}>{state.text}</pre>}
+    {state.status === 'ready' && <><details className="event-technical-details"><summary>{t("Technical details")}</summary><small>{hit.type} · {hit.sessionId} · {hit.workspace} · {hit.field}</small></details><pre tabIndex={0} aria-label={t("Complete event")}>{state.text}</pre></>}
   </section>
 }

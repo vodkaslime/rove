@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type Re
 import type { ClientRuntime, AppProps } from './client-types.js'
 import { JobsPane } from './JobsPane.js'
 import { ModelSettings } from './ModelSettings.js'
-import { errorText } from '../../electron/native-error.js'
+import { friendlyErrorText } from './friendly-error.js'
 import { SessionsPane } from './SessionsPane.js'
 import type { PublicJobSnapshot, AgentStatus, ModuleView, SessionEvent, TerminalContext } from '@rove/runtime'
 import { DesktopFrame, frameSlots } from './DesktopFrame.js'
@@ -28,12 +28,12 @@ function ChatPane({ client, renderSlot, sessionId, title, model, modelWarning, e
   const pendingInteraction = pendingInteractions.get(sessionId as SessionId)
   const configureModels = () => {
     setError('')
-    try { openSettings?.('models') } catch (error) { setError(errorText(error)) }
+    try { openSettings?.('models') } catch (error) { setError(friendlyErrorText(error, t)) }
   }
   const selectSession = async (id?: string) => {
     setSwitching(true); setError('')
     try { await client.sessionList.select(id); onRefresh() }
-    catch (error) { setError(errorText(error)) }
+    catch (error) { setError(friendlyErrorText(error, t)) }
     finally { setSwitching(false) }
   }
 
@@ -48,7 +48,7 @@ function ChatPane({ client, renderSlot, sessionId, title, model, modelWarning, e
           <ActionMenu label={t("Agent options")} actions={[
             ...(busy && (pendingInteraction || agent.activity === 'compaction') ? [{ id: 'stop', label: t("Stop generating"), icon: 'stop' as const, disabled: agent.phase === 'cancelling', run: () => {
               setError('')
-              void window.rove.agent.cancel(sessionId).catch(error => setError(errorText(error)))
+              void window.rove.agent.cancel(sessionId).catch(error => setError(friendlyErrorText(error, t)))
             } }] : []),
             { id: 'models', label: t("Model settings"), icon: 'settings', disabled: !openSettings, run: configureModels },
             ...(!window.rove.connections.remote ? [{ id: 'profiles', label: t("Saved profiles"), run: () => setShowModelConfig(true) }] : []),
@@ -61,7 +61,7 @@ function ChatPane({ client, renderSlot, sessionId, title, model, modelWarning, e
       {showSessions && <SessionsPane client={client} currentId={sessionId} onSelected={onRefresh} onClose={() => setShowSessions(false)} />}
       {modelWarning && <p className="error" role="alert">{modelWarning} {!window.rove.connections.remote && <button className="config-button" onClick={() => setShowModelConfig(true)}>{t("Saved profiles")}</button>}</p>}
       <div className="agent-status" data-state={pendingInteraction ? "attention" : agent.phase} role="status">{agent.phase === 'cancelled' ? t("Cancelled · completed changes were kept") : agent.phase === 'cancelling' ? t("Cancelling · waiting for the current action to finish") : agent.phase === 'running' ? pendingInteraction ? pendingInteraction.kind === 'approval' ? t("Waiting for approval") : t("Waiting for your answer") : t("Agent running") : agent.phase === 'failed' ? t("Agent failed · you can try again") : ''}</div>
-      {agent.phase === 'failed' && agent.error && <p className="error" role="alert">{agent.error}</p>}
+      {agent.phase === 'failed' && agent.error && <div className="error" role="alert"><p>{friendlyErrorText(agent.error, t)}</p><details><summary>{t("Error details")}</summary><pre>{agent.error}</pre></details></div>}
       <div className="agent-welcome"><Icon name="terminal" /><h2>{t("Work with your code")}</h2><p>{t("Work with your code, explore terminal output, or build a tool beside your shell.")}</p></div>
       {model === 'not configured' && !modelWarning && <div className="model-onboarding"><p>{t("Connect your model to use the Agent.")}</p><button disabled={!openSettings} onClick={configureModels}>{t("Model settings")}</button></div>}
       {preview.length > 0 && <details className="preview-history"><summary>{t("Local preview history")}</summary>{preview.map(event =>
@@ -113,7 +113,7 @@ export function App({ client, frame, renderSlot: renderNativeSlot }: AppProps) {
   const readSessionList = () => {
     if (changingHost.current) return
     setSessionListError('')
-    void client.sessionList.refresh().catch(error => { if (!changingHost.current) setSessionListError(errorText(error)) })
+    void client.sessionList.refresh().catch(error => { if (!changingHost.current) setSessionListError(friendlyErrorText(error, t)) })
   }
   const revision = useRef(0)
   const viewRevision = useRef(0)
@@ -145,7 +145,7 @@ export function App({ client, frame, renderSlot: renderNativeSlot }: AppProps) {
             setState(value)
             setError('')
             if (viewsAtRequest === viewRevision.current) setViews(value.views)
-          } catch (error) { if (current === revision.current) setError(errorText(error)) }
+          } catch (error) { if (current === revision.current) setError(friendlyErrorText(error, t)) }
         }
       } finally {
         queue.running = false
@@ -198,6 +198,6 @@ export function App({ client, frame, renderSlot: renderNativeSlot }: AppProps) {
     </>}
     conversation={openSettings => nativeReady ? (child ? <SubagentPane key={child.sessionId} client={client} binding={child} renderSlot={renderSlot} onRefresh={refresh} /> : <ChatPane key={state.sessionId} client={client} renderSlot={renderSlot} sessionId={state.sessionId} title={state.liveSessions.find(session => session.id === state.sessionId)?.title}
       model={state.model} modelWarning={state.modelWarning} events={state.events} jobs={state.jobs} agent={state.agent}
-      agentBusy={state.agentBusy} liveSessions={state.liveSessions} onRefresh={refresh} actions={renderSlot('rove.sidebar.actions', {})} openSettings={openSettings} />) : <aside className="chat-pane" aria-label={t("Conversation")}><p role="status">{currentParent ? t("Opening conversation…") : t("No conversation selected")}</p><button onClick={() => void client.sessionList.select().catch(error => setError(errorText(error)))}>{t("New conversation")}</button></aside>}
+      agentBusy={state.agentBusy} liveSessions={state.liveSessions} onRefresh={refresh} actions={renderSlot('rove.sidebar.actions', {})} openSettings={openSettings} />) : <aside className="chat-pane" aria-label={t("Conversation")}><p role="status">{currentParent ? t("Opening conversation…") : t("No conversation selected")}</p><button onClick={() => void client.sessionList.select().catch(error => setError(friendlyErrorText(error, t)))}>{t("New conversation")}</button></aside>}
   />
 }

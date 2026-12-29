@@ -1,0 +1,10 @@
+{
+  "name": "@rove/agent-reactions",
+  "version": "0.1.0-alpha.10-dev.40",
+  "private": true,
+  "type": "module",
+  "description": "The optional Active mode for useful module observations.",
+  "exports": { ".": "./plugin.js", "./package.json": "./package.json" },
+  "files": ["plugin.js", "module", "README.md"],
+  "peerDependencies": { "@rove/runtime": "workspace:*" }
+}

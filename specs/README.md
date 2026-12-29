@@ -2,6 +2,10 @@
 
 [Capability status](101-capability-status.md) records the current prepared default and support limits. The entries below retain their named implementation checkpoints; later delivery evidence can supersede a checkpoint without changing its original results.
 
+- [Active mode and proactive delivery](408-agent-reactions.md): a module-agnostic, opt-in event path from Cordis module observations to bounded Agent follow-up, controlled by the module's own lifecycle and protected by token/noise limits.
+- [Rove personal Agent: Muse-equivalent product plan](409-personal-agent.md): the staged implementation plan for durable goals, background work, high-signal Active mode, approvals, connectors, artifacts, memory, and multi-client delivery using Rove's own architecture.
+- [Proactive Agent events](320-proactive-agent-events.md): the first Host event service slice, including bounded events, Agent Inbox delivery policies, terminal failure observations and cold-session behavior.
+
 - [Native media player](406-media-player.md): audio/video, reusable moments, subtitles, Agent control and module composition using Electron's bundled engine.
 - [Explicit memo submission](405-memo-explicit-submission.md): create and edit only on explicit submission; cancel discards unsubmitted writing.
 - [Quake](404-quake.md): optional cross-module app/pane motion with workspace settings, reduced-motion support and the ordinary module lifecycle.

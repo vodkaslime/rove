@@ -143,7 +143,7 @@ window.__ModuleLoader__.load({
 		function CordisActionRow({ callId, toolName, block, inspect, t }) {
 			const card = cordisActionCard(block);
 			const remove = toolName === "cordis_undefine";
-			const summary = card.errorSummary ?? card.pluginId ?? callId;
+			const summary = card.errorSummary === null ? t(remove ? "row.removeTitle" : "row.stopTitle") : t("panel.actionFailed");
 			return (0, react_jsx_runtime.jsxs)("div", {
 				className: CordisRunRow_module_css_default.card,
 				"data-tool": toolName,
@@ -318,7 +318,7 @@ window.__ModuleLoader__.load({
 						}),
 						(0, react_jsx_runtime.jsx)("span", {
 							className: card.errorSummary === null ? CordisDefineRow_module_css_default.name : CordisDefineRow_module_css_default.errorSummary,
-							children: card.errorSummary ?? name
+							children: card.errorSummary === null ? name : t("panel.actionFailed")
 						}),
 						card.errorSummary === null && (0, react_jsx_runtime.jsx)("span", {
 							className: CordisDefineRow_module_css_default.purpose,
@@ -490,7 +490,7 @@ window.__ModuleLoader__.load({
 			const awaitingApproval = attempt?.status === "awaiting-approval" || card.packageId !== null && activity?.phase === "awaiting-approval" && activity.packageId === card.packageId && (card.mode === null || activity.mode === card.mode);
 			const reading = card.pluginId !== null && inventory.removed.has(card.pluginId) ? "removed" : superseded ? "superseded" : awaitingApproval ? "awaiting-approval" : card.state === "error" || attempt?.status === "failed" ? "failed" : row !== void 0 && card.packageId !== null ? cordisVisibleStatus(row, card.packageId, loaded) : "idle";
 			const status = t(READING_LABELS[reading]);
-			const summary = card.errorSummary ?? (card.pluginId === null ? callId : `${card.pluginId}${card.packageId === null ? "" : ` · ${card.packageId}`}`);
+			const summary = card.errorSummary === null ? row?.packages.find((pkg) => pkg.packageId === card.packageId)?.name ?? t("row.runTitle") : t("panel.actionFailed");
 			const showBusiness = reading === "running" && key !== null;
 			return (0, react_jsx_runtime.jsxs)("div", {
 				className: CordisRunRow_module_css_default.card,
@@ -543,7 +543,7 @@ window.__ModuleLoader__.load({
 					}),
 					reading === "failed" && attempt?.error !== void 0 && (0, react_jsx_runtime.jsx)("div", {
 						className: CordisRunRow_module_css_default.message,
-						children: attempt.error.message
+						children: t("panel.actionFailed")
 					}),
 					showBusiness && card.pluginId !== null && card.packageId !== null && card.pluginRunId !== null && (0, react_jsx_runtime.jsx)("div", {
 						className: CordisRunRow_module_css_default.business,
@@ -738,9 +738,9 @@ window.__ModuleLoader__.load({
 				});
 				try {
 					const result = await action();
-					if (result !== void 0 && !result.ok) setActionErrors((currentErrors) => new Map(currentErrors).set(pluginId, result.message ?? "operation failed"));
+					if (result !== void 0 && !result.ok) setActionErrors((currentErrors) => new Map(currentErrors).set(pluginId, t("panel.actionFailed")));
 				} catch (error) {
-					setActionErrors((currentErrors) => new Map(currentErrors).set(pluginId, error instanceof Error ? error.message : String(error)));
+					setActionErrors((currentErrors) => new Map(currentErrors).set(pluginId, t("panel.actionFailed")));
 				} finally {
 					setPending((currentPending) => {
 						const next = new Set(currentPending);
@@ -755,7 +755,7 @@ window.__ModuleLoader__.load({
 				const selectedPackageId = selectedPackageIdOf(view, selected);
 				const selectedPackage = listed !== void 0 && selectedPackageId !== void 0 ? packageOf(listed, selectedPackageId) : void 0;
 				const activePackage = listed?.activeRun === void 0 ? void 0 : packageOf(listed, listed.activeRun.packageId);
-				const name = selectedPackage?.name ?? (activity?.phase === "awaiting-approval" ? activity.name : pluginId);
+				const name = selectedPackage?.name ?? (activity?.phase === "awaiting-approval" ? activity.name : t("name.fallback"));
 				const purpose = selectedPackage?.purpose ?? (activity?.phase === "awaiting-approval" ? activity.purpose : "");
 				const latest = listed?.latestRun;
 				const awaiting = activity?.phase === "awaiting-approval" ? activity.requestId : latest?.status === "awaiting-approval" ? latest.approvalRequestId : void 0;
@@ -777,10 +777,6 @@ window.__ModuleLoader__.load({
 						(0, react_jsx_runtime.jsxs)("div", {
 							className: CordisPanel_module_css_default.rowHead,
 							children: [
-								(0, react_jsx_runtime.jsx)("span", {
-									className: CordisPanel_module_css_default.rowId,
-									children: pluginId
-								}),
 								(0, react_jsx_runtime.jsx)("span", {
 									className: CordisPanel_module_css_default.rowName,
 									children: name
@@ -804,7 +800,7 @@ window.__ModuleLoader__.load({
 								},
 								children: listed.packages.map((pkg) => (0, react_jsx_runtime.jsx)("option", {
 									value: pkg.packageId,
-									children: `${pkg.name} · ${pkg.packageId}`
+									children: pkg.name
 								}, pkg.packageId))
 							})]
 						}),
@@ -923,8 +919,8 @@ window.__ModuleLoader__.load({
 						awaiting === void 0 && nextPackageId !== void 0 && listed !== void 0 && (0, react_jsx_runtime.jsxs)("div", {
 							className: CordisPanel_module_css_default.transition,
 							children: [
-								(0, react_jsx_runtime.jsx)("span", { children: currentPackageId === void 0 ? "" : t("panel.current", { packageId: currentPackageId }) }),
-								(0, react_jsx_runtime.jsx)("span", { children: t("panel.next", { packageId: nextPackageId }) }),
+								(0, react_jsx_runtime.jsx)("span", { children: currentPackageId === void 0 ? "" : t("panel.current") }),
+								(0, react_jsx_runtime.jsx)("span", { children: t("panel.next") }),
 								(0, react_jsx_runtime.jsxs)("div", {
 									className: CordisPanel_module_css_default.transitionActions,
 									children: [(0, react_jsx_runtime.jsx)("button", {
@@ -960,12 +956,12 @@ window.__ModuleLoader__.load({
 						failure !== void 0 && (0, react_jsx_runtime.jsx)("div", {
 							className: CordisPanel_module_css_default.rowError,
 							role: "alert",
-							children: `${failure.message} (${failure.reason})`
+							children: t("panel.actionFailed")
 						}),
 						failure === void 0 && hostFailure !== void 0 && (0, react_jsx_runtime.jsx)("div", {
 							className: CordisPanel_module_css_default.rowError,
 							role: "alert",
-							children: `${hostFailure.message} (${hostFailure.phase})`
+							children: t("panel.actionFailed")
 						}),
 						actionError !== void 0 && (0, react_jsx_runtime.jsx)("div", {
 							className: CordisPanel_module_css_default.rowError,
@@ -977,11 +973,11 @@ window.__ModuleLoader__.load({
 							role: "alert",
 							"data-cordis-render-failure": renderFailure.slot,
 							"data-cordis-render-abdicated": renderFailure.abdicated || void 0,
-							children: `${t(RENDER_FAILURE_LABELS[renderFailure.abdicated ? "abdicated" : "held"], { slot: renderFailure.slot })} ${renderFailure.message}`
+							children: t(RENDER_FAILURE_LABELS[renderFailure.abdicated ? "abdicated" : "held"])
 						}),
 						activePackage !== void 0 && activePackage.packageId !== selectedPackageId && (0, react_jsx_runtime.jsx)("span", {
 							className: CordisPanel_module_css_default.activeVersion,
-							children: `${t("status.running")}: ${activePackage.name} · ${activePackage.packageId}`
+							children: `${t("status.running")}: ${activePackage.name}`
 						})
 					]
 				}, pluginId);
@@ -1006,7 +1002,7 @@ window.__ModuleLoader__.load({
 							inventory.error !== void 0 && (0, react_jsx_runtime.jsx)("p", {
 								className: CordisPanel_module_css_default.readError,
 								role: "alert",
-								children: t("panel.readFailed", { message: inventory.error })
+								children: t("panel.readFailed")
 							}),
 							!inventory.read && inventory.error === void 0 && (0, react_jsx_runtime.jsx)("p", {
 								className: CordisPanel_module_css_default.note,
@@ -1155,35 +1151,37 @@ window.__ModuleLoader__.load({
 		const NS = "cordis";
 		/** Simplified Chinese Cordis UI messages. */
 		const zh = {
-			"row.defineTitle": "注册 Cordis 插件",
-			"row.runTitle": "运行 Cordis 插件",
-			"row.updateTitle": "更新 Cordis 插件",
-			"row.stopTitle": "停止 Cordis 插件",
-			"row.removeTitle": "移除 Cordis 插件",
+			"row.defineTitle": "添加扩展",
+			"row.runTitle": "运行扩展",
+			"row.updateTitle": "更新扩展",
+			"row.stopTitle": "停止扩展",
+			"row.removeTitle": "移除扩展",
 			"purpose.missing": "(未填写用途)",
+			"name.fallback": "扩展",
 			"status.idle": "待激活",
 			"status.awaitingApproval": "待审批",
 			"status.failed": "运行失败",
-			"status.clientPending": "Client 待激活",
+			"status.clientPending": "等待扩展就绪",
 			"status.running": "运行中",
 			"status.removed": "已移除",
 			"status.superseded": "已有更新",
-			"run.removed": "包已不存在",
+			"run.removed": "此扩展已不存在",
 			"run.superseded": "已有更新的运行卡片，请查看下方",
-			"panel.hint": "运行控制在左下角设置上方的 Cordis 面板",
-			"panel.plugins.aria": "Cordis 插件",
-			"panel.approvals.aria": "Cordis 审批",
-			"panel.trigger": "Cordis Plugin",
-			"panel.runningCount": "{count} running",
-			"panel.title": "Cordis 插件",
-			"panel.empty": "还没有定义任何插件",
+			"panel.hint": "运行控制在工作区底部的扩展面板中",
+			"panel.plugins.aria": "扩展",
+			"panel.approvals.aria": "扩展审批",
+			"panel.trigger": "扩展",
+			"panel.runningCount": "{count} 个运行中",
+			"panel.title": "扩展",
+			"panel.empty": "还没有添加扩展",
 			"panel.loading": "读取中…",
-			"panel.readFailed": "读取插件清单失败：{message}",
+			"panel.readFailed": "无法加载扩展，请稍后重试。",
 			"panel.group.current": "当前会话",
 			"panel.group.others": "其他会话",
 			"panel.version": "版本",
-			"panel.current": "当前：{packageId}",
-			"panel.next": "待切换：{packageId}",
+			"panel.current": "当前版本",
+			"panel.next": "有可用更新",
+			"panel.actionFailed": "扩展操作未完成，请重试。",
 			"action.approve": "允许",
 			"action.approveOnce": "仅允许此版本",
 			"action.approvePlugin": "允许此插件的后续版本",
@@ -1194,49 +1192,51 @@ window.__ModuleLoader__.load({
 			"action.retry": "重试",
 			"action.rollback": "回退",
 			"action.inspect": "查看",
-			"render.failedAbdicated": "{slot} 渲染失败，已恢复默认界面：",
-			"render.failedHeld": "{slot} 渲染失败：",
-			"a11y.defining": "正在定义插件",
-			"a11y.failed": "定义失败",
-			"a11y.stopped": "定义已中断",
-			"body.source": "插件代码",
-			"body.hostCode": "Host",
-			"body.clientCode": "Client",
+			"render.failedAbdicated": "扩展界面暂时不可用，已恢复默认界面。",
+			"render.failedHeld": "扩展界面暂时不可用。",
+			"a11y.defining": "正在准备扩展",
+			"a11y.failed": "扩展准备失败",
+			"a11y.stopped": "扩展准备已中断",
+			"body.source": "扩展代码",
+			"body.hostCode": "后台代码",
+			"body.clientCode": "界面代码",
 			"body.output": "结果",
 			"body.copy": "复制",
 			"body.copied": "已复制"
 		};
 		/** English Cordis UI messages. */
 		const en = {
-			"row.defineTitle": "Register Cordis Plugin",
-			"row.runTitle": "Run Cordis Plugin",
-			"row.updateTitle": "Update Cordis Plugin",
-			"row.stopTitle": "Stop Cordis Plugin",
-			"row.removeTitle": "Remove Cordis Plugin",
+			"row.defineTitle": "Add extension",
+			"row.runTitle": "Run extension",
+			"row.updateTitle": "Update extension",
+			"row.stopTitle": "Stop extension",
+			"row.removeTitle": "Remove extension",
 			"purpose.missing": "(no purpose given)",
+			"name.fallback": "Extension",
 			"status.idle": "Ready",
 			"status.awaitingApproval": "Awaiting approval",
 			"status.failed": "Run failed",
-			"status.clientPending": "Client ready to activate",
+			"status.clientPending": "Waiting for extension",
 			"status.running": "Running",
 			"status.removed": "Removed",
 			"status.superseded": "Newer run available",
-			"run.removed": "This package no longer exists",
+			"run.removed": "This extension is no longer available",
 			"run.superseded": "A newer run card is available below",
-			"panel.hint": "Run controls are in Cordis Plugin at the bottom of the workspace",
-			"panel.plugins.aria": "Cordis plugins",
-			"panel.approvals.aria": "Cordis approvals",
-			"panel.trigger": "Cordis Plugin",
-			"panel.runningCount": "{count} running",
-			"panel.title": "Cordis plugins",
-			"panel.empty": "No plugins defined yet",
+			"panel.hint": "Run controls are in Extensions at the bottom of the workspace",
+			"panel.plugins.aria": "Extensions",
+			"panel.approvals.aria": "Extension approvals",
+			"panel.trigger": "Extensions",
+			"panel.runningCount": "{count} active",
+			"panel.title": "Extensions",
+			"panel.empty": "No extensions added yet",
 			"panel.loading": "Reading…",
-			"panel.readFailed": "Reading the plugin inventory failed: {message}",
+			"panel.readFailed": "Could not load extensions. Try again.",
 			"panel.group.current": "This session",
 			"panel.group.others": "Other sessions",
 			"panel.version": "Version",
-			"panel.current": "Current: {packageId}",
-			"panel.next": "Next: {packageId}",
+			"panel.current": "Current version",
+			"panel.next": "Update available",
+			"panel.actionFailed": "The extension action did not finish. Try again.",
 			"action.approve": "Allow",
 			"action.approveOnce": "Allow this version only",
 			"action.approvePlugin": "Allow future versions of this plugin",
@@ -1249,12 +1249,12 @@ window.__ModuleLoader__.load({
 			"action.inspect": "Inspect",
 			"render.failedAbdicated": "Rendering failed in {slot}; the default UI was restored:",
 			"render.failedHeld": "Rendering failed in {slot}:",
-			"a11y.defining": "Defining the plugin",
-			"a11y.failed": "Definition failed",
-			"a11y.stopped": "Definition interrupted",
-			"body.source": "Plugin source",
-			"body.hostCode": "Host",
-			"body.clientCode": "Client",
+			"a11y.defining": "Preparing the extension",
+			"a11y.failed": "Extension setup failed",
+			"a11y.stopped": "Extension setup interrupted",
+			"body.source": "Extension code",
+			"body.hostCode": "后台代码",
+			"body.clientCode": "界面代码",
 			"body.output": "Result",
 			"body.copy": "Copy",
 			"body.copied": "Copied"
@@ -1282,7 +1282,7 @@ const port = {
 				stop: async (sessionId, pluginId) => {
               if (desktop) {
                 try { await desktop.plugins.stop(pluginId); return { ok: true }; }
-                catch (error) { return { ok: false, message: error instanceof Error ? error.message : String(error) }; }
+                catch (error) { return { ok: false, message: t("panel.actionFailed") }; }
               }
 					const answered = await ctx.remote.dynamicCordisRunner.stopFromPanel(sessionId, pluginId);
 					if (!answered.ok) return {
@@ -1298,7 +1298,7 @@ const port = {
 				remove: async (sessionId, pluginId) => {
               if (desktop) {
                 try { await desktop.plugins.remove(pluginId); return { ok: true }; }
-                catch (error) { return { ok: false, message: error instanceof Error ? error.message : String(error) }; }
+                catch (error) { return { ok: false, message: t("panel.actionFailed") }; }
               }
 					const answered = await ctx.remote.dynamicCordisRunner.undefineFromPanel(sessionId, pluginId);
 					if (!answered.ok) return {

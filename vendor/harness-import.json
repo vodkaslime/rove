@@ -1572,7 +1572,7 @@
     },
     "harness-client-ui-chat/src/client/apply.ts": {
       "source": "6cb09e929b0f262d7f3c4981c35fbf45d93d261ba6e4b007641f4bdbac57288f",
-      "imported": "d84d294211550c523449c048d413ab433fb0774ae117e153509720bd608cae99"
+      "imported": "6b58612a60d15fb3ab0ec1422099c9cc0db623ce765cc56488e126da02623ea0"
     },
     "harness-client-ui-chat/src/client/chat/ApprovalCommand.tsx": {
       "source": "b12d9973dd751be1a3f8df31011655805902b11a891734b974179c31beec28f8",
@@ -1860,11 +1860,11 @@
     },
     "harness-client-ui-chat/src/client/index.ts": {
       "source": "e8a88cfa765601e3d344e8f61feae011808e097ef6ec776173cd63653277847c",
-      "imported": "51adf5f9ee012a5b4332bb13ba0d7c287c16651b7d97a7363226e2d3af46a18d"
+      "imported": "68c1277c479f4c0f0a07a01118ab9e18f498a53eb450ab63bdb5402fe68a35b7"
     },
     "harness-client-ui-chat/src/client/locale.ts": {
       "source": "3e4ab634d22eb5c1326c417d430f8da0afab7242f77154172058700f5bc39128",
-      "imported": "3e4ab634d22eb5c1326c417d430f8da0afab7242f77154172058700f5bc39128"
+      "imported": "c5b109ff393440dad127bac1926a326966a956ba6f6c219149f2e1d43c3afcdf"
     },
     "harness-client-ui-chat/src/client/markdown-labels.ts": {
       "source": "01002e23c037e69f06d84208583a72657ddfb0daa90db2d3047a6fce2583261d",
@@ -1908,7 +1908,7 @@
     },
     "harness-client-ui-chat/lib/client.js": {
       "source": "d446f01a12e7326adc9124b757465f255f50779a54096064a606dcb238781a70",
-      "imported": "47423b181ef53d57053d591e09587f3e38eee3a4929c1cb46e2b32758456f586"
+      "imported": "7f0569d51a1b483580a527dbccbc40ad84613f10f6d6ab7bf6422f4fce70322f"
     },
     "harness-client-ui-chat/lib/index.js": {
       "source": "dd6b1d214c530abcee5bff049f67bdd844588bc8b6528b467f1e478d52e3a834",
@@ -1928,7 +1928,7 @@
     },
     "harness-client-ui-chat/lib/types/client/apply.js": {
       "source": "f09efe07c136aeca4dabec8bbbc9922379ffc977f1854b629bf672ff660def0c",
-      "imported": "931004f30a4a0382b741aad83c2463ca15d592a1c83eedc3291e8480e4c338ae"
+      "imported": "a0ef79686035c7f6791fd4723da77ea5f39f81aee40d348946b807a9922f90f2"
     },
     "harness-client-ui-chat/lib/types/client/chat/ApprovalCommand.d.ts": {
       "source": "817e0055a679203e7ec2602dd2484f5dbf2ff614381012e67d0c96a988e83e0a",
@@ -2380,7 +2380,7 @@
     },
     "harness-client-ui-chat/lib/types/client/index.d.ts": {
       "source": "77369b6c3ee4543a6cd84f7f6f132b7b35bfb8632e40387c5bea40d8d1231976",
-      "imported": "2dac146dbac2c12f6dbdea872e6009e937e7bf76cdbc81bb9f0fb11b139a1629"
+      "imported": "c68834d3e77d9b90e3c7e37b2aacb6e7d5679160da6c2fc2cf8b6e44fd6036bb"
     },
     "harness-client-ui-chat/lib/types/client/index.js": {
       "source": "6704a79b2e1f646519678a055b4217a2a6d54585daf1ff19ae7408bed3cc163d",
@@ -2392,7 +2392,7 @@
     },
     "harness-client-ui-chat/lib/types/client/locale.js": {
       "source": "ef14f6cd484df1a39ca251e3cd42930d10e94d6b6f04fb155aa82ce85f090146",
-      "imported": "ef14f6cd484df1a39ca251e3cd42930d10e94d6b6f04fb155aa82ce85f090146"
+      "imported": "4995b146e5383a6bfb834e39a0064f9f6f097e7e57e817c5eae5029ebdd74cda"
     },
     "harness-client-ui-chat/lib/types/client/markdown-labels.d.ts": {
       "source": "6dde73e8b93b8d6531141a9c53408d01889ca1ad41d96cff8838e8c51a415556",
@@ -10128,7 +10128,7 @@
     },
     "harness-client-ui-cordis/src/client/CordisActionRow.tsx": {
       "source": "7b231985cb719d10df8f03d5a6f0161a693cbef72703246d02b4b1bc3fc9b7c6",
-      "imported": "7b231985cb719d10df8f03d5a6f0161a693cbef72703246d02b4b1bc3fc9b7c6"
+      "imported": "40a87f2697cc8407c2660cdc713346f59cb061999bac8ab392be28118f353522"
     },
     "harness-client-ui-cordis/src/client/CordisDefineRow.module.css": {
       "source": "b525178617b8bbd09c9619ccc292930bee174701869eda39efa41342c48a6bb0",
@@ -10136,7 +10136,7 @@
     },
     "harness-client-ui-cordis/src/client/CordisDefineRow.tsx": {
       "source": "0a1d2572665bf667cf0985dd4367f2c7df34f19c78b395367e3587c1b6dadcb9",
-      "imported": "0a1d2572665bf667cf0985dd4367f2c7df34f19c78b395367e3587c1b6dadcb9"
+      "imported": "c41a52434d8d2fb2c949ddfd239afb8f5e877eecc66be10b946794864492c2dc"
     },
     "harness-client-ui-cordis/src/client/CordisPanel.module.css": {
       "source": "74f252bf484e395edb9923cc3624759ac2933f844bf40f954f94938abd0ff64c",
@@ -10144,7 +10144,7 @@
     },
     "harness-client-ui-cordis/src/client/CordisPanel.tsx": {
       "source": "b3b74f73da96f5f9a9c34fb63d1a0e90552becdee581acd8dede98c76a2727e6",
-      "imported": "b3b74f73da96f5f9a9c34fb63d1a0e90552becdee581acd8dede98c76a2727e6"
+      "imported": "a36ad031130f993e8d502bed24380358bc795caa10664a826e7c233af504ecbd"
     },
     "harness-client-ui-cordis/src/client/CordisRunRow.module.css": {
       "source": "d34c2d5422a31e36418860f61e6b4be08a49b541e5ba6f85b00558d57182850c",
@@ -10152,7 +10152,7 @@
     },
     "harness-client-ui-cordis/src/client/CordisRunRow.tsx": {
       "source": "f30d22f49f13aeffe904cf4d63de2b60f0617a458dc2bd56d9566b643a8db055",
-      "imported": "abe8b42008f7108e69b0e6428f992d6dfe17db0a1c578621cc099b17ea688168"
+      "imported": "e1acda899727bfae7e2102dc4b4ebb6880f39494a276a5ca4d1d8ed38573978e"
     },
     "harness-client-ui-cordis/src/client/card-model.ts": {
       "source": "394232e45ab0bacf8cab33f4611b89f86c9906682b128726a7125ca5badbd31e",
@@ -10176,7 +10176,7 @@
     },
     "harness-client-ui-cordis/src/client/locales.ts": {
       "source": "9c01163f50e09a831fc4eff76f4f9aaf63789bb9b3a3f93e4bcc10cfc5624242",
-      "imported": "d7f9b1b635c9d1fa50f1f029f3a80a8420dc6cafbfb925ac9137af44cfaf2c03"
+      "imported": "4a12f59045fe7f8ffe7b9d0ab8b167c8e0d81f6f04351ebbf29b95dc7854ca5f"
     },
     "harness-client-ui-cordis/src/client/run-card-index.ts": {
       "source": "5cdbf8d498b96818ef6bbb1dbcef084a2bc3c7849815b42c992b748795e3ff35",
@@ -10200,7 +10200,7 @@
     },
     "harness-client-ui-cordis/lib/client.js": {
       "source": "62caa60e30c83607f16fbed36720b90a247c5bcafb15ffc6983ad43f5f810f56",
-      "imported": "654c77a73bc7b054e4b9235aafbab4ea21c3742f9469b999b160130550d24b4d"
+      "imported": "bb51a3d1e054f4ae0e79314ef9554b983eb2b86d48b7422eefd5280e9e1e8daa"
     },
     "harness-client-ui-cordis/lib/index.js": {
       "source": "cce6d5a3b21fc1c22bebd646ad6129722f993ba9dad8ef7497244c5bc49658a3",
@@ -10284,7 +10284,7 @@
     },
     "harness-client-ui-cordis/lib/types/client/locales.js": {
       "source": "08ca320320c4be950212c13092ab0a8d3d4ed65b8242caa379f2064d76ad2ff3",
-      "imported": "d976e4d77eadad1e662433fcd2badc1891cdf1efede1e65f662cf91122fea9c2"
+      "imported": "a0b9076aebb834cb5ade97fcadef71fc0df15e9609a50224249886a8e352391e"
     },
     "harness-client-ui-cordis/lib/types/client/run-card-index.d.ts": {
       "source": "93ebef71ab206f9926a52494dbf8364e73d468e19a35adf6d6f7749a1acacb10",
@@ -19804,7 +19804,7 @@
     },
     "harness-cordis-client-runner/src/client/slot-catalog.ts": {
       "source": "3148c73a5f2e7f02daac69de22be17a214b312cd6e0f1a80c954d402906dc5da",
-      "imported": "bc10967a06703111ce8b76fbc11ac72ded927d52f1ccab08c03113e49702fff9"
+      "imported": "d9bca9d255438ac916abf2c7471583e1adfbbdd73bdcd3875ca6728005674217"
     },
     "harness-cordis-client-runner/src/client/timer.ts": {
       "source": "be0996dd6a6a96682a87156943911b8436791da40edcc961f3f5ecd58042c4c0",
@@ -19816,7 +19816,7 @@
     },
     "harness-cordis-client-runner/lib/client.js": {
       "source": "af2fdbd57e0d0c9f1959fea855795db66e2b8e5baa956e768797df4cfe1198b8",
-      "imported": "1577c8bd40c9a374be453aed9cea0cf1e98efa886a427d3f6767151db474d3aa"
+      "imported": "e1af46f74c310c2fbeb1729713d4996a8f51043f30252eedbaf778f502010c17"
     },
     "harness-cordis-client-runner/lib/index.js": {
       "source": "ab16398378c1482ce0420fbce965110af7513077396d378bbf9791b99b03f4c5",
@@ -19892,7 +19892,7 @@
     },
     "harness-cordis-client-runner/lib/types/client/slot-catalog.js": {
       "source": "cd631b96b8b3bb945374c350fc32666b77bfa0dcdbde2bc77debb84e4808f2c2",
-      "imported": "b23533bd188a9c85b852678b0ffd9b69f04613428df68f9605fec6fef5d434f1"
+      "imported": "8a032e8b59afbf73fc083312e23d8871d2ec822a6c42e001038844c71962f066"
     },
     "harness-cordis-client-runner/lib/types/client/timer.d.ts": {
       "source": "0d9cba45fbb7c3e646cebff380042c892beb1ff419eb76c300d91b5521c6dc8a",
@@ -20632,7 +20632,7 @@
     },
     "harness-browser/boot-page.ts": {
       "source": "6a25433fd9db125253a0c80973ec55962f2a890b1f8a551da118a41d0e275dec",
-      "imported": "6b2df0f2ce5d67e8de8c678581a382c73da9d71e1540362eb5ea3235710db0b1"
+      "imported": "0ba37dcf60a69daf7a1ffe42f723239e9cc58f7f2e7351b3c3568e41d7e69b5e"
     },
     "harness-browser/boot-page.module.css": {
       "source": "5f554477f842d0b094408a00ab4ad08c38948a7680c177653123cee80cc92026",
@@ -20644,7 +20644,7 @@
     },
     "harness-desktop/src/host-process.ts": {
       "source": "9bc9bce5de490b100db053066f248983d5faa2027a89b209c8f4a1704b263acf",
-      "imported": "818a10869001a99c2f9c6b627f928201251e95b9b8b5e056503b446439d70b58"
+      "imported": "4a3df641431d3428f841a6d5f0bd4fdab7d05a6a10a277780cf6ed5d571d5e8e"
     },
     "harness-desktop/src/host-protocol.ts": {
       "source": "ef608222e30a4976d3d93e9f0e7fcc004161b346fa8b0cd005a370dc44824065",
@@ -20748,11 +20748,11 @@
     },
     "harness-desktop/lib/host-process.d.ts": {
       "source": "9bc9bce5de490b100db053066f248983d5faa2027a89b209c8f4a1704b263acf",
-      "imported": "49c3f34b4be138e4e011f81ffab710e81f0d19b81f2834eb54ef8bbb54257b3b"
+      "imported": "711ea471be71e638ddcc0faca4a1cef20ac3174394315b32c31e85f64c1b96ab"
     },
     "harness-desktop/lib/host-process.js": {
       "source": "9bc9bce5de490b100db053066f248983d5faa2027a89b209c8f4a1704b263acf",
-      "imported": "9d420703ce9c9845a46c0e83e1aa27d60d20ef710657c445a16bc719f3814318"
+      "imported": "e995b0632dee6bf0cebcc5b8f4206d3f5fa2975770c5c9339fcffa570333142f"
     },
     "harness-desktop/lib/host-protocol.d.ts": {
       "source": "ef608222e30a4976d3d93e9f0e7fcc004161b346fa8b0cd005a370dc44824065",

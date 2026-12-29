@@ -5,7 +5,7 @@ export async function openModules(page: Page) {
   const button = page.getByRole('button', { name: 'Modules', exact: true })
   await expect(button).toBeVisible({ timeout: 60000 })
   if (await button.getAttribute('aria-expanded') !== 'true') await button.click()
-  await expect(page.getByRole('region', { name: 'Workspace modules', exact: true })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Modules', exact: true })).toBeVisible()
 }
 
 /** Select a capability in the application library; its instances remain in Workspace. */

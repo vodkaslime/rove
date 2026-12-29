@@ -18,6 +18,20 @@
   disabled: true
 - id: modules
   disabled: true
+- id: editor-capabilities
+  disabled: true
+- id: kitty-mode
+  disabled: true
+- id: quake
+  disabled: true
+- id: party-popper
+  disabled: true
+- id: memos
+  disabled: true
+- id: media-player
+  disabled: true
+- id: mail
+  disabled: true
 - id: app-tools
   disabled: true
 - id: rove-agent

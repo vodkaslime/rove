@@ -1,7 +1,7 @@
 import { useI18n } from './i18n.js'
 import { useEffect, useRef, useState } from 'react'
 import type { ModelProfilesSnapshot, SavedModelProfile, ModelMigrationReview } from '../../electron/model-types.js'
-import { errorText } from '../../electron/native-error.js'
+import { friendlyErrorText } from './friendly-error.js'
 import { Icon } from './WorkbenchControls.js'
 
 const notices = {'saved-active': 'Profile saved and selected for this conversation and new conversations. Other conversations keep their models.', 'saved': 'Profile saved. It is available in the conversation model menu.', 'moved': 'Profile moved to Settings → Models. Existing conversations and the default selection keep their routes.', 'removed': 'Profile and saved key removed.', 'cleared': 'Default cleared. New conversations need a model selection. Conversations using saved profiles keep their models; any temporary connection has been disconnected.'} as const
@@ -64,7 +64,7 @@ export function ModelSettings({ agentBusy, onClose, onChanged }: { agentBusy: bo
         if (active) edit(active, value.revision)
         else setDraft({ ...blank(value.revision), ...value.active.profile, ...capacities(value.active.profile) })
       }
-    } catch (error) { if (alive.current && read === reads.current) setError(errorText(error)) }
+    } catch (error) { if (alive.current && read === reads.current) setError(friendlyErrorText(error, t)) }
   }
   useEffect(() => {
     alive.current = true
@@ -102,7 +102,7 @@ export function ModelSettings({ agentBusy, onClose, onChanged }: { agentBusy: bo
   const action = async (work: () => Promise<void>) => {
     setWorking(true); setError(''); setNotice(undefined)
     try { await work(); onChanged() }
-    catch (error) { if (alive.current) setError(errorText(error)); await refresh() }
+    catch (error) { if (alive.current) setError(friendlyErrorText(error, t)); await refresh() }
     finally { if (alive.current) setWorking(false) }
   }
   const save = (use: boolean) => action(async () => {
@@ -119,7 +119,7 @@ export function ModelSettings({ agentBusy, onClose, onChanged }: { agentBusy: bo
         if (!alive.current) return
         setSnapshot(selected); setDraft(current => ({ ...current, revision: selected.revision }))
         setNotice('saved-active')
-      } catch (error) { throw new Error(t("Profile saved, but could not be selected: {value}", { value: errorText(error) })) }
+      } catch (error) { throw new Error(t("Profile saved, but could not be selected: {value}", { value: friendlyErrorText(error, t) })) }
     } else setNotice('saved')
   })
   const select = (profile: SavedModelProfile | null) => action(async () => {
@@ -135,7 +135,7 @@ export function ModelSettings({ agentBusy, onClose, onChanged }: { agentBusy: bo
     try {
       const result = await window.rove.model.test(input())
       if (alive.current) setTestResult(result)
-    } catch (error) { if (alive.current) setError(errorText(error)) }
+    } catch (error) { if (alive.current) setError(friendlyErrorText(error, t)) }
     finally { if (alive.current) setTesting(false) }
   }
 
@@ -212,9 +212,8 @@ export function ModelSettings({ agentBusy, onClose, onChanged }: { agentBusy: bo
           {migration && <div ref={migrationPanel} className="model-notice" role="region" aria-label={t("Review model migration")}>
             <p>{t("Move “")}{saved?.name}{t("” to Settings → Models? Existing conversations keep the same model route. Future edits will use the Models page.")}</p>
             <p>{saved?.model} · {saved?.endpoint}</p>
-            {hasSavedKey && <p>{t("Your API key will be stored in a local, unencrypted credential file managed by Harness. The encrypted copy will be removed only after the move succeeds.")}</p>}
-            <p>{t("Settings: ")}<code>{migration.settingsPath}</code></p>
-            <p>{t("Credentials: ")}<code>{migration.credentialsPath}</code></p>
+            {hasSavedKey && <p>{t("Your API key will be stored in this computer’s system credential storage. The existing encrypted copy will be removed only after the move succeeds.")}</p>}
+            <details><summary>{t("Storage details")}</summary><p>{t("Settings: ")}<code>{migration.settingsPath}</code></p><p>{t("Credentials: ")}<code>{migration.credentialsPath}</code></p></details>
             <div className="model-actions"><button ref={migrationButton} type="button" disabled={pending || agentBusy || dirty} onClick={() => void action(async () => {
               const result = await window.rove.model.migrate(draft.id!, draft.revision, migration.providerRevision, true)
               if (!alive.current) return
@@ -241,7 +240,7 @@ export function ModelSettings({ agentBusy, onClose, onChanged }: { agentBusy: bo
           {testResult && <p className={testResult.ok ? 'model-success' : 'model-notice'} role="status">{testResult.ok ? t("Model responded in {value} s.", { value: (testResult.latencyMs / 1000).toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) }) : testResult.message}</p>}
           <div className="model-footer-actions">
             <div className="model-actions"><button type="button" className="secondary" disabled={!valid || pending} onClick={() => void testConnection()}>{t("Test connection")}</button>
-              {testing && <button type="button" className="secondary" onClick={() => void window.rove.model.cancelTest().catch(error => setError(errorText(error)))}>{t("Cancel test")}</button>}
+              {testing && <button type="button" className="secondary" onClick={() => void window.rove.model.cancelTest().catch(error => setError(friendlyErrorText(error, t)))}>{t("Cancel test")}</button>}
             </div>
             <div className="model-actions"><button type="button" className="secondary" disabled={!canSave || pending || agentBusy} onClick={() => void save(false)}>{t("Save profile")}</button><button type="submit" disabled={!canSave || pending || agentBusy}>{t("Save and use")}</button></div>
           </div>

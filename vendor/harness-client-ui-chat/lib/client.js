@@ -2638,7 +2638,7 @@ window.__ModuleLoader__.load({
 			"chat.loadError": "历史加载失败：{message}（{code}）",
 			"chat.loadOlder": "加载更早",
 			"chat.toBottom": "回到底部",
-			"chat.deepDiving": "深度求索中...",
+			"chat.deepDiving": "漫游中…",
 			"chat.turnNavigation.label": "轮次导航",
 			"chat.turnNavigation.jump": "跳转到第 {turn} 轮",
 			"chat.turnNavigation.jumpLoad": "加载并跳转到第 {turn} 轮",
@@ -2744,7 +2744,7 @@ window.__ModuleLoader__.load({
 			"chat.loadError": "Failed to load history: {message} ({code})",
 			"chat.loadOlder": "Load earlier",
 			"chat.toBottom": "Back to bottom",
-			"chat.deepDiving": "Deep diving...",
+			"chat.deepDiving": "Roving…",
 			"chat.turnNavigation.label": "Turn navigation",
 			"chat.turnNavigation.jump": "Jump to turn {turn}",
 			"chat.turnNavigation.jumpLoad": "Load and jump to turn {turn}",
@@ -8247,7 +8247,7 @@ window.__ModuleLoader__.load({
 		* @param ctx - Client root context.
 		*/
 		function apply(ctx) {
-  ctx.provide('chatPresentation', { ContextMessageNodeView, commandOf });
+  ctx.provide('chatPresentation', { ContextMessageNodeView, AssistantNodeView, commandOf });
 			const chatSources = /* @__PURE__ */ new WeakMap();
 			const chatSource = (binding) => {
 				let source = chatSources.get(binding);

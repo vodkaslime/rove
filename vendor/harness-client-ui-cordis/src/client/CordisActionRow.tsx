@@ -15,7 +15,7 @@ export type CordisActionRowProps = ToolCallViewProps & PropsLocale<'cordis'>
 export function CordisActionRow({ callId, toolName, block, inspect, t }: CordisActionRowProps) {
   const card = cordisActionCard(block)
   const remove = toolName === 'cordis_undefine'
-  const summary = card.errorSummary ?? card.pluginId ?? callId
+  const summary = card.errorSummary === null ? t(remove ? 'row.removeTitle' : 'row.stopTitle') : t('panel.actionFailed')
 
   return (
     <div className={css.card} data-tool={toolName} data-state={card.state}>

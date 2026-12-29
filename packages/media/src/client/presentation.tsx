@@ -28,7 +28,7 @@ function ReferenceBlock({ player, t, ...props }: DocumentBlockRenderProps & { pl
   const ref = parseMediaReference(props.block.props?.mediaReference)
   const valid = ref && ref.root === player.info.root && state.snapshot.library.items.some(item => item.id === ref.mediaId)
   return <div className="media-reference-block"><span>{ref ? referenceText(ref) : t('Capture the current media moment.')}{error && <small role="alert">{error}</small>}</span>
-    {valid && <button onClick={() => void player.openReference(ref).catch(error => setError(String(error.message ?? error)))}>{t('Open media moment')}</button>}
+    {valid && <button onClick={() => void player.openReference(ref).catch(() => setError(t('Could not open this media moment. Try again.')))}>{t('Open media moment')}</button>}
     {props.editable && <button onClick={() => { const next = player.reference(); if (!next) { setError(t('Open an audio or video file first.')); return } if (!props.update({ props: { mediaReference: { ...next } }, text: referenceText(next) })) setError(t('The document changed. Try again.')) }}>{t(ref ? 'Replace with current moment' : 'Use current moment')}</button>}
     {ref && !valid && <small>{t('Open the original media workspace to use this reference.')}</small>}
   </div>

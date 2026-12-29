@@ -9,7 +9,7 @@ import './module-library.css'
 import { StartupDetails, SetupProgress, StartupPluginRepair } from './StartupProgress.js'
 import type { PackageProgressSnapshot } from '../../electron/package-progress.js'
 import { ConnectionControl, RemoteRecovery } from './ConnectionControl.js'
-import { errorText } from '../../electron/native-error.js'
+import { friendlyErrorText } from './friendly-error.js'
 
 declare module '@deepseek-ai/cordis' {
   interface Events { 'rove/client-flush'(): void | Promise<void>; 'rove/client-closing'(): void | Promise<void> }
@@ -99,10 +99,10 @@ void starting.catch(error => {
     </> : <>
     <h1>{t("Rove could not start")}</h1>
     <div className="startup-error" role="alert">
-      <p>{errorText(error).split('\n')[0]}</p>
+      <p>{friendlyErrorText(error, t)}</p>
       <details><summary>{t("Error details")}</summary><pre aria-label={t("Startup error")}>{detail}</pre></details>
     </div>
-    <p className="startup-hint">{t("If you changed a plugin or its configuration, correct it before retrying. You can also open another workspace.")}</p>
+    <p className="startup-hint">{t("If you changed an extension or its configuration, correct it before retrying. You can also open another workspace.")}</p>
     <div className="startup-actions">
       <button onClick={() => window.rove.client.retry()}>{t("Retry")}</button>
       <button onClick={() => window.rove.client.retry(true)}>{t("Retry with a new conversation")}</button>

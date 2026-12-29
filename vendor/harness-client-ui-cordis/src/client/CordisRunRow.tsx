@@ -78,8 +78,9 @@ export function CordisRunRow({
             ? cordisVisibleStatus(row, card.packageId, loaded)
             : 'idle'
   const status = t(READING_LABELS[reading])
-  const summary = card.errorSummary
-    ?? (card.pluginId === null ? callId : `${card.pluginId}${card.packageId === null ? '' : ` · ${card.packageId}`}`)
+  const summary = card.errorSummary === null
+    ? row?.packages.find(pkg => pkg.packageId === card.packageId)?.name ?? t('row.runTitle')
+    : t('panel.actionFailed')
   const showBusiness = reading === 'running' && key !== null
 
   return (
@@ -112,9 +113,7 @@ export function CordisRunRow({
       </div>
       {reading === 'removed' && <div className={css.message}>{t('run.removed')}</div>}
       {reading === 'superseded' && <div className={css.message}>{t('run.superseded')}</div>}
-      {reading === 'failed' && attempt?.error !== undefined && (
-        <div className={css.message}>{attempt.error.message}</div>
-      )}
+      {reading === 'failed' && attempt?.error !== undefined && <div className={css.message}>{t('panel.actionFailed')}</div>}
       {showBusiness && card.pluginId !== null && card.packageId !== null && card.pluginRunId !== null && (
         <div className={css.business} data-cordis-business-view={key}>
           {renderSlot('tool.view.cordis', {

@@ -99,7 +99,7 @@ export function CordisDefineRow({
           <>
             <span className={css.separator} aria-hidden />
             <span className={card.errorSummary === null ? css.name : css.errorSummary}>
-              {card.errorSummary ?? name}
+              {card.errorSummary === null ? name : t('panel.actionFailed')}
             </span>
             {card.errorSummary === null && (
               <span className={css.purpose}>{card.purpose ?? t('purpose.missing')}</span>

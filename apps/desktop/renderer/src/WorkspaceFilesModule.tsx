@@ -7,6 +7,7 @@ import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { RoveFilesNavigation } from '../../../../packages/desktop-client/src/client/files-navigation.js'
 import { useI18n } from './i18n.js'
 import { Icon } from './WorkbenchControls.js'
+import { friendlyErrorText } from './friendly-error.js'
 
 type DirectoryState =
   | { kind: 'loading' }
@@ -35,8 +36,8 @@ function sortEntries(entries: readonly WorkspaceDirectoryEntry[]): WorkspaceDire
   })
 }
 
-function errorMessage(error: RemoteFailure | Error): string {
-  return 'message' in error ? error.message : String(error)
+function errorMessage(error: RemoteFailure | Error, t: ReturnType<typeof useI18n>['t']): string {
+  return friendlyErrorText(error, t)
 }
 
 function entryIcon(entry: WorkspaceDirectoryEntry): ReactNode {
@@ -211,7 +212,7 @@ function WorkspaceFilesBrowser({ workspaceRoot, sessionId, remote, roveFiles }: 
   const renderColumnLevel = useCallback((path: string): ReactNode => {
     const state = directories[path]
     if (!state || state.kind === 'loading') return <li className="workspace-files-note" key={`${path}:loading`}>{t('Loading…')}</li>
-    if (state.kind === 'error') return <li className="workspace-files-note workspace-files-error" key={`${path}:error`}>{errorMessage(state.error)}</li>
+    if (state.kind === 'error') return <li className="workspace-files-note workspace-files-error" key={`${path}:error`}>{errorMessage(state.error, t)}</li>
     return <>
       {state.entries.length === 0 && <li className="workspace-files-note" key={`${path}:empty`}>{t('Empty folder')}</li>}
       {sortEntries(state.entries).map(entry => renderColumnEntry(entry, childPath(path, entry.name)))}
@@ -237,7 +238,7 @@ function WorkspaceFilesBrowser({ workspaceRoot, sessionId, remote, roveFiles }: 
   const renderGridLevel = useCallback((path: string): ReactNode => {
     const state = directories[path]
     if (!state || state.kind === 'loading') return <div className="workspace-files-note" key={`${path}:loading`}>{t('Loading…')}</div>
-    if (state.kind === 'error') return <div className="workspace-files-note workspace-files-error" key={`${path}:error`}>{errorMessage(state.error)}</div>
+    if (state.kind === 'error') return <div className="workspace-files-note workspace-files-error" key={`${path}:error`}>{errorMessage(state.error, t)}</div>
     return <>
       {state.entries.length === 0 && <div className="workspace-files-note" key={`${path}:empty`}>{t('Empty folder')}</div>}
       {sortEntries(state.entries).map(entry => renderGridEntry(entry, childPath(path, entry.name)))}
@@ -248,7 +249,7 @@ function WorkspaceFilesBrowser({ workspaceRoot, sessionId, remote, roveFiles }: 
   const renderDirectory = useCallback((path: string, depth = 0): ReactNode => {
     const state = directories[path]
     if (!state || state.kind === 'loading') return <li key={`${path}:loading`} className="workspace-files-note">{t('Loading…')}</li>
-    if (state.kind === 'error') return <li key={`${path}:error`} className="workspace-files-note workspace-files-error">{errorMessage(state.error)}</li>
+    if (state.kind === 'error') return <li key={`${path}:error`} className="workspace-files-note workspace-files-error">{errorMessage(state.error, t)}</li>
     return <>
       {state.entries.length === 0 && <li key={`${path}:empty`} className="workspace-files-note">{t('Empty folder')}</li>}
       {sortEntries(state.entries).map(entry => {
@@ -306,7 +307,7 @@ function WorkspaceFilesBrowser({ workspaceRoot, sessionId, remote, roveFiles }: 
         }}><Icon name="refresh" /></button>
       </div>
     </header>
-    <div className="workspace-files-module-path" title={root}>{root}</div>
+    <div className="workspace-files-module-path" title={root}>{root.split(/[\\/]/).filter(Boolean).at(-1) ?? root}</div>
     {renderPreviewTabs()}
     {!sessionId || !root ? <p className="workspace-files-empty" role="status">{t('Files are unavailable until a conversation is open.')}</p> : <div className="workspace-files-module-body">
       {activePreview ? <WorkspaceFilePreview {...{ workspaceRoot, sessionId, remote }} path={activePreview.path} fileLine={activePreview.line} /> : <>
@@ -344,7 +345,7 @@ function WorkspaceFilePreview({ workspaceRoot, sessionId, remote, path, fileLine
     </header>
     <div className="workspace-files-module-path" title={path}>{path}{offset > 1 ? ` · ${t('Starting line')} ${offset}` : ''}</div>
     {state.loading && <p className="workspace-files-empty" role="status">{t('Loading file…')}</p>}
-    {state.error && <p className="workspace-files-empty workspace-files-error" role="alert">{errorMessage(state.error)}</p>}
+    {state.error && <p className="workspace-files-empty workspace-files-error" role="alert">{errorMessage(state.error, t)}</p>}
     {state.value && <pre className="workspace-files-document-content">{state.value.text}</pre>}
   </div>
 }

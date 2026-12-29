@@ -8,7 +8,7 @@ import type { TerminalClient } from './index.js'
 import type { TerminalContext } from '@rove/runtime'
 import { TerminalSearch } from './TerminalSearch.js'
 import { EMPTY_TERMINAL_SNAPSHOT, type TerminalSurface } from './terminal-workspace.js'
-import { errorText } from '../../../../apps/desktop/electron/native-error.js'
+import { friendlyErrorText } from '../../../../apps/desktop/renderer/src/friendly-error.js'
 import { ActionMenu, Icon } from '../../../../apps/desktop/renderer/src/WorkbenchControls.js'
 import type { MemoSource } from '../../../memo/src/types.js'
 
@@ -73,7 +73,7 @@ export function TerminalPane({ client, workspaceRoot, tabId, name, onStatus, onA
       if (!captured.text.trim()) throw new Error(t('This terminal has no text to attach yet'))
       await service.capture(workspaceRoot, captured.text.slice(0, 20000), { kind: 'terminal', root: workspaceRoot, title: name,
         terminalId: sessionId, tabId, capturedAt: new Date().toISOString(), excerpt: captured.text.slice(0, 20000) })
-    } catch (error) { setCaptureError(error instanceof Error ? error.message : String(error)) }
+    } catch (error) { setCaptureError(friendlyErrorText(error, t)) }
     finally { setCapturing(false) }
   }
   const captureCommand = async (commandId: string) => {
@@ -82,7 +82,7 @@ export function TerminalPane({ client, workspaceRoot, tabId, name, onStatus, onA
       if (!onAttach) throw new Error(t("Terminal attachments are unavailable"))
       const attach = onAttach()
       attach(await window.rove.terminal.captureCommand(sessionId, commandId))
-    } catch (error) { setCaptureError(error instanceof Error ? error.message : String(error)) }
+    } catch (error) { setCaptureError(friendlyErrorText(error, t)) }
     finally { setCapturing(false) }
   }
   const capture = async (kind: 'selection' | 'screen') => {
@@ -95,7 +95,7 @@ export function TerminalPane({ client, workspaceRoot, tabId, name, onStatus, onA
       const snapshot = await window.rove.terminal.capture(sessionId, text)
       if (!snapshot.text.trim()) throw new Error(t("This terminal has no text to attach yet"))
       attach(snapshot)
-    } catch (error) { setCaptureError(error instanceof Error ? error.message : String(error)) }
+    } catch (error) { setCaptureError(friendlyErrorText(error, t)) }
     finally { setCapturing(false) }
   }
 
@@ -159,13 +159,13 @@ export function TerminalPane({ client, workspaceRoot, tabId, name, onStatus, onA
         </div>
         {connectionError && <button onClick={() => void surface?.reconnect()}>{t("Retry connection")}</button>}
         {(status.phase === 'exited' || status.phase === 'failed') && <button onClick={() => {
-          void terminals.close(tabId).then(() => setRestart(value => value + 1), error => setCaptureError(String(error)))
+          void terminals.close(tabId).then(() => setRestart(value => value + 1), error => setCaptureError(friendlyErrorText(error, t)))
         }}>{status.phase === 'failed' && !connectionError ? t("Retry shell") : t("Restart shell")}</button>}
       </div>
       {captureError && <p className="error terminal-context-error" role="alert">{captureError}</p>}
       {commandError && <p className="error terminal-context-error" role="alert">{commandError}</p>}
       {directoryWarning && <p className="error terminal-context-error" role="alert">{directoryWarning} <button onClick={() => surface?.patch({ directoryWarning: '' })}>{t("Dismiss")}</button></p>}
-      {historyError && <p className="error terminal-context-error" role="alert">{historyError} <button onClick={() => void window.rove.terminal.saveOutput(sessionId).catch(error => surface?.patch({ historyError: errorText(error) }))}>{t("Retry saving terminal history")}</button></p>}
+      {historyError && <p className="error terminal-context-error" role="alert">{friendlyErrorText(historyError, t)} <button onClick={() => void window.rove.terminal.saveOutput(sessionId).catch(error => surface?.patch({ historyError: friendlyErrorText(error, t) }))}>{t("Retry saving terminal history")}</button></p>}
     </div>
   </section>
 }

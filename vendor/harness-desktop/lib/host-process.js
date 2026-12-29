@@ -55,6 +55,9 @@ export class DesktopHostProcess {
         this.readyReject = reject;
     });
     exitPromise;
+    stopPromise;
+    lifecycle = 'new';
+    failure;
     stderr = '';
     /**
      * @param node - absolute bundled upstream Node.js executable.
@@ -66,10 +69,17 @@ export class DesktopHostProcess {
         this.projectDir = projectDir;
         this.inspectPort = inspectPort;
     }
+    /** Whether this carrier can no longer accept application requests. */
+    get isUnavailable() {
+        return this.failure !== undefined || this.lifecycle === 'stopping' || this.lifecycle === 'stopped';
+    }
     /** Start the child once and resolve only after its complete composition is active. */
     async start() {
         if (this.child !== undefined)
             return this.readyPromise;
+        if (this.lifecycle === 'stopping' || this.lifecycle === 'stopped')
+            throw this.failure ?? new Error('dsh desktop host is unavailable');
+        this.lifecycle = 'starting';
         const entry = createRequire(join(this.projectDir, 'package.json')).resolve('@rove/harness-desktop/host');
         const child = spawn(this.node, [
             ...(this.inspectPort === undefined ? [] : [`--inspect=127.0.0.1:${String(this.inspectPort)}`]),
@@ -85,6 +95,7 @@ export class DesktopHostProcess {
         const responsePipe = child.stdio[DESKTOP_RESPONSE_PIPE_FD];
         if (!(requestPipe instanceof Writable) || !(responsePipe instanceof Readable)) {
             child.kill('SIGTERM');
+            this.lifecycle = 'stopped';
             throw new Error('dsh desktop host did not expose the required byte pipes and IPC channel');
         }
         this.child = child;
@@ -95,16 +106,20 @@ export class DesktopHostProcess {
         child.stdout?.pipe(process.stdout);
         responsePipe.on('data', (chunk) => { this.acceptResponseBytes(chunk); });
         responsePipe.once('end', () => {
+            if (this.lifecycle === 'stopping' || this.lifecycle === 'stopped')
+                return;
             try {
                 this.responseDecoder.finish();
-                this.fail(new Error('dsh desktop host response pipe ended'));
+                this.fail(this.hostError('dsh desktop host response pipe ended'));
             }
             catch (error) {
                 this.fail(errorOf(error, 'dsh desktop host response pipe failed'));
             }
         });
-        requestPipe.once('error', (error) => { this.fail(error); });
-        responsePipe.once('error', (error) => { this.fail(error); });
+        requestPipe.once('error', (error) => { if (this.lifecycle !== 'stopping' && this.lifecycle !== 'stopped')
+            this.fail(error); });
+        responsePipe.once('error', (error) => { if (this.lifecycle !== 'stopping' && this.lifecycle !== 'stopped')
+            this.fail(error); });
         child.on('message', (message) => {
             if (!isDesktopHostEvent(message)) {
                 this.fail(new Error('dsh desktop host sent an invalid IPC event'));
@@ -113,24 +128,30 @@ export class DesktopHostProcess {
             }
             this.handleMessage(message);
         });
-        child.once('error', (error) => { this.fail(error); });
+        child.once('error', (error) => { if (this.lifecycle !== 'stopping' && this.lifecycle !== 'stopped')
+            this.fail(error); });
         this.exitPromise = new Promise((resolve) => {
             child.once('exit', (code) => {
                 const suffix = this.stderr.trim() === '' ? '' : `: ${this.stderr.trim()}`;
-                if (code !== 0 && code !== null)
+                const wasStopping = this.lifecycle === 'stopping';
+                this.lifecycle = 'stopped';
+                if (!wasStopping && code !== 0 && code !== null)
                     this.fail(new Error(`dsh desktop host exited with ${String(code)}${suffix}`));
-                else
+                else if (!wasStopping && this.failure === undefined)
                     this.fail(new Error(`dsh desktop host stopped${suffix}`));
                 resolve();
             });
         });
+        this.lifecycle = 'running';
         return this.readyPromise;
     }
     /** Forward one `dsh-app://app` request to the child without buffering its body. */
     async fetch(request) {
         await this.start();
+        if (this.failure !== undefined)
+            throw this.failure;
         const child = this.child;
-        if (child === undefined || !child.connected || this.requestPipe === undefined) {
+        if (this.lifecycle !== 'running' || child === undefined || !child.connected || this.requestPipe === undefined) {
             throw new Error('dsh desktop host is unavailable');
         }
         if (this.nextStreamId > 0xffff_ffff)
@@ -174,27 +195,41 @@ export class DesktopHostProcess {
     }
     /** Request graceful teardown, then wait for child exit. */
     async stop() {
+        if (this.stopPromise)
+            return this.stopPromise;
         const child = this.child;
-        if (child === undefined)
+        if (child === undefined) {
+            this.lifecycle = 'stopped';
             return;
-        this.blockedResponses.clear();
-        this.responsePipe?.resume();
-        if (child.connected)
-            this.send({ type: 'shutdown' });
-        // Closing the parent-owned write end releases the Host's pending Windows pipe read.
-        this.requestPipe?.destroy();
-        const exited = this.exitPromise ?? Promise.resolve();
-        if (!await exitsWithin(exited, 10_000))
-            child.kill('SIGTERM');
-        if (!await exitsWithin(exited, 5_000)) {
-            child.kill('SIGKILL');
-            if (!await exitsWithin(exited, 5_000)) {
-                throw new Error('dsh desktop host did not exit after SIGKILL');
-            }
         }
-        this.child = undefined;
-        this.requestPipe = undefined;
-        this.responsePipe = undefined;
+        this.lifecycle = 'stopping';
+        this.stopPromise = (async () => {
+            this.rejectPending(new Error('dsh desktop host is stopping'));
+            this.blockedResponses.clear();
+            this.responsePipe?.resume();
+            if (child.connected) {
+                try {
+                    this.send({ type: 'shutdown' });
+                }
+                catch { /* The child has already begun exiting. */ }
+            }
+            // Closing the parent-owned write end releases the Host's pending Windows pipe read.
+            this.requestPipe?.destroy();
+            const exited = this.exitPromise ?? Promise.resolve();
+            if (!await exitsWithin(exited, 10_000))
+                child.kill('SIGTERM');
+            if (!await exitsWithin(exited, 5_000)) {
+                child.kill('SIGKILL');
+                if (!await exitsWithin(exited, 5_000)) {
+                    throw new Error('dsh desktop host did not exit after SIGKILL');
+                }
+            }
+            this.child = undefined;
+            this.requestPipe = undefined;
+            this.responsePipe = undefined;
+            this.lifecycle = 'stopped';
+        })();
+        return this.stopPromise;
     }
     async pumpRequest(streamId, request, hasBody) {
         await this.enqueueRequestFrame(encodeDesktopRequestStart(streamId, {
@@ -262,6 +297,8 @@ export class DesktopHostProcess {
                 this.handleResponseFrame(frame);
         }
         catch (error) {
+            if (this.lifecycle === 'stopping' || this.lifecycle === 'stopped')
+                return;
             this.fail(errorOf(error, 'dsh desktop host response pipe failed'));
             this.child?.kill('SIGTERM');
         }
@@ -381,7 +418,13 @@ export class DesktopHostProcess {
         }
     }
     fail(error) {
+        if (this.failure !== undefined)
+            return;
+        this.failure = error;
         this.readyReject(error);
+        this.rejectPending(error);
+    }
+    rejectPending(error) {
         for (const pending of this.pending.values()) {
             void pending.requestReader?.cancel(error).catch(() => undefined);
             if (pending.controller === undefined)
@@ -393,5 +436,9 @@ export class DesktopHostProcess {
         this.pending.clear();
         this.blockedResponses.clear();
         this.responsePipe?.resume();
+    }
+    hostError(message) {
+        const stderr = this.stderr.trim();
+        return new Error(stderr === '' ? message : `${message}: ${stderr.slice(-4000)}`);
     }
 }

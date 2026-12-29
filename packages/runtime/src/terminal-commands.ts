@@ -48,7 +48,8 @@ export class TerminalCommands {
   active = false
 
   constructor(private readonly terminal: Terminal, private readonly nonce: string, private readonly limit: number,
-    private readonly directory: (path: string) => void, private readonly successStatus = false) {
+    private readonly directory: (path: string) => void, private readonly successStatus = false,
+    private readonly finished?: (result: TerminalCommandOutput) => void) {
     this.handler = terminal.parser.registerOscHandler(633, data => this.accept(data))
   }
 
@@ -103,8 +104,13 @@ export class TerminalCommands {
       ? exitCode === 0 || exitCode === 1 ? { succeeded: exitCode === 0 } : {}
       : exitCode === undefined ? {} : { exitCode }
     current.info = { ...current.info, endedAt: new Date().toISOString(), status: interrupted ? 'interrupted' : 'completed', ...result }
-    this.history.push(this.output(current))
+    const output = this.output(current)
+    this.history.push(output)
     if (this.history.length > this.limit) this.history.shift()
+    if (this.finished) {
+      try { this.finished(structuredClone(output)) }
+      catch { /* Observation callbacks must never disrupt shell parsing. */ }
+    }
     current.marker.dispose()
     this.current = undefined
   }
