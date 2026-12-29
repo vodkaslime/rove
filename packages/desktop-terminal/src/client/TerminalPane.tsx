@@ -1,7 +1,7 @@
 import type {} from '@rove/runtime/search'
 import { terminalStatusLabel } from '../../../../apps/desktop/renderer/src/status-label.js'
 import { useI18n } from '../../../../apps/desktop/renderer/src/i18n.js'
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import { useParentTabState } from 'react-resizable-panels'
 import '@xterm/xterm/css/xterm.css'
 import type { TerminalClient } from './index.js'
@@ -38,6 +38,8 @@ export function TerminalPane({ client, workspaceRoot, tabId, name, onStatus, onA
   const visible = useParentTabState()?.isVisible ?? true
   const [restart, setRestart] = useState(0)
   const [searchOpen, setSearchOpen] = useState(false)
+  const [historyOpen, setHistoryOpen] = useState(false)
+  const historyId = useId()
   const [surface, setSurface] = useState<TerminalSurface>()
   const showSearch = () => {
     setSearchOpen(true)
@@ -129,14 +131,16 @@ export function TerminalPane({ client, workspaceRoot, tabId, name, onStatus, onA
     {surface && <TerminalSearch key={sessionId} {...surface} client={client} open={searchOpen} onClose={() => setSearchOpen(false)} />}
     <div className="terminal-pane" ref={container} />
     <div className="terminal-details" role="region" aria-label={t("{name} controls", { name: name })}>
-      {commands.length > 0 && <details className="terminal-commands">
-        <summary>{t("Commands · ")}{commands.length}</summary>
+      {commands.length > 0 && <div className="terminal-commands" id={historyId} hidden={!historyOpen}>
         <ol aria-label={t("Terminal command history")}>{[...commands].reverse().map(command => <li key={command.id} className="terminal-command-row" data-command-id={command.id}>
           <div><code>{command.command}</code><small>{command.status === 'running' ? t("Running") : command.succeeded !== undefined ? command.succeeded ? t("Succeeded") : t("Failed") : command.exitCode === undefined ? t("Ended without a status report") : t("Exit {exitCode}", { exitCode: command.exitCode })}{command.cwd ? ` · ${command.cwd}` : ''}</small></div>
           {canAttach && <button disabled={capturing} onClick={() => void captureCommand(command.id)}>{t("Attach command")}</button>}
         </li>)}</ol>
-      </details>}
+      </div>}
       <div className={`terminal-process-status ${status.phase}`} role="status">
+        {commands.length > 0 && <button type="button" className="terminal-history-toggle" aria-expanded={historyOpen} aria-controls={historyId} onClick={() => setHistoryOpen(open => !open)}>
+          <Icon name="chevron" />{t("Commands · ")}{commands.length}
+        </button>}
         <span>{status.phase === 'ready' && commands.at(-1)?.status === 'running' ? t("Command running") : terminalStatusLabel(t, status)}</span>
         <div className="terminal-context-actions">
           {canAttach && selected && <button className="selection-attachment" disabled={capturing} onClick={() => void capture('selection')}>{t("Attach selection")}</button>}

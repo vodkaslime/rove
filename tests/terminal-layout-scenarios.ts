@@ -115,9 +115,9 @@ test('small stacked terminals retain output and controls and can expand without 
       await expect(page.locator(`[data-terminal-id="${id}"] .xterm-rows`)).toContainText(`PANE-${index}`)
     }
     const small = page.locator(`[data-terminal-id="${lower}"]`)
-    await small.locator('.terminal-commands summary').click()
+    await small.locator('.terminal-history-toggle').click()
     expect((await small.locator('.terminal-surface').boundingBox())!.height).toBeGreaterThanOrEqual(54)
-    await terminalAction(page, 'Find', small)
+    await terminalAction(page, 'Advanced find', small)
     await expect(small.getByRole('textbox', { name: 'Find in terminal', exact: true })).toBeFocused()
     await small.getByRole('textbox', { name: 'Find in terminal', exact: true }).press('Escape')
     const tabset = small.locator('xpath=ancestor::*[contains(concat(" ", normalize-space(@class), " "), " terminal-tabset ")][1]')

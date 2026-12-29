@@ -1,5 +1,5 @@
 .workspace { height: 100%; min-height: 0; display: flex; flex-direction: column; color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-base); container: editor-workspace / inline-size; }
-.toolbar { flex: 0 0 auto; min-height: 32px; display: flex; align-items: center; gap: 4px; padding: 2px 8px; background: var(--dsw-alias-bg-layer-1); border-bottom: 1px solid var(--dsw-alias-border-l1); }
+.toolbar { flex: 0 0 auto; box-sizing: border-box; min-height: 32px; display: flex; align-items: center; gap: 4px; padding: 0 8px; background: var(--dsw-alias-bg-layer-1); border-bottom: 1px solid var(--dsw-alias-border-l1); }
 .toolbar button { background: transparent; }
 .sourceActions { display: flex; align-items: center; gap: 2px; }
 .sourceActions[hidden] { display: none; }
@@ -14,7 +14,7 @@
 .saveState { flex: 0 0 auto; color: var(--dsw-alias-label-secondary); font-size: 11px; white-space: nowrap; }
 .documentTabs { flex: 1; display: flex; align-self: stretch; min-width: 0; overflow-x: auto; background: var(--dsw-alias-bg-layer-1); scrollbar-width: none; }
 .documentTabs::-webkit-scrollbar { display: none; }
-.documentStatus { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-width: 0; min-height: 24px; padding: 2px 12px; border-top: 1px solid var(--dsw-alias-border-l1); font-size: 11px; color: var(--dsw-alias-label-secondary); }
+.documentStatus { flex: 0 0 auto; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-width: 0; min-height: 24px; padding: 0 12px; border-top: 1px solid var(--dsw-alias-border-l1); font-size: 11px; color: var(--dsw-alias-label-secondary); }
 .statusPath { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .clipboardStatus { flex: 0 0 auto; white-space: nowrap; }
 .privateClipboardFeedback { position: sticky; bottom: -14px; z-index: 3; padding-block: 6px 14px; border-top: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-base); font-size: 12px; }

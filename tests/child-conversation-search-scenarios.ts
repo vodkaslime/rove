@@ -92,7 +92,7 @@ export function apply(ctx) {
         await expect(page.getByLabel('Task history')).toContainText('The quartz observatory contains the final findings.')
         await expectNativeParent()
       }
-      await expect(page.getByRole('heading', { name: /^(Agent|Workspace control)$/, exact: true })).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'Investigation notes', exact: true })).toBeVisible()
       // History remains usable without configuring the seeded model. Draft
       // editing is a separate workflow and requires that model route below.
       await search(children.childQuery)
@@ -124,7 +124,7 @@ export function apply(ctx) {
       expect((await page.evaluate(() => window.rove.state())).liveSessions.map(session => session.id)).toEqual(before.liveSessions.map(session => session.id))
       await writeFile(fail, 'hold parent catalog failure')
       await row(children.childId).locator('.session-select').click()
-      await expect(dialog().getByRole('alert')).toContainText('subagent conversation is unavailable')
+      await expect(dialog().getByRole('alert')).toHaveText('Something went wrong. Try again.')
       await expect(dialog().getByRole('searchbox')).toHaveValue(children.childQuery)
       await expect(row(children.childId)).toBeVisible()
       await expectNativeParent()
@@ -170,7 +170,7 @@ export function apply(ctx) {
       expect(await readFile(join(workspace, 'search-executions'), 'utf8')).toBe('once\n')
       await writeFile(fail, 'hold cold ancestor catalog failure')
       await page.getByRole('button', { name: 'Back to parent', exact: true }).click()
-      await expect(childPane().getByRole('alert')).toContainText('subagent conversation is unavailable')
+      await expect(childPane().getByRole('alert')).toHaveText('Something went wrong. Try again.')
       await expectLeaf()
       await page.screenshot({ path: join(evidence, 'parent-retry.png') })
       await rm(fail)

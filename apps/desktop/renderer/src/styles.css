@@ -357,7 +357,6 @@ h1 { margin: 4px 0 0; color: var(--dsw-alias-label-primary); font-size: 18px; fo
 .original-conversation [data-plan-review-key] section > :last-child { flex-wrap: wrap; }
 .original-conversation [data-plan-review-key] section > :last-child > :last-child { margin-left: auto; max-width: 100%; flex-wrap: wrap; }
 .terminal-commands { flex: 0 0 auto; max-height: 180px; overflow: auto; border-top: 1px solid var(--dsw-alias-border-l1); padding: 6px 10px; }
-.terminal-commands summary { cursor: pointer; font-size: 12px; }
 .terminal-commands ol { list-style: none; padding: 0; margin: 6px 0 0; }
 .terminal-command-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
 .terminal-command-row > div { flex: 1; min-width: 0; }

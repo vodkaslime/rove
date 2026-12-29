@@ -49,7 +49,7 @@ export function terminalCommandScenario(managed: boolean, shell: FixtureShell = 
       await page.evaluate(id => window.rove.terminal.write(id, "bash -c 'printf \"build failed\\n\"; exit 7'\n"), id)
       await expect.poll(async () => (await page.evaluate(id => window.rove.terminal.commands(id), id)).at(-1)?.exitCode).toBe(7)
       const failed = (await page.evaluate(id => window.rove.terminal.commands(id), id)).at(-1)!
-      await page.locator('.terminal-commands summary').click()
+      await page.locator('.terminal-history-toggle').click()
       const row = page.locator(`[data-command-id="${failed.id}"]`)
       await expect(row).toContainText('Exit 7')
       await row.getByRole('button', { name: 'Attach command', exact: true }).click()

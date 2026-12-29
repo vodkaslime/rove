@@ -104,6 +104,9 @@ html body [role="menu"] :is([role="menuitem"], [role="menuitemradio"], [role="me
 .terminal-tab-icon .workbench-icon { width: 12px; height: 12px; }
 .terminal-tab[aria-selected="true"] .terminal-tab-icon { color: var(--dsw-alias-brand-text); background: color-mix(in srgb, var(--dsw-alias-brand-primary) 14%, transparent); }
 
+/* The built-in editor owns its reading inset and its own scrollports. */
+.workspace-plugin-pane:has([data-application-editor]) { padding: 0; overflow: hidden; }
+
 /* Editor-owned document tabs use the same flat strip as workspace tabs. Keep
    this high-specificity bridge here because editor CSS modules are injected
    after the renderer stylesheet in some plugin-loading paths. */
@@ -120,13 +123,22 @@ html body [role="menu"] :is([role="menuitem"], [role="menuitemradio"], [role="me
 .terminal-pane { padding: 10px; }
 .terminal-divider.horizontal { width: 3px; border-inline: 1px solid var(--dsw-alias-bg-base); }
 .terminal-divider.vertical { height: 3px; border-block: 1px solid var(--dsw-alias-bg-base); }
-.terminal-process-status { min-height: 24px; padding: 0 6px; gap: 4px; font-size: 10px; }
-.terminal-process-status .workbench-button { min-height: 24px; height: 24px; padding: 3px 5px; }
+.terminal-details { display: flex; flex-direction: column; }
+.terminal-details > .terminal-commands { flex: 0 1 auto; min-height: 0; }
+.terminal-details > .terminal-process-status, .terminal-details > .terminal-context-error { flex: 0 0 auto; }
+.terminal-process-status { min-height: 24px; padding: 0 6px; gap: 8px; border-top: 1px solid var(--dsw-alias-border-l1); font-size: 11px; }
+.terminal-process-status > span { flex: 1; min-width: 0; }
+.terminal-process-status .workbench-button { min-height: 22px; height: 22px; padding: 2px 5px; }
+.terminal-process-status .terminal-history-toggle { display: inline-flex; align-items: center; gap: 3px; min-height: 22px; padding: 0 2px; background: transparent; color: var(--dsw-alias-label-secondary); font-size: 11px; }
+.terminal-history-toggle .workbench-icon { width: 12px; height: 12px; flex-basis: 12px; transform: rotate(-90deg); }
+.terminal-history-toggle[aria-expanded="true"] .workbench-icon { transform: rotate(0); }
+.terminal-history-toggle:hover { color: var(--dsw-alias-label-primary); }
 .terminal-context-actions { gap: 4px; }
+.terminal-context-actions > .workbench-menu { display: flex; }
 .terminal-process-status .selection-attachment { background: var(--rove-accent-soft); color: var(--dsw-alias-brand-text); padding: 3px 6px; }
 .terminal-process-status .terminal-interrupt { padding: 3px 6px; background: transparent; color: var(--dsw-alias-label-primary); }
-.terminal-commands { padding: 4px 8px; font-size: 11px; }
-.terminal-commands summary { color: var(--dsw-alias-label-secondary); }
+.terminal-commands { padding: 6px 8px; font-size: 11px; }
+.terminal-commands ol { margin: 0; }
 .terminal-context-heading button { background: transparent; color: var(--dsw-alias-label-secondary); }
 .terminal-context-heading button:hover { background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary); }
 .terminal-context-card { position: relative; border-radius: 4px; padding: 4px 8px; margin-bottom: 4px; }
@@ -217,6 +229,20 @@ html body [role="menu"] :is([role="menuitem"], [role="menuitemradio"], [role="me
    the original disclosure rows and process folding, but use a tighter local
    rhythm so secondary context never visually outweighs the answer. */
 .chat-pane .original-conversation { --dsh-chat-flow-gap: 10px; }
+/* Rove already owns the conversation title. Keep the original view tabs,
+   workspace controls and lineage actions in a compact navigation strip. */
+.chat-pane:not(.subagent-pane) .original-conversation [data-slot="conversation.session.header"] > header:not([aria-hidden="true"]) {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 0 8px;
+  min-height: 32px; padding: 0 10px; border-bottom: 1px solid var(--dsw-alias-border-l1);
+}
+.chat-pane:not(.subagent-pane) .original-conversation [data-slot="conversation.session.header"] [class$="_titleRow"] { order: 2; flex: 0 1 auto; min-width: 0; min-height: 0; margin-left: auto; }
+.chat-pane:not(.subagent-pane) .original-conversation [data-slot="conversation.session.header"] nav > span:only-child > button:disabled { display: none; }
+.chat-pane:not(.subagent-pane) .original-conversation [data-slot="conversation.session.header"] [class$="_titleCluster"] { gap: 4px; }
+.chat-pane:not(.subagent-pane) .original-conversation [data-slot="conversation.session.header"] [class$="_headerUtilities"] { margin-left: 4px; }
+.chat-pane:not(.subagent-pane) .original-conversation [data-conversation-header-corner] { margin-right: 0; }
+.chat-pane:not(.subagent-pane) .original-conversation [data-slot="conversation.session.header"] [role="tablist"] { align-self: stretch; align-items: stretch; gap: 0; min-height: 31px; margin: 0; padding: 0; }
+.chat-pane:not(.subagent-pane) .original-conversation [data-slot="conversation.session.header"] [role="tab"] { padding: 0 10px; font-size: 12px; }
+.chat-pane:not(.subagent-pane) .original-conversation [data-slot="conversation.session.header"] [role="tab"]::after { height: 1px; border-radius: 0; }
 /* Slot anchors remain mounted when a renderer returns null. Empty context,
    assistant, bookkeeping-tool and tail seats must not accumulate flow gaps. */
 .original-conversation [data-chat-flow-kind]:has(> [data-slot="conversation.chat.node"]:empty),
